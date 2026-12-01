@@ -167,7 +167,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.18.1';
+  const APP_VER = '1.19.0';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -232,11 +232,11 @@
     ['cream', 'Молочный', ['#F7EFE4', '#FFFFFF', '#E3D3BE', '#F4B3C2'], '#F7EFE4', '#F4B3C2'],
     ['choco', 'Шоколадный', ['#BE9175', '#EBD6C5', '#9A6D52', '#F2A0B0'], '#BE9175', '#F2A0B0'],
   ];
-  const BEAR_HATS = [['none', 'Без шапки'], ['panama', 'Панама'], ['muffs', 'Меховые наушники'], ['nightcap', 'Ночной колпак'], ['beanie', 'Шапка с помпоном'], ['beret', 'Беретик'], ['sunhat', 'Шляпка'], ['santa', 'Новогодний колпак'], ['crown', 'Корона']];
+  const BEAR_HATS = [['none', 'Без шапки'], ['panama', 'Панама'], ['muffs', 'Меховые наушники'], ['nightcap', 'Ночной колпак'], ['beanie', 'Шапка с помпоном'], ['beret', 'Беретик'], ['sunhat', 'Шляпка'], ['santa', 'Новогодний колпак'], ['antlers', 'Оленьи рожки'], ['crown', 'Корона']];
   const BEAR_COATS = [['none', 'Без одежды'], ['puffer', 'Пуховичок']];
   const BEAR_EYES = [['none', 'Без очков'], ['round', 'Круглые'], ['heart', 'Сердечки'], ['star', 'Звёздочки'], ['classic', 'Классика'], ['cat', 'Лисички']];
-  const BEAR_NECK = [['none', 'Без украшений'], ['gold', 'Золотая цепь'], ['silver', 'Серебряная цепь'], ['rose', 'Цепь с бриллиантом'], ['pearl', 'Жемчуг']];
-  const BEAR_ITEMS = [['none', 'Ничего'], ['umbrella', 'Зонтик'], ['skis', 'Лыжи'], ['snowboard', 'Сноуборд'], ['suitcase', 'Чемодан'], ['balloon', 'Шарик'], ['cocoa', 'Кружка какао']];
+  const BEAR_NECK = [['none', 'Без украшений'], ['gold', 'Золотая цепь'], ['silver', 'Серебряная цепь'], ['rose', 'Цепь с бриллиантом'], ['pearl', 'Жемчуг'], ['lights', 'Гирлянда']];
+  const BEAR_ITEMS = [['none', 'Ничего'], ['umbrella', 'Зонтик'], ['skis', 'Лыжи'], ['snowboard', 'Сноуборд'], ['suitcase', 'Чемодан'], ['balloon', 'Шарик'], ['cocoa', 'Кружка какао'], ['mandarin', 'Мандаринки'], ['candycane', 'Леденец']];
   // Расцветки вещей: [ключ, название, [цвет1, цвет2, цвет3], узор]
   const WARD_COL = {"coat": [["pink", "Розовый", ["#F7B8D2", "#EFA0C1", "#DD86AD"], ""], ["lilac", "Сиреневый", ["#CDB8F6", "#B9A0EF", "#9E80E2"], ""], ["mint", "Мятный", ["#AEE0CE", "#95D3BE", "#73BCA3"], ""], ["milk", "Молочный", ["#F8F1E8", "#ECE1D3", "#D6C5B0"], ""], ["black", "Чёрный", ["#433A50", "#352D41", "#5E5370"], ""], ["sky", "Голубой", ["#BFD8F7", "#A6C6F0", "#86ABE3"], ""]], "santa": [["red", "Красный", ["#EC8394", "#FFFFFF", ""], ""], ["pink", "Розовый", ["#F6A9C8", "#FFFFFF", ""], ""], ["lilac", "Сиреневый", ["#BFA6F5", "#FFF6FB", ""], ""], ["mint", "Мятный", ["#9ED9C4", "#FFFFFF", ""], ""]], "cocoa": [["pink", "Розовая", ["#F7B0CC", "#E58EB2", ""], ""], ["mint", "Мятная", ["#9ED9C4", "#7CC4AB", ""], ""], ["lilac", "Сиреневая", ["#C3ACF4", "#A48AE8", ""], ""], ["milk", "Молочная", ["#FBF6EF", "#E2D3C0", ""], ""]],"panama": [["white", "Белая", ["#FBF8F3", "#EFE8DD", "#F4A9C8"], ""], ["pink", "Розовая", ["#F8C2D8", "#F0ABC8", "#FFFFFF"], ""], ["denim", "Джинсовая", ["#9DB9E4", "#86A6D8", "#F6CC62"], ""], ["lemon", "Лимонная", ["#FBE59A", "#F3D774", "#9BD7C2"], ""]], "muffs": [["pink", "Розовые", ["#F9C6DC", "#E996BB", ""], ""], ["white", "Белые", ["#FFFFFF", "#C9B7EC", ""], ""], ["lilac", "Сиреневые", ["#D7C6F7", "#9E80E2", ""], ""]], "umbrella": [["red", "Красный в горошек", ["#F26D7D", "#F26D7D", "#B9475A"], "dots"], ["yellow", "Жёлтый", ["#F8CE5E", "#F8CE5E", "#C9952A"], ""], ["lilac", "Сиреневый в полоску", ["#C6AEF8", "#A88AEF", "#7C5BCB"], "stripes"], ["clear", "Прозрачный с сердечками", ["rgba(230,240,255,.78)", "#fff", "#9AA6C2"], "hearts"]], "skis": [["pink", "Розовые", ["#F48DB8", "#FFFFFF", "#5C536D"], ""], ["mint", "Мятные", ["#7FD1B6", "#FFFFFF", "#5C536D"], ""], ["lilac", "Сиреневые", ["#A88AEF", "#F6CC62", "#3E3650"], ""]], "snowboard": [["stars", "Сиреневый со звёздами", ["#A88AEF", "#8E6FE0", "#3E3650"], "stars"], ["hearts", "Розовый с сердечками", ["#F48DB8", "#E2709F", "#3E3650"], "hearts"], ["wave", "Мятный с волнами", ["#7FD1B6", "#5DBB9C", "#3E3650"], "wave"]], "suitcase": [["pink", "Розовый", ["#F7B0CC", "#E58EB2", ""], ""], ["mint", "Мятный", ["#9ED9C4", "#7CC4AB", ""], ""], ["lilac", "Сиреневый", ["#C3ACF4", "#A48AE8", ""], ""], ["lemon", "Лимонный", ["#F8DC82", "#E8C35A", ""], ""]], "balloon": [["pink", "Розовый", ["#F7A1C4", "#E2709F", ""], ""], ["red", "Красный", ["#F2647A", "#C9465B", ""], ""], ["lilac", "Сиреневый", ["#B89BF4", "#9070E2", ""], ""]]};
   const wardPal = (key, ck) => { const L = WARD_COL[key] || []; return L.find(p => p[0] === ck) || L[0] || null; };
@@ -247,6 +247,8 @@
     { k: 'board', n: 'Сноубордист', s: 'winter', set: { hat: 'beanie', scarf: 'knit', coat: 'puffer', eyes: 'classic', neck: 'none', item: 'snowboard' }, col: { coat: 'lilac', snowboard: 'stars' } },
     { k: 'cozy', n: 'Уютный', s: 'winter', set: { hat: 'none', scarf: 'snood', coat: 'none', eyes: 'round', neck: 'none', item: 'cocoa' }, col: { cocoa: 'pink' } },
     { k: 'newyear', n: 'Новогодний', s: 'winter', set: { hat: 'santa', scarf: 'none', coat: 'puffer', eyes: 'star', neck: 'none', item: 'cocoa' }, col: { santa: 'red', coat: 'milk', cocoa: 'mint' } },
+    { k: 'deer', n: 'Олень', s: 'winter', set: { hat: 'antlers', scarf: 'knit', coat: 'none', eyes: 'none', neck: 'lights', item: 'candycane' } },
+    { k: 'tangerine', n: 'Мандариновый', s: 'winter', set: { hat: 'santa', scarf: 'snood', coat: 'none', eyes: 'round', neck: 'none', item: 'mandarin' }, col: { santa: 'red' } },
     { k: 'spring', n: 'Весенний', s: 'spring', set: { hat: 'none', scarf: 'bandana', coat: 'none', eyes: 'cat', neck: 'pearl', item: 'balloon' }, col: { balloon: 'pink' } },
     { k: 'summer', n: 'Летний', s: 'summer', set: { hat: 'panama', scarf: 'none', coat: 'none', eyes: 'heart', neck: 'none', item: 'balloon' }, col: { panama: 'lemon', balloon: 'red' } },
     { k: 'travel', n: 'В путешествие', set: { hat: 'panama', scarf: 'none', coat: 'none', eyes: 'star', neck: 'none', item: 'suitcase' }, col: { panama: 'white', suitcase: 'pink' } },
@@ -262,7 +264,7 @@
     // старые «Очки» из «Ещё» превращаются в круглые очки
     const eyes = b.eyes ? ok(BEAR_EYES, b.eyes) : (b.a && b.a.glasses ? 'round' : 'none');
     return { c: b.c || BEAR_DEF.c, hat: ok(BEAR_HATS, b.hat), scarf: ok(BEAR_SCARVES, b.scarf), coat: ok(BEAR_COATS, b.coat), eyes, neck: ok(BEAR_NECK, b.neck), item: ok(BEAR_ITEMS, b.item), col,
-      a: Object.assign({}, BEAR_DEF.a, b.a || {}), talk: b.talk !== false, stars: b.stars !== false, season: b.season !== false };
+      a: Object.assign({}, BEAR_DEF.a, b.a || {}), talk: b.talk !== false, ask: b.ask !== false, stars: b.stars !== false, season: b.season !== false };
   }
   function bearSet(patch) { S.settings.bear = Object.assign(bearCfg(), patch); save(); bearApply(); }
   function bearApply() {
@@ -394,7 +396,7 @@
   function bearSay(txt) {
     const b = $('#bearBubble'); if (!b || ui.view !== 'today') return;
     clearTimeout(bubbleTimer);
-    b.classList.remove('out'); b.textContent = txt || bearPick(); b.hidden = false;
+    askNow = null; b.classList.remove('out', 'ask'); b.textContent = txt || bearPick(); b.hidden = false;
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
     bearHop($('.peek'));
     bubbleTimer = setTimeout(bearHush, 6500);
@@ -425,13 +427,253 @@
       st.n++; st.last = now; st.since = 0;
     }
     bearStateSave(st);
-    if (reason) bearSay(bearPick(reason === 'cheer' ? null : reason));
+    // вместо фразы иногда — вопрос или предложение (не чаще раза в день)
+    if (reason && !(B.ask && Math.random() < 0.6 && askAuto())) bearSay(bearPick(reason === 'cheer' ? null : reason));
   }
   function bearWhenFree(fn, extra) {
     // ждём, пока закончится приветствие
     const tick = () => { if (document.querySelector('.pg') || document.documentElement.classList.contains('pg-hold')) setTimeout(tick, 400); else setTimeout(fn, extra || 0); };
     tick();
   }
+
+  // ---------- 1.19: мишка спрашивает ----------
+  // Облачко с кнопками: вопрос или маленькое предложение. Сам — не чаще раза в день и не тот же, что вчера.
+  // Мишка никогда не говорит о съеденном и весе — только забота.
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  let askNow = null;
+  const later = () => pick(['Хорошо, я тут, если что', 'Ладно! Позови, когда захочешь', 'Договорились']);
+  // «надень мне…»: три случайные вещи из гардероба, кроме той, что уже на мишке
+  const wearAsk = (t, list, key) => ({ t, o: list.filter(x => x[0] !== 'none' && x[0] !== bearCfg()[key]).sort(() => Math.random() - 0.5).slice(0, 3).map(([k, n]) => [n, () => {
+    bearSet({ [key]: k }); setTimeout(() => bearHop($('.peek')), 50);
+    return pick(['Ну как я тебе?', 'Красиво! Спасибо, что выбрала', 'Похож на модника?', 'У тебя отличный вкус']);
+  }]) });
+  // два варианта и по ответу на каждый
+  const duo = (t, a, ra, b, rb) => ({ t, o: [[a, () => ra], [b, () => rb]] });
+  const CHOICES = () => [
+    duo('Сегодня какао или чай?', 'Какао', 'Я так и знал! С зефирками, да?', 'Чай', 'С лимоном или с мятой? Я бы с мятой'),
+    duo('Плед или одеяло?', 'Плед', 'Мягкий-мягкий, в клеточку. Одобряю', 'Одеяло', 'И чтобы с головой! Я тоже так люблю'),
+    duo('Котики или собачки?', 'Котики', 'Мур! Я немножко ревную, но понимаю', 'Собачки', 'Гав! Ой, то есть р-р. Мишки тоже ничего'),
+    duo('Фильм или сериал сегодня?', 'Фильм', 'Тогда я за попкорн. Ну, за воображаемый', 'Сериал', 'Ещё одну серию… и ещё одну. Знаю-знаю'),
+    duo('Пионы или тюльпаны?', 'Пионы', 'Пышные, как облачка. Прямо как ты', 'Тюльпаны', 'Весенние! Запомню и подарю'),
+    duo('Закат или звёзды?', 'Закат', 'Розовое небо — моё любимое', 'Звёзды', 'Я тоже. Я там одну назвал в твою честь'),
+    duo('Розовый или сиреневый?', 'Розовый', 'Нежно! Как мои щёчки', 'Сиреневый', 'Как я! Значит, я тебе нравлюсь?'),
+    duo('Утро или вечер — какое время твоё?', 'Утро', 'Жаворонок! Будешь будить меня?', 'Вечер', 'Совушка! Тогда я с тобой посижу'),
+    duo('Обнимашки или щекотка?', 'Обнимашки', 'Правильный выбор. Обнимаю!', 'Щекотка', 'Ой-ой, только не пятки! Хи-хи'),
+    wearAsk('Выбери мне шапку на сегодня', BEAR_HATS, 'hat'),
+    wearAsk('Какие очки мне надеть?', BEAR_EYES, 'eyes'),
+    wearAsk('Что мне взять в лапки?', BEAR_ITEMS, 'item'),
+    seasonNow() === 'winter' ? duo('Снежки или санки?', 'Снежки', 'Держи снежок! Только не в меня', 'Санки', 'Ух, с горки! Я сзади, держусь крепко')
+      : duo('Море или горы?', 'Море', 'Ракушки, песочек и ты — мечта', 'Горы', 'Я понесу рюкзак. Ну, попробую'),
+    seasonNow() === 'winter' ? duo('Варежки или перчатки?', 'Варежки', 'С помпончиками! Самые тёплые', 'Перчатки', 'Чтобы удобно писать мне сообщения, да?')
+      : duo('Мороженое или лимонад?', 'Мороженое', 'Пломбир! Или клубничное?', 'Лимонад', 'С мятой и льдом. Освежает'),
+  ];
+  const ASKS = {
+    breath: { auto: 1, ok: h => h >= 12 && h < 18, q: () => ({ t: pick(['Давай подышим вместе пару минут?', 'Сделаем паузу? Подышим со мной, это успокаивает']), o: [['Давай', () => breathOpen()], ['Потом', later]] }) },
+    mood: { auto: 1, ok: h => h >= 10 && h < 21, q: () => ({ t: 'Как ты сегодня?', o: [
+      ['Отлично', () => pick(['Ура! Ты сегодня сияешь, как стразик', 'Я так рад! Пусть весь день будет таким', 'Вот это настроение! Делись со мной почаще'])],
+      ['Нормально', () => pick(['Нормально — это тоже хорошо. Я рядом', 'Тогда пусть дальше будет только лучше', 'Хочешь, расскажу секрет? Ты умничка'])],
+      ['Устала', () => pick(['Ты много сделала. Вечером обязательно побалуй себя чем-нибудь приятным', 'Тогда сегодня можно помедленнее. Ты заслужила отдых', 'Ванна, плед и сериал — мишка одобряет'])],
+      ['Грустненько', () => { bearHug(true); setTimeout(() => bearAsk('sad'), 3200); return 'Иди сюда, обниму'; }]] }) },
+    sad: { q: () => ({ t: 'Хочешь, подышим вместе? Обычно становится легче', o: [['Давай', () => breathOpen()], ['Просто посиди со мной', () => 'Сижу. Я рядом, всегда']] }) },
+    water: { auto: 1, pri: 1, ok: h => { const p = waterPlan(); return h >= 13 && h < 21 && !!p && waterCount(today(), p) < p.n / 2; }, q: () => {
+      const p = waterPlan(), c = p ? waterCount(today(), p) : 0;
+      return { t: `Я налил тебе стаканчик, выпьешь со мной?${p ? ` Пока ${c} из ${p.n}` : ''}`, o: [['Выпила', () => { if (p) waterAdd(p.size); return pick(['Чин-чин! Ты умница', 'Буль-буль! Спасибо, что пьёшь со мной']); }], ['Чуть позже', () => 'Хорошо, стаканчик подождёт']] };
+    } },
+    choice: { auto: 1, ok: h => h >= 9 && h < 21, q: () => pick(CHOICES()) },
+    candy: { auto: 1, ok: h => h >= 11 && h < 21, q: () => ({ t: 'Угадай, в какой лапке конфетка?', o: [['В левой', () => candyTry()], ['В правой', () => candyTry()]] }) },
+    stretch: { auto: 1, ok: h => h >= 16 && h < 21 && (actDay(today()).steps || 0) < 5000, q: () => ({ t: 'Засиделась? Потянемся со мной полминутки?', o: [['Давай', () => stretchOpen()], ['Потом', later]] }) },
+    late: { auto: 1, pri: 1, ok: h => h >= 23 || h < 1, q: () => ({ t: 'Уже поздно… пойдём спать?', o: [['Иду', () => 'Сладких снов! Завтра будет хороший день'], ['Ещё чуть-чуть', () => 'Ладно, посижу с тобой. Только недолго']] }) },
+    // после обновления 1.19 — один раз
+    hugnew: { q: () => ({ t: pick(['Я соскучился! Обнимемся?', 'Привет! Я теперь умею обниматься. Попробуем?']), o: [['Обнимемся', () => { bearHug(true); return 'Обнимаю крепко-крепко. Захочешь ещё — подержи палец на мне'; }], ['Потом', () => 'Хорошо! Захочешь — подержи палец на мне']] }) },
+  };
+  function bearAsk(id) {
+    const A = ASKS[id], b = $('#bearBubble'); if (!A || !b || ui.view !== 'today') return false;
+    const q = A.q(); askNow = q;
+    clearTimeout(bubbleTimer);
+    b.classList.remove('out'); b.classList.add('ask');
+    b.innerHTML = `<span>${esc(q.t)}</span><span class="askb">${q.o.map((o, i) => `<button type="button" data-act="ask" data-i="${i}">${esc(o[0])}</button>`).join('')}</span>`;
+    b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+    bearHop($('.peek'));
+    bubbleTimer = setTimeout(bearHush, 45e3);
+    return true;
+  }
+  // сам: один вопрос в день, важные (вода, поздно) — первыми
+  function askAuto() {
+    if (ui.view !== 'today' || ui.day !== today() || document.body.classList.contains('kb')) return false;
+    const st = bearState(), t = today(), h = new Date().getHours();
+    if (st.ad === t) return false;
+    const ok = Object.keys(ASKS).filter(k => ASKS[k].auto && k !== st.al && ASKS[k].ok(h));
+    if (!ok.length) return false;
+    const pri = ok.filter(k => ASKS[k].pri), id = pick(pri.length ? pri : ok);
+    st.ad = t; st.al = id; bearStateSave(st);
+    return bearAsk(id);
+  }
+  // конфетка: угадала — стразик в шкатулку (один в день)
+  function candyTry() {
+    if (Math.random() < 0.5) return pick(['Мимо! Она была в другой. Завтра сыграем ещё', 'Ой, не угадала! Но конфетку всё равно держи']);
+    const t = today(); S.bgem = S.bgem && typeof S.bgem === 'object' ? S.bgem : {};
+    if (S.bgem[t]) return 'Угадала! Стразик сегодня уже в шкатулке';
+    S.bgem[t] = 1; save(); bearHug(true);
+    setTimeout(() => toast(`+1 стразик · всего ${gemsTotal()}`, null, { c: '-candy' }), 300);
+    return 'Угадала! Держи стразик в шкатулку';
+  }
+  // обнимашки: подержать палец на мишке. Сердечки разлетаются из мишки во все стороны
+  function heartsFly() {
+    const p = $('.peek'); if (!p || calm()) return;
+    const n = 10, a0 = Math.random() * Math.PI;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span'); s.className = 'bh fly'; s.style.color = 'var(--blush)'; s.innerHTML = HEART;
+      const ang = a0 + i * 2 * Math.PI / n + (Math.random() - 0.5) * 0.4, d = 38 + Math.random() * 26;
+      s.style.cssText += `--s:${(11 + Math.random() * 7).toFixed(0)}px;--dx:${(Math.cos(ang) * d).toFixed(0)}px;--dy:${(Math.sin(ang) * d).toFixed(0)}px;--r:${(Math.random() * 50 - 25).toFixed(0)}deg;animation-delay:${180 + i * 25}ms`;
+      p.appendChild(s); setTimeout(() => s.remove(), 1700);
+    }
+  }
+  function bearHug(quiet) {
+    const p = $('.peek'); if (!p || p.classList.contains('sleep')) return;
+    if (!calm()) { p.classList.remove('hug'); void p.offsetWidth; p.classList.add('hug'); setTimeout(() => p.classList.remove('hug'), 1300); }
+    heartsFly();
+    if (!quiet) bearSay(pick(['Обнимашки!', 'Тёплые обнимашки для тебя', 'Обнял крепко-крепко', 'Р-р-р… это я так мурлычу']));
+  }
+  // дыхание «4-7-8» для спокойствия: 6 кругов — около двух минут
+  const BREATH = { reps: 6, ph: [['Вдох носом', 4, 'in'], ['Задержка', 7, 'hold'], ['Выдох ртом', 8, 'out']] };
+  const BREATH_PRAISE = ['Ты умничка! Так спокойно дышала', 'Молодец! Чувствуешь, как стало легче?', 'Какая ты умница. Плечи опустились?', 'Вот это спокойствие! Я тобой горжусь', 'Ты здорово справилась. Теперь всё по плечу'];
+  let breathT = null;
+  function breathStop() { clearTimeout(breathT); breathT = null; }
+  function breathOpen() {
+    breathStop();
+    openSheet(`<div class="breath"><div class="brw"><i class="brc"></i><svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg></div>
+      <b class="brt" aria-live="polite">Подышим вместе</b><span class="brn">Дыхание «4-7-8» для спокойствия. Около двух минут</span></div>
+      <button class="btn block" data-act="breath-go">Начать</button>`, breathStop);
+  }
+  function breathRun() {
+    breathStop(); const B = BREATH, w = $('.brw'), tt = $('.brt'), nn = $('.brn'); if (!w) return;
+    document.querySelectorAll('.breath ~ .btn, .breath ~ .btn-col').forEach(x => x.remove());
+    nn.classList.add('cnt');
+    let rep = 0, i = 0;
+    const step = () => {
+      if (!$('.brw')) return breathStop();
+      if (i >= B.ph.length) { i = 0; rep++; }
+      if (rep >= B.reps) {
+        w.className = 'brw'; tt.textContent = pick(BREATH_PRAISE); nn.textContent = '';
+        $('.breath').insertAdjacentHTML('afterend', '<div class="btn-col"><button class="btn block" data-act="breath-go">Повторим?</button><button class="btn ghost block" data-act="breath-done">Спасибо, мишка</button></div>');
+        if (!calm()) { w.classList.add('yay'); }
+        return;
+      }
+      const [name, sec, cls] = B.ph[i++];
+      w.style.setProperty('--d', sec + 's'); w.className = 'brw ' + cls; tt.textContent = name;
+      let left = sec; nn.textContent = left;
+      const tick = () => { left--; if (left > 0) { nn.textContent = left; breathT = setTimeout(tick, 1000); } else step(); };
+      breathT = setTimeout(tick, 1000);
+    };
+    step();
+  }
+  // потягушки: три движения по 10 секунд
+  const STRETCH = [['Потянись вверх — высоко-высоко', 'up'], ['Наклон вправо… и влево', 'sway'], ['Покрути плечами туда-сюда', 'roll']];
+  function stretchOpen() {
+    breathStop();
+    openSheet(`<div class="breath"><div class="brw st"><svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg></div>
+      <b class="brt" aria-live="polite">Потянемся вместе</b><span class="brn">3 движения · 30 секунд</span></div>
+      <button class="btn block" data-act="stretch-go">Начать</button>`, breathStop);
+  }
+  function stretchRun() {
+    const w = $('.brw'), tt = $('.brt'), nn = $('.brn'), go = $('[data-act="stretch-go"]'); if (!w) return;
+    if (go) go.hidden = true;
+    nn.classList.add('cnt');
+    let i = 0;
+    const step = () => {
+      if (!$('.brw')) return breathStop();
+      if (i >= STRETCH.length) {
+        w.className = 'brw st'; tt.textContent = 'Готово! Ты как новенькая'; nn.textContent = '';
+        const done = document.createElement('button'); done.className = 'btn block'; done.dataset.act = 'breath-done'; done.textContent = 'Спасибо, мишка';
+        $('.breath').after(done); return;
+      }
+      const [name, cls] = STRETCH[i++]; w.className = 'brw st ' + cls; tt.textContent = name;
+      let left = 10; nn.textContent = left;
+      const tick = () => { left--; if (left > 0) { nn.textContent = left; breathT = setTimeout(tick, 1000); } else step(); };
+      breathT = setTimeout(tick, 1000);
+    };
+    step();
+  }
+  // после обновления до 1.19 — один раз, когда закроются приветствие и «Что нового», мишка предлагает обняться
+  const HUGNEW_KEY = 'porcia.hugnew';
+  function hugNewMaybe(tries) {
+    let seen = ''; try { seen = localStorage.getItem(HUGNEW_KEY) || ''; } catch (e) { return; }
+    if (seen || !S.settings.onboarded) return;
+    const busy = document.querySelector('.pg') || document.documentElement.classList.contains('pg-hold') || !$('#backdrop').hidden || ui.view !== 'today' || document.body.classList.contains('kb');
+    if (busy) { if ((tries || 0) < 200) setTimeout(() => hugNewMaybe((tries || 0) + 1), 1500); return; }
+    try { localStorage.setItem(HUGNEW_KEY, APP_VER); } catch (e) { return; }
+    const st = bearState(); st.ad = today(); st.al = 'hugnew'; bearStateSave(st);
+    setTimeout(() => bearAsk('hugnew'), 700);
+  }
+  window.PorciaBear = { ask: bearAsk, hug: () => bearHug(), breath: breathOpen, stretch: stretchOpen };
+
+  // ---------- 1.19: новогоднее настроение ----------
+  // S.settings.xmas: { on, gar: палитра гирлянды или 'off', mode: как светится, tree: ёлочка у мишки }.
+  // Пока on не задан — включено само с 1 декабря по 14 января.
+  const XG_PAL = { multi: ['#FF8FB8', '#FFD36E', '#7FE0C0', '#8EC5FF', '#C9A6FF', '#FF9E7A'], warm: ['#FFD98E', '#FFE9BA', '#FFC66B', '#FFF1D2'], pink: ['#FF9FC8', '#F7B8E2', '#D8B2FF', '#FFC7DE'], ice: ['#BFE3FF', '#EAF5FF', '#A9C9FF', '#D7E5FF'] };
+  const XG_PALS = [['multi', 'Разноцветная'], ['warm', 'Тёплая'], ['pink', 'Розовая'], ['ice', 'Ледяная'], ['off', 'Без гирлянды']];
+  const XG_MODES = [['twinkle', 'Мерцает'], ['slow', 'Медленно'], ['fade', 'Затухает'], ['chase', 'Бегущие огни'], ['static', 'Статично']];
+  const xmasSeason = () => { const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 14); };
+  function xmasCfg() {
+    const x = S.settings.xmas && typeof S.settings.xmas === 'object' ? S.settings.xmas : {};
+    return { on: typeof x.on === 'boolean' ? x.on : xmasSeason(), gar: XG_PAL[x.gar] || x.gar === 'off' ? x.gar : 'multi', mode: XG_MODES.some(m => m[0] === x.mode) ? x.mode : 'twinkle', tree: x.tree !== false };
+  }
+  function xmasSet(patch) { S.settings.xmas = Object.assign(xmasCfg(), patch); save(); xmasApply(); const c = $('#setXmas'); if (c) { c.innerHTML = xmasCard(); setFolds(); } }
+  let xgW = 0;
+  function xmasApply(force) {
+    const x = xmasCfg(), root = document.documentElement;
+    // гирлянда по верху экрана: провод волнами, на стыках — леденцы-крючки
+    let el = document.querySelector('body > .xgar');
+    const garOn = x.on && x.gar !== 'off';
+    root.classList.toggle('xg', garOn);
+    if (!garOn) { if (el) el.remove(); xgW = 0; }
+    else {
+      const W = root.clientWidth;
+      if (!el) { el = document.createElement('div'); el.className = 'xgar'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); force = true; }
+      el.className = 'xgar m-' + (calm() ? 'static' : x.mode);
+      if (force || W !== xgW || el.dataset.p !== x.gar) {
+        xgW = W; el.dataset.p = x.gar;
+        const pal = XG_PAL[x.gar], n = Math.max(3, Math.round(W / 88)), s = W / n, top = 4, sag = 13;
+        let d = `M-2 ${top}`, bulbs = '', canes = '', k = 0;
+        for (let i = 0; i < n; i++) {
+          d += ` Q${((i + 0.5) * s).toFixed(1)} ${top + 2 * sag} ${((i + 1) * s).toFixed(1)} ${top}`;
+          [0.2, 0.5, 0.8].forEach(t => {
+            const bx = i * s + t * s, by = top + 4 * sag * t * (1 - t), ang = Math.atan(4 * sag * (1 - 2 * t) / s) * 180 / Math.PI;
+            bulbs += `<i style="left:${bx.toFixed(1)}px;top:${by.toFixed(1)}px;--a:${ang.toFixed(1)}deg;--c:${pal[k % pal.length]};--i:${k};--g:${k % 3};--dur:${(1 + Math.random() * 1.6).toFixed(2)}s;--del:${(-Math.random() * 2.4).toFixed(2)}s"></i>`;
+            k++;
+          });
+          if (i > 0) canes += `<svg class="cane" style="left:${(i * s - 6).toFixed(1)}px;top:${top - 3}px" viewBox="0 0 12 22"><path d="M6 21V7.4a3 3 0 0 0-6 0" transform="translate(3 0)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M6 21V7.4a3 3 0 0 0-6 0" transform="translate(3 0)" fill="none" stroke="#EC5A70" stroke-width="2.6" stroke-dasharray="1.7 1.9"/></svg>`;
+        }
+        el.innerHTML = `<svg class="wire" width="${W}" height="${top + 2 * sag}" viewBox="0 0 ${W} ${top + 2 * sag}"><path d="${d}" fill="none"/></svg>${canes}${bulbs}`;
+      }
+    }
+    // ёлочка рядом с мишкой на «Сегодня»
+    const vh = $('#v-today > .vhead');
+    let tr = vh && vh.querySelector('.xtree');
+    if (!(x.on && x.tree)) { if (tr) tr.remove(); }
+    else if (vh) {
+      if (!tr) {
+        tr = document.createElement('span'); tr.className = 'xtree'; tr.setAttribute('aria-hidden', 'true');
+        const L = [[15, 12.6, '#FF8FB8'], [10.4, 19.8, '#FFD36E'], [19.6, 21.6, '#8EC5FF'], [8, 28.6, '#C9A6FF'], [15.6, 27.4, '#FF8FB8'], [22.4, 29.4, '#7FE0C0'], [12, 35, '#FFD36E'], [19.4, 35.4, '#C9A6FF']];
+        tr.innerHTML = `<svg viewBox="0 0 30 44"><rect x="12.6" y="37" width="4.8" height="5" rx="1.2" fill="#C9A27E"/><path d="M15 4L6 16h4.2L4 25h4.6L1.6 36h26.8L21.4 25H26l-6.2-9H24z" fill="#7FCFAF"/><path d="M15 4L6 16h4.2L4 25h4.6L1.6 36H15z" fill="#fff" fill-opacity=".12"/><path d="M9 17.4q6 2.6 12-.2M6.4 26.6q8.6 3.2 17.2-.2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".9" stroke-dasharray="1.2 1.6" stroke-linecap="round"/>${L.map(([cx, cy, c], i) => `<circle class="tl" cx="${cx}" cy="${cy}" r="1.7" fill="${c}" style="--i:${i};--g:${i % 3};--dur:${(1 + Math.random() * 1.4).toFixed(2)}s;--del:${(-Math.random() * 2).toFixed(2)}s"/>`).join('')}<path d="M15 .4l1.2 2.5 2.7.3-2 1.8.6 2.6L15 6.3l-2.5 1.3.6-2.6-2-1.8 2.7-.3z" fill="#FFD36E" stroke="#fff" stroke-width=".5"/></svg>`;
+        vh.appendChild(tr);
+      }
+      tr.className = 'xtree m-' + (calm() ? 'static' : x.mode);
+    }
+  }
+  window.addEventListener('resize', () => { if (document.querySelector('body > .xgar')) xmasApply(); });
+  window.PorciaXmas = { set: xmasSet, dress: patch => bearSet(patch) };
+  function xmasCard() {
+    const x = xmasCfg();
+    const chips = (list, cur, act) => `<div class="chips">${list.map(([k, n]) => `<button class="seg" data-act="${act}" data-k="${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}</div>`;
+    return `<h2>Новогоднее настроение</h2>
+      ${swRow('xmas', 'Зимнее оформление', x.on, 'Гирлянда с леденцами и ёлочка у мишки')}
+      ${x.on ? `<div class="field" style="margin-top:12px"><span>Гирлянда</span>${chips(XG_PALS, x.gar, 'xg-pal')}</div>
+      ${x.gar !== 'off' ? `<div class="field" style="margin-top:12px"><span>Как светится</span>${chips(XG_MODES, x.mode, 'xg-mode')}</div>` : ''}
+      <div style="margin-top:8px">${swRow('xtree', 'Ёлочка у мишки', x.tree)}</div>` : ''}
+      <p class="hint">${!(S.settings.xmas && typeof S.settings.xmas.on === 'boolean') ? (xmasSeason() ? 'Само выключится после 14 января. ' : 'Само включится 1 декабря. ') : ''}А в гардеробе мишки есть оленьи рожки, гирлянда на шею, мандаринки и леденец.</p>`;
+  }
+
   function renderPeek() {
     const p = $('.peek'); if (!p) return;
     const sleep = isNight() && ui.day === today();
@@ -446,8 +688,9 @@
       <div class="field"><span>Цвет</span><div class="swatches" role="group" aria-label="Цвет мишки">${BEAR_PAL.map(([k, n, , sw, swb]) => `<button class="swatch" data-act="bear-color" data-c="${k}" style="--sw:${sw};--swb:${swb}" aria-pressed="${B.c === k}" aria-label="${n}" title="${n}"><i></i></button>`).join('')}</div></div>
       ${wardrobeHTML(B)}
       <div class="field" style="margin-top:14px"><span>Послушать, что он говорит</span><div class="chips">${[['morning', 'Утром'], ['day', 'Днём'], ['evening', 'Вечером'], ['bed', 'Перед сном']].map(([k, n]) => `<button class="seg" data-act="bear-sample" data-p="${k}">${n}</button>`).join('')}</div>${ui.bearSample ? `<div class="saybox">${esc(ui.bearSample)}</div>` : ''}</div>
-      ${DZ() ? `<div style="margin-top:8px">${swRow('talk', 'Облачко со словами', B.talk, 'Мишка говорит на экране «Сегодня»')}</div>` : `<div class="field" style="margin-top:14px"><span>Облачко со словами на «Сегодня»</span><div class="chips"><button class="seg" data-act="bear-talk" data-on="1" aria-pressed="${B.talk}">Показывать</button><button class="seg" data-act="bear-talk" data-on="0" aria-pressed="${!B.talk}">Выключить</button></div></div>`}
-      <p class="hint">Сам мишка говорит утром при первом заходе, один раз днём, вечером и перед сном, а иногда и просто между делом. Между фразами — не меньше полутора часов, всего не больше пяти в день. Если нажать на него на «Сегодня», скажет в любой момент. С часу ночи до шести утра он спит.</p>`;
+      <div class="field" style="margin-top:14px"><span>Побыть с мишкой</span><div class="chips"><button class="seg" data-act="bear-call" data-k="breath">Подышать</button><button class="seg" data-act="bear-call" data-k="stretch">Потянуться</button></div></div>
+      ${DZ() ? `<div style="margin-top:8px">${swRow('talk', 'Облачко со словами', B.talk, 'Мишка говорит на экране «Сегодня»')}${swRow('ask', 'Вопросы и предложения', B.ask, 'Раз в день мишка что-нибудь спросит или предложит')}</div>` : `<div class="field" style="margin-top:14px"><span>Облачко со словами на «Сегодня»</span><div class="chips"><button class="seg" data-act="bear-talk" data-on="1" aria-pressed="${B.talk}">Показывать</button><button class="seg" data-act="bear-talk" data-on="0" aria-pressed="${!B.talk}">Выключить</button></div></div>`}
+      <p class="hint">Сам мишка говорит утром при первом заходе, один раз днём, вечером и перед сном, а иногда и просто между делом. Между фразами — не меньше полутора часов, всего не больше пяти в день. Если нажать на него на «Сегодня», скажет в любой момент, а если подержать палец — обнимет. С часу ночи до шести утра он спит.</p>`;
   }
 
   // ---------- Гардероб ----------
@@ -473,7 +716,7 @@
     else if (t === 'neck') body = chipsOf(BEAR_NECK, B.neck, 'bear-neck');
     else if (t === 'item') body = chipsOf(BEAR_ITEMS, B.item, 'bear-item') + (B.item !== 'none' ? swatchesOf(B.item, B) : '');
     else {
-      const notes = [B.hat !== 'none' ? 'в шапке бантик и цветочек прячутся' : '', B.scarf === 'bandana' ? 'под банданой сердечко прячется' : '', B.coat !== 'none' ? 'на пуховичке сердечко становится маленькой нашивкой' : '', B.item === 'cocoa' ? 'с кружкой какао сердечко переезжает на кружку' : ''].filter(Boolean);
+      const notes = [B.hat !== 'none' ? 'в шапке бантик и цветочек прячутся' : '', B.scarf === 'bandana' ? 'под банданой сердечко прячется' : '', B.coat !== 'none' ? 'на пуховичке сердечко становится маленькой нашивкой' : '', B.item === 'cocoa' ? 'с кружкой какао сердечко переезжает на кружку' : '', B.item === 'mandarin' ? 'с мандаринками сердечко прячется' : ''].filter(Boolean);
       body = `<div class="chips" role="group" aria-label="Аксессуары">${BEAR_ACC.map(([k, n]) => `<button class="seg" data-act="bear-acc" data-a="${k}" aria-pressed="${!!B.a[k]}">${n}</button>`).join('')}</div>${notes.length ? `<p class="hint" style="margin:0">${notes.join('; ')}.</p>` : ''}`;
     }
     return `<div class="field" style="margin-top:14px"><span>Гардероб</span><div class="wtabs" role="tablist" aria-label="Гардероб">${WARD_TABS.map(([k, n]) => `<button class="seg" role="tab" data-act="ward-tab" data-t="${k}" aria-pressed="${t === k}" aria-selected="${t === k}">${n}</button>`).join('')}</div></div>
@@ -643,6 +886,9 @@
     if (key === 'stars') bearSet({ stars: on });
     else if (key === 'season') { bearSet({ season: on }); if (!on) { const w = document.querySelector('body > .wx'); if (w) w.remove(); } }
     else if (key === 'talk') { bearSet({ talk: on }); if (!on) bearHush(); }
+    else if (key === 'xmas') xmasSet({ on: on });
+    else if (key === 'xtree') xmasSet({ tree: on });
+    else if (key === 'ask') { bearSet({ ask: on }); if (!on && askNow) bearHush(); }
     else if (key === 'greet') { const g = G(); if (g) { const p = g.prefs(); p.on = on; g.setPrefs(p); } }
     else if (key === 'sky') { S.settings.sky = on; save(); document.documentElement.classList.toggle('dz-nosky', !on); statusTint(); }
   }
@@ -651,6 +897,14 @@
   // Пункты по версиям: показываем всё, что вышло после той версии, которую она видела последней
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
   const WHATS_NEW_BY = [
+    ['1.19.0', [
+      ['🎄', 'Новогоднее настроение', 'разноцветная гирлянда с леденцами и ёлочка у мишки. Цвет и мерцание — в настройках'],
+      ['🦌', 'Мишка к Новому году', 'оленьи рожки, гирлянда на шею, мандаринки и леденец, а ещё образы «Олень» и «Мандариновый»'],
+      ['💬', 'Мишка спрашивает', 'иногда, не чаще раза в день: как дела, какао или чай, котики или собачки — и отвечает по-своему'],
+      ['🫧', 'Подышать с мишкой', 'две минуты спокойного дыхания «4-7-8», а вечером — потягушки. Позвать можно в настройках мишки'],
+      ['🫂', 'Обнимашки', 'подержи палец на мишке — и он обнимет'],
+      ['🍬', 'Конфетка', 'угадаешь, в какой лапке — стразик в шкатулку'],
+    ]],
     ['1.18.1', [
       ['⛄', 'Зимние заставки', 'при входе теперь встречают снеговик и мишка с какао, а с 15 декабря — ёлочка в стразиках'],
     ]],
@@ -1349,6 +1603,7 @@
       <p class="hint">${sug ? `В среднем за последнюю неделю — ${nf(sug.avg)} шагов. ` : ''}Шаги удобнее прибавлять по 500 в неделю, а не сразу до 10 000.</p>
       <p class="hint">Веб-приложение на iPhone не может само читать шаги из «Здоровья», поэтому число вписывается вручную на экране «Активность».</p>`;
     $('#setLook').innerHTML = lookCard();
+    const sx = $('#setXmas'); if (sx) sx.innerHTML = xmasCard();
     bearRerender();
     const sd = $('#setDetail'); if (sd) { sd.hidden = !DZ(); sd.innerHTML = DZ() ? detailCard() : ''; }
     $('#setAi').innerHTML = aiCard();
@@ -1963,18 +2218,21 @@
 
   // ---------- Шкатулка со стразиками ----------
   // в шкатулке — стразики за тренировки и за привычки
-  function gemsTotal() { return Object.values(S.act).reduce((s, a) => s + ((a && a.w) || []).length, 0) + habitGems(); }
-  function gemsWeek(d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) n += actDay(addDays(ws, i)).w.length; return n + habitGems(ws, addDays(ws, 6)); }
+  // и за угаданную конфетку мишки (S.bgem[день])
+  const bearGems = (from, to) => Object.keys(S.bgem && typeof S.bgem === 'object' ? S.bgem : {}).filter(d => (!from || d >= from) && (!to || d <= to)).length;
+  function gemsTotal() { return Object.values(S.act).reduce((s, a) => s + ((a && a.w) || []).length, 0) + habitGems() + bearGems(); }
+  function gemsWeek(d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) n += actDay(addDays(ws, i)).w.length; return n + habitGems(ws, addDays(ws, 6)) + bearGems(ws, addDays(ws, 6)); }
   const gemWord = n => plural(n, 'стразик', 'стразика', 'стразиков');
   function renderGems() {
     const total = gemsTotal(); const wk = gemsWeek(today());
     const ws0 = weekStart(today()), gemsHtml = [];
     for (let i = 0; i < 7; i++) actDay(addDays(ws0, i)).w.forEach(w => gemsHtml.push(gemOf(w.id)));
     habitGemColors(ws0, addDays(ws0, 6)).forEach(c => gemsHtml.push(gemC(c)));
+    for (let i = bearGems(ws0, addDays(ws0, 6)); i > 0; i--) gemsHtml.push(gemC('-candy'));
     const shown = Math.min(gemsHtml.length, 14);
     $('#actGems').innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#gem"/></svg>
       <div><div><span class="baseline-big">${total}</span> <span class="muted">${gemWord(total)} в шкатулке</span></div>
-      <div class="small muted">${wk ? `На этой неделе: +${wk}` : 'За тренировки и привычки — стразики'}</div></div></div>
+      <div class="small muted">${wk ? `На этой неделе: +${wk}` : 'За тренировки, привычки и мишкину конфетку'}</div></div></div>
       ${shown ? `<div class="gemrow" aria-hidden="true">${gemsHtml.slice(0, shown).join('')}${gemsHtml.length > shown ? `<span class="small muted">+${gemsHtml.length - shown}</span>` : ''}</div>` : ''}`;
   }
   function gemToast(id) { const n = gemsTotal(); toast(`+1 стразик · всего ${n}`, null, id || true); }
@@ -2910,7 +3168,18 @@
   });
 
   Object.assign(actions, {
-    'bear-tap'() { if (ui.view === 'today') { const b = $('#bearBubble'); if (b && !b.hidden && !b.classList.contains('out')) bearHush(); else bearSay(); } },
+    ask(b) {
+      const o = askNow && askNow.o[+b.dataset.i]; if (!o) return;
+      askNow = null; const r = o[1]();
+      if (typeof r === 'string') bearSay(r); else bearHush();
+    },
+    'breath-go'() { breathRun(); },
+    'stretch-go'() { stretchRun(); },
+    'breath-done'() { breathStop(); closeSheet(); if (ui.view === 'today') setTimeout(() => { bearHeart(); bearSay(pick(['Мне тоже стало спокойнее','Повторим как-нибудь ещё?', 'Ты молодец, что нашла минутку для себя'])); }, 350); },
+    'xg-pal'(b) { xmasSet({ gar: b.dataset.k }); },
+    'xg-mode'(b) { xmasSet({ mode: b.dataset.k }); },
+    'bear-call'(b) { if (b.dataset.k === 'stretch') stretchOpen(); else breathOpen(); },
+    'bear-tap'() { if (hugFired) { hugFired = false; return; } if (ui.view === 'today') { const b = $('#bearBubble'); if (b && !b.hidden && !b.classList.contains('out')) bearHush(); else bearSay(); } },
     'bear-prev'(b) { bearHop(b); },
     'bear-night'(b) { ui.bearNight = b.dataset.n === '1'; bearRerender(); },
     'bear-color'(b) { bearSet({ c: b.dataset.c }); bearRerender(); bearHop($('.bearprev')); },
@@ -2944,7 +3213,17 @@
     season(b) { bearSet({ season: b.dataset.on === '1' }); $('#setLook').innerHTML = lookCard(); if (b.dataset.on !== '1') { const w = document.querySelector('body > .wx'); if (w) w.remove(); } },
     'season-try'(b) { wxPlay(b.dataset.s, { dur: 14e3 }); toast({ autumn: 'Летят листья — смотри по краям и между карточками', winter: 'Пошёл снег — смотри по краям', spring: 'Летят лепестки — смотри по краям', summer: 'Солнечные искорки — смотри по краям' }[b.dataset.s]); },
   });
-  $('#bearBubble').addEventListener('click', ev => { ev.stopPropagation(); bearHush(); });
+  // кнопки в облачке-вопросе работают как обычные data-act; нажатие на текст — «потом»
+  $('#bearBubble').addEventListener('click', ev => { if (ev.target.closest('button')) return; ev.stopPropagation(); askNow = null; bearHush(); });
+  // обнимашки: подержать палец на мишке полсекунды
+  let hugFired = false, hugTimer = null;
+  (function () {
+    const p = $('.peek'); if (!p) return;
+    const stop = () => clearTimeout(hugTimer);
+    p.addEventListener('pointerdown', () => { hugFired = false; stop(); hugTimer = setTimeout(() => { if (ui.view === 'today') { hugFired = true; bearHug(); } }, 550); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => p.addEventListener(e, stop));
+    p.addEventListener('contextmenu', ev => ev.preventDefault());
+  })();
 
   // ---------- События ----------
   const KEEP_FOCUS = new Set(['photo', 'meal', 'draft-del', 'es-step', 'es-meal', 'ff-mode', 'wk-type', 'wk-int', 'wk-set-add', 'wk-ex-add', 'wk-set-del', 'wk-ex-del', 'wk-ex-copy']);
@@ -3095,6 +3374,8 @@
   if (S.settings.onboarded) bearWhenFree(bdayCardMaybe, 300);
   if (DZ()) bearWhenFree(() => whatsNew(false), 1400);
   if (S.settings.onboarded) bearWhenFree(() => bearMaybe(true), 900);
+  if (S.settings.onboarded) bearWhenFree(() => hugNewMaybe(0), 3200);
+  xmasApply(true);
   if (!S.settings.onboarded) howtoSheet(true);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* нет поддержки */ }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
