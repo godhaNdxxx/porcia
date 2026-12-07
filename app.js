@@ -167,7 +167,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.19.0';
+  const APP_VER = '1.20.3';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -236,7 +236,7 @@
   const BEAR_COATS = [['none', 'Без одежды'], ['puffer', 'Пуховичок']];
   const BEAR_EYES = [['none', 'Без очков'], ['round', 'Круглые'], ['heart', 'Сердечки'], ['star', 'Звёздочки'], ['classic', 'Классика'], ['cat', 'Лисички']];
   const BEAR_NECK = [['none', 'Без украшений'], ['gold', 'Золотая цепь'], ['silver', 'Серебряная цепь'], ['rose', 'Цепь с бриллиантом'], ['pearl', 'Жемчуг'], ['lights', 'Гирлянда']];
-  const BEAR_ITEMS = [['none', 'Ничего'], ['umbrella', 'Зонтик'], ['skis', 'Лыжи'], ['snowboard', 'Сноуборд'], ['suitcase', 'Чемодан'], ['balloon', 'Шарик'], ['cocoa', 'Кружка какао'], ['mandarin', 'Мандаринки'], ['candycane', 'Леденец']];
+  const BEAR_ITEMS = [['none', 'Ничего'], ['umbrella', 'Зонтик'], ['skis', 'Лыжи'], ['snowboard', 'Сноуборд'], ['suitcase', 'Чемодан'], ['balloon', 'Шарик'], ['cocoa', 'Кружка какао'], ['mandarin', 'Мандаринки'], ['candycane', 'Леденец'], ['book', 'Книжка']];
   // Расцветки вещей: [ключ, название, [цвет1, цвет2, цвет3], узор]
   const WARD_COL = {"coat": [["pink", "Розовый", ["#F7B8D2", "#EFA0C1", "#DD86AD"], ""], ["lilac", "Сиреневый", ["#CDB8F6", "#B9A0EF", "#9E80E2"], ""], ["mint", "Мятный", ["#AEE0CE", "#95D3BE", "#73BCA3"], ""], ["milk", "Молочный", ["#F8F1E8", "#ECE1D3", "#D6C5B0"], ""], ["black", "Чёрный", ["#433A50", "#352D41", "#5E5370"], ""], ["sky", "Голубой", ["#BFD8F7", "#A6C6F0", "#86ABE3"], ""]], "santa": [["red", "Красный", ["#EC8394", "#FFFFFF", ""], ""], ["pink", "Розовый", ["#F6A9C8", "#FFFFFF", ""], ""], ["lilac", "Сиреневый", ["#BFA6F5", "#FFF6FB", ""], ""], ["mint", "Мятный", ["#9ED9C4", "#FFFFFF", ""], ""]], "cocoa": [["pink", "Розовая", ["#F7B0CC", "#E58EB2", ""], ""], ["mint", "Мятная", ["#9ED9C4", "#7CC4AB", ""], ""], ["lilac", "Сиреневая", ["#C3ACF4", "#A48AE8", ""], ""], ["milk", "Молочная", ["#FBF6EF", "#E2D3C0", ""], ""]],"panama": [["white", "Белая", ["#FBF8F3", "#EFE8DD", "#F4A9C8"], ""], ["pink", "Розовая", ["#F8C2D8", "#F0ABC8", "#FFFFFF"], ""], ["denim", "Джинсовая", ["#9DB9E4", "#86A6D8", "#F6CC62"], ""], ["lemon", "Лимонная", ["#FBE59A", "#F3D774", "#9BD7C2"], ""]], "muffs": [["pink", "Розовые", ["#F9C6DC", "#E996BB", ""], ""], ["white", "Белые", ["#FFFFFF", "#C9B7EC", ""], ""], ["lilac", "Сиреневые", ["#D7C6F7", "#9E80E2", ""], ""]], "umbrella": [["red", "Красный в горошек", ["#F26D7D", "#F26D7D", "#B9475A"], "dots"], ["yellow", "Жёлтый", ["#F8CE5E", "#F8CE5E", "#C9952A"], ""], ["lilac", "Сиреневый в полоску", ["#C6AEF8", "#A88AEF", "#7C5BCB"], "stripes"], ["clear", "Прозрачный с сердечками", ["rgba(230,240,255,.78)", "#fff", "#9AA6C2"], "hearts"]], "skis": [["pink", "Розовые", ["#F48DB8", "#FFFFFF", "#5C536D"], ""], ["mint", "Мятные", ["#7FD1B6", "#FFFFFF", "#5C536D"], ""], ["lilac", "Сиреневые", ["#A88AEF", "#F6CC62", "#3E3650"], ""]], "snowboard": [["stars", "Сиреневый со звёздами", ["#A88AEF", "#8E6FE0", "#3E3650"], "stars"], ["hearts", "Розовый с сердечками", ["#F48DB8", "#E2709F", "#3E3650"], "hearts"], ["wave", "Мятный с волнами", ["#7FD1B6", "#5DBB9C", "#3E3650"], "wave"]], "suitcase": [["pink", "Розовый", ["#F7B0CC", "#E58EB2", ""], ""], ["mint", "Мятный", ["#9ED9C4", "#7CC4AB", ""], ""], ["lilac", "Сиреневый", ["#C3ACF4", "#A48AE8", ""], ""], ["lemon", "Лимонный", ["#F8DC82", "#E8C35A", ""], ""]], "balloon": [["pink", "Розовый", ["#F7A1C4", "#E2709F", ""], ""], ["red", "Красный", ["#F2647A", "#C9465B", ""], ""], ["lilac", "Сиреневый", ["#B89BF4", "#9070E2", ""], ""]]};
   const wardPal = (key, ck) => { const L = WARD_COL[key] || []; return L.find(p => p[0] === ck) || L[0] || null; };
@@ -272,6 +272,7 @@
     const pal = (BEAR_PAL.find(p => p[0] === B.c) || BEAR_PAL[0])[2];
     ['--plush', '--plush-2', '--plush-3', '--blush'].forEach((k, i) => { if (pal) r.setProperty(k, pal[i]); else r.removeProperty(k); });
     Object.entries(bearVars(B)).forEach(([k, v]) => r.setProperty(k, v));
+    window.PorciaStory?.dress(B);
   }
   // Все переменные наряда: какие вещи видны и каких они цветов
   function bearVars(B) {
@@ -294,7 +295,8 @@
   }
   const varsStyle = B => Object.entries(bearVars(B)).map(([k, v]) => `${k}:${v}`).join(';');
   // Мишка спит с часу ночи до шести; «перед сном» — с 21:00 до часу
-  const isNight = () => { const hr = new Date().getHours(); return hr >= 1 && hr < 6; };
+  const bearHour = () => window.PorciaDemo && Number.isInteger(window.PorciaDemoHour) ? window.PorciaDemoHour : new Date().getHours();
+  const isNight = () => { const hr = bearHour(); return hr >= 1 && hr < 6; };
   const partOf = hr => hr >= 6 && hr < 11 ? 'morning' : hr >= 11 && hr < 17 ? 'day' : hr >= 17 && hr < 21 ? 'evening' : hr >= 21 || hr < 1 ? 'bed' : null;
 
   const BEAR_SAY = {
@@ -369,20 +371,30 @@
     return out;
   }
   // reason: 'morning' | 'day' | 'evening' | 'bed' — фраза к этому времени; без reason — по нажатию или «между делом»
+  const BEAR_NIGHT_SAY = [
+    'Ззз… я тут, под пледом. Подвинусь, если захочешь',
+    'Тсс. Котик во сне поймал хвост. Кажется, даже свой',
+    'У луны сегодня ночная смена. А мы можем выдохнуть',
+    'Я тебе оставил тёплый уголочек под пледом',
+    'Наше окошко ещё светится. Я рядом',
+    'Кажется, котик мурлычет даже во сне. Передаёт привет',
+    'Соня, держи тихую обнимашку. Самую мягкую',
+    'Ночь такая тихая, что слышно, как остывает какао'
+  ];
   function bearPick(reason) {
-    if (isNight()) return 'Ззз… я сплю, но я рядом. И тебе пора отдыхать';
     if (bdayToday()) {
       const B = ['С днём рождения! Сегодня можно всё 🎂', 'Сегодня твой день, королева 👑', '26 — красивое число, прямо как ты', 'Я бы испёк тебе торт, но у меня лапки 🧁', 'Загадала желание? Оно сбудется ✨', 'Сегодня никаких лимитов в голове — только праздник', 'Ты самая лучшая, и сегодня особенно 💜'];
       return B[Math.floor(Math.random() * B.length)];
     }
-    const part = reason || partOf(new Date().getHours()) || 'day';
+    const sleeping = !reason && isNight();
+    const part = reason || partOf(bearHour()) || 'day';
     const ctx = part === 'morning' ? [] : bearLines(part);
     const base = part === 'morning' || part === 'bed' ? BEAR_SAY[part].concat(seasonLines(part)) : BEAR_SAY[part].concat(BEAR_SAY.any, seasonLines(part));
     const useCtx = ctx.length && Math.random() < (part === 'bed' ? 0.3 : 0.5);
-    const pool = useCtx ? ctx : base;
+    const pool = sleeping ? BEAR_NIGHT_SAY : useCtx ? ctx : base;
     const st = bearState(), recent = Array.isArray(st.recent) ? st.recent : [];
     const fresh = pool.filter(x => !recent.includes(x));
-    const from = fresh.length ? fresh : pool;
+    const from = fresh.length ? fresh : pool.length > 1 ? pool.filter(x => x !== recent.at(-1)) : pool;
     const txt = from[Math.floor(Math.random() * from.length)];
     st.recent = recent.concat(txt).slice(-12); bearStateSave(st);
     const g = G(), name = g && String(g.prefs().name || '').trim();
@@ -529,9 +541,10 @@
     }
   }
   function bearHug(quiet) {
-    const p = $('.peek'); if (!p || p.classList.contains('sleep')) return;
+    const p = $('.peek'); if (!p) return;
     if (!calm()) { p.classList.remove('hug'); void p.offsetWidth; p.classList.add('hug'); setTimeout(() => p.classList.remove('hug'), 1300); }
     heartsFly();
+    window.PorciaStory?.hug();
     if (!quiet) bearSay(pick(['Обнимашки!', 'Тёплые обнимашки для тебя', 'Обнял крепко-крепко', 'Р-р-р… это я так мурлычу']));
   }
   // дыхание «4-7-8» для спокойствия: 6 кругов — около двух минут
@@ -622,6 +635,7 @@
   let xgW = 0;
   function xmasApply(force) {
     const x = xmasCfg(), root = document.documentElement;
+    syncStoryWindow(x.on);
     // гирлянда по верху экрана: провод волнами, на стыках — леденцы-крючки
     let el = document.querySelector('body > .xgar');
     const garOn = x.on && x.gar !== 'off';
@@ -660,6 +674,17 @@
       }
       tr.className = 'xtree m-' + (calm() ? 'static' : x.mode);
     }
+  }
+  function syncStoryWindow(enabled) {
+    const story = window.PorciaStory, root = document.documentElement;
+    if (!story || window.PorciaDemo) return;
+    const active = root.classList.contains('story-live');
+    if (enabled === active) return;
+    root.classList.toggle('design-story',enabled);
+    root.classList.toggle('story-live',enabled);
+    if (enabled) story.mount($('#v-today > .vhead'),
+      () => story.openMail(openSheet,closeSheet,null,bearHug));
+    else story.unmount();
   }
   window.addEventListener('resize', () => { if (document.querySelector('body > .xgar')) xmasApply(); });
   window.PorciaXmas = { set: xmasSet, dress: patch => bearSet(patch) };
@@ -707,7 +732,7 @@
     if (t === 'looks') {
       body = `<div class="looks">${LOOKS.map(L => {
         const cfg = Object.assign({}, B, L.set, { col: Object.assign({}, B.col, L.col || {}) });
-        return `<button class="look" data-act="bear-look" data-k="${L.k}">${L.s === sn ? '<span class="nowtag">сейчас</span>' : ''}<svg viewBox="0 0 120 120" style="${varsStyle(cfg)}" aria-hidden="true"><use href="#bear"/></svg>${L.n}</button>`;
+        return `<button class="look" data-act="bear-look" data-k="${L.k}">${L.s === sn ? '<span class="nowtag">сейчас</span>' : ''}<svg viewBox="0 0 120 120" style="${varsStyle(cfg)}" aria-hidden="true"><use href="#bear"/></svg><span class="look-name">${L.n}</span></button>`;
       }).join('')}</div><p class="hint" style="margin:0">Образ надевает сразу шапку, шарф, одежду, очки и вещь в лапках. Потом любую вещь можно поменять в разделах.</p>`;
     } else if (t === 'hat') body = chipsOf(BEAR_HATS, B.hat, 'bear-hat') + swatchesOf(B.hat, B);
     else if (t === 'coat') body = chipsOf(BEAR_COATS, B.coat, 'bear-coat') + (B.coat !== 'none' ? swatchesOf('coat', B) : '');
@@ -787,6 +812,7 @@
   function skyApply(phase) {
     const r = document.documentElement, ph = phase || skyLock || skyPhase();
     r.dataset.sky = ph;
+    window.PorciaStory?.refreshMail();
     const el = $('#skyTint'); if (!el) return;
     if (!el.childElementCount) {
       el.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(8 + Math.random() * 46).toFixed(1)}%;animation-delay:${(-Math.random() * 4).toFixed(1)}s;animation-duration:${(3 + Math.random() * 3).toFixed(1)}s"></i>`).join('');
@@ -894,9 +920,25 @@
   }
   // «Что нового» — один раз после обновления
   const WN_KEY = 'porcia.whatsnew';
+  let wnWaiting = false;
   // Пункты по версиям: показываем всё, что вышло после той версии, которую она видела последней
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
   const WHATS_NEW_BY = [
+    ['1.20.3', [
+      ['💌', 'Открытка от мишки', 'после обновления дождётся, пока закроется приветствие или другая карточка'],
+    ]],
+    ['1.20.2', [
+      ['💬', 'Реплики у окошка', 'облачко теперь над мишкой. Ночью он говорит разные тихие фразы и тоже умеет обниматься'],
+      ['🧣', 'Посадка гардероба', 'поправили зонтик, чемодан и карточки образов'],
+    ]],
+    ['1.20.1', [
+      ['🧣', 'Один гардероб', 'мишку у окошка можно одевать в настройках. В лапки теперь можно дать книжку'],
+      ['🕯️', 'Свет на подоконнике', 'когда письмо прочитано, его место занимает маленький фонарь'],
+    ]],
+    ['1.20.0', [
+      ['❄️', 'Зимнее окошко', 'у мишки появился рыжий котик. Погладь котика или нажми на мишку, чтобы он что-нибудь сказал'],
+      ['💌', 'Письма на подоконнике', 'первое письмо уже ждёт. После прочтения следующее появится через два или три дня'],
+    ]],
     ['1.19.0', [
       ['🎄', 'Новогоднее настроение', 'разноцветная гирлянда с леденцами и ёлочка у мишки. Цвет и мерцание — в настройках'],
       ['🦌', 'Мишка к Новому году', 'оленьи рожки, гирлянда на шею, мандаринки и леденец, а ещё образы «Олень» и «Мандариновый»'],
@@ -938,7 +980,7 @@
     ]],
   ];
   const verNum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0);
-  const WN_NOTE = 'Даже если день вышел не по плану — я всё равно тобой горжусь 💜';
+  const WN_NOTE = 'Пусть сегодня найдётся минутка на тёплую кружку и что-нибудь приятное. Я рядом и очень тобой горжусь 💜';
   // ---------- День рождения Сони: только 20 ноября 2026 (дата и возраст — BDAY в greet.js) ----------
   const BDAY_SEEN = 'porcia.bdaycard';
   const bdayToday = () => { const g = G(); return !!(g && g.bdayToday && g.bdayToday()); };
@@ -965,11 +1007,22 @@
   }
   function bdayCardMaybe() { if (bdayToday() && !bdayCardSeen() && $('#backdrop').hidden) bdayCard(); }
   function whatsNew(force) {
-    // в день рождения сначала открытка, «Что нового» — после неё; поверх другой шторки не открываем
-    if (!force && ((bdayToday() && !bdayCardSeen()) || !$('#backdrop').hidden)) return;
     let seen = null; try { seen = localStorage.getItem(WN_KEY); } catch (e) { /* нет памяти */ }
-    if (!force && (seen === APP_VER || !S.settings.onboarded)) { try { localStorage.setItem(WN_KEY, APP_VER); } catch (e) { /* */ } return; }
-    try { localStorage.setItem(WN_KEY, APP_VER); } catch (e) { /* */ }
+    if (!force && !S.settings.onboarded) {
+      wnWaiting = false;
+      try { localStorage.setItem(WN_KEY, APP_VER); } catch (e) { /* нет памяти */ }
+      return;
+    }
+    if (!force && seen === APP_VER) { wnWaiting = false; return; }
+    if (!force && (document.querySelector('.pg') || document.documentElement.classList.contains('pg-hold'))) {
+      bearWhenFree(() => whatsNew(false),300);
+      return;
+    }
+    // Если другая карточка открыта, продолжим сразу после её закрытия.
+    if (!force && ((bdayToday() && !bdayCardSeen()) || !$('#backdrop').hidden)) {
+      wnWaiting = true;
+      return;
+    }
     // из настроек — последние две версии; после обновления — всё, что новее увиденной
     const fresh = WHATS_NEW_BY.filter(([v]) => force ? true : verNum(v) > verNum(seen)).slice(0, force ? 2 : 99);
     const WHATS_NEW = (fresh.length ? fresh : WHATS_NEW_BY.slice(0, 1)).flatMap(([, list]) => list);
@@ -980,6 +1033,8 @@
       ${WN_NOTE ? `<p class="note">${WN_NOTE}</p>` : ''}
       <div class="sign">Твой мишка 🧸</div>
       <button class="btn block" style="margin-top:12px" data-act="sheet-close">Ура, спасибо!</button></div>`);
+    wnWaiting = false;
+    try { localStorage.setItem(WN_KEY, APP_VER); } catch (e) { /* нет памяти */ }
   }
   // настройки «Детали»
   function detailCard() {
@@ -992,12 +1047,12 @@
   function skyInit() {
     if (calm()) return;
     const sky = document.createElement('div'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true');
-    document.body.insertBefore(sky, document.body.firstChild);
+    $('#skyTint').after(sky);
     const free = () => document.visibilityState === 'visible' && bearCfg().stars && !document.querySelector('.pg') && $('#backdrop').hidden && !document.body.classList.contains('kb');
     function star() {
       const W = innerWidth, Hh = innerHeight, s = document.createElement('i');
       // старт у правого верхнего угла, финиш у левого нижнего
-      const x0 = W * (0.72 + Math.random() * 0.36), y0 = Hh * (0.05 + Math.random() * 0.12); // не от самого верха — там полоса с часами
+      const x0 = W * (0.72 + Math.random() * 0.23), y0 = -19;
       const x1 = W * (-0.12 + Math.random() * 0.3), y1 = Hh * (0.8 + Math.random() * 0.3);
       const dx = x1 - x0, dy = y1 - y0;
       s.className = 'shoot';
@@ -1027,20 +1082,23 @@
     const prev = host.querySelector(':scope > .wx'); if (prev) prev.remove();
     const kind = season === 'winter' ? 's' : season === 'spring' ? 'p' : season === 'summer' ? 'g' : 'l'; // осенью только листья — дождик убран по просьбе
     const k = opt.host ? 0.6 : 1;
-    const n = Math.round(({ r: 70, s: 46, p: 18, l: 14, g: 22 })[kind] * k);
+    const n = Math.round(({ s: 46, p: 18, l: 14, g: 22 })[kind] * k);
     const lay = document.createElement('div'); lay.className = 'wx' + (opt.host ? ' wx-pg' : ''); lay.setAttribute('aria-hidden', 'true');
     let html = '';
     const R = (a, b) => a + Math.random() * (b - a);
     for (let i = 0; i < n; i++) {
-      let st = `left:${R(-5, 112).toFixed(1)}%;`;
-      if (kind === 'r') { const d = R(0.55, 0.95); st += `--h:${R(10, 20).toFixed(0)}px;animation-duration:${d.toFixed(2)}s;animation-delay:${(-R(0, d)).toFixed(2)}s`; }
-      else if (kind === 's') { const d = R(8, 14); st += `--z:${R(4, 8).toFixed(1)}px;--sx:${R(-20, 20).toFixed(0)}px;opacity:${R(.55, 1).toFixed(2)};animation-duration:${d.toFixed(1)}s;animation-delay:${(-R(0, d)).toFixed(1)}s`; }
-      else if (kind === 'p' || kind === 'l') { const d = R(9, 14); st += `--z:${R(kind === 'p' ? 8 : 10, kind === 'p' ? 12 : 14).toFixed(1)}px;--sx:${R(-40, 40).toFixed(0)}px;${kind === 'l' ? `--c:${LEAF[i % 4]};` : ''}animation-duration:${d.toFixed(1)}s;animation-delay:${(-R(0, d)).toFixed(1)}s`; }
-      else { const d = R(10, 16); st = `left:${R(0, 100).toFixed(1)}%;--z:${R(8, 13).toFixed(1)}px;--sx:${R(-30, 30).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-R(0, d)).toFixed(1)}s`; }
+      const snow = kind === 's', sparkle = kind === 'g';
+      const size = snow ? R(4,8) : kind === 'l' ? R(10,14) : R(8,12);
+      const sway = snow ? 20 : sparkle ? 30 : 40;
+      const duration = snow ? R(8,14) : sparkle ? R(10,16) : R(9,14);
+      let st = `left:${R(1,99).toFixed(1)}%;--z:${size.toFixed(1)}px;--sx:${R(-sway,sway).toFixed(0)}px;animation-duration:${duration.toFixed(1)}s;animation-delay:${R(0,opt.host ? 1.8 : 4.5).toFixed(1)}s;`;
+      if (snow) st += `opacity:${R(.55,1).toFixed(2)};`;
+      if (kind === 'l') st += `--c:${LEAF[i % 4]};`;
       html += `<i class="${kind}" style="${st}"></i>`;
     }
     lay.innerHTML = html;
-    if (opt.host) host.appendChild(lay); else host.insertBefore(lay, host.firstChild);
+    // У слоёв одинаковый z-index. Частицы должны рисоваться поверх заливки неба.
+    host.appendChild(lay);
     const dur = opt.dur || 22e3;
     if (!opt.host) setTimeout(() => { lay.classList.add('wx-out'); setTimeout(() => lay.remove(), 1900); }, dur);
     return lay;
@@ -1119,6 +1177,7 @@
     $('#dayNext').disabled = ui.day >= t;
     renderWeekStrip();
     renderPeek();
+    window.PorciaStory?.refreshMail();
     $('#foodLbl').textContent = ui.day === t ? 'Что съела?' : ui.day === addDays(t, -1) ? 'Что съела вчера?' : 'Что съела ' + fmtLong(ui.day) + '?';
     renderSummary();
     renderWater();
@@ -1736,7 +1795,13 @@
     const bd = $('#backdrop');
     document.body.style.overflow = '';
     clearTimeout(sheetTimer);
-    const finish = () => { bd.hidden = true; bd.classList.remove('closing'); $('#sheet').innerHTML = ''; statusTint(); };
+    const finish = () => {
+      bd.hidden = true;
+      bd.classList.remove('closing');
+      $('#sheet').innerHTML = '';
+      statusTint();
+      if (wnWaiting) bearWhenFree(() => whatsNew(false),300);
+    };
     if (bd.hidden || calm()) finish();
     else { bd.classList.add('closing'); statusTint(); sheetTimer = setTimeout(finish, 210); }
     const f = sheetClose; sheetClose = null; if (f) f();
@@ -3218,11 +3283,21 @@
   // обнимашки: подержать палец на мишке полсекунды
   let hugFired = false, hugTimer = null;
   (function () {
-    const p = $('.peek'); if (!p) return;
+    const view = $('#v-today');
+    let active = null;
     const stop = () => clearTimeout(hugTimer);
-    p.addEventListener('pointerdown', () => { hugFired = false; stop(); hugTimer = setTimeout(() => { if (ui.view === 'today') { hugFired = true; bearHug(); } }, 550); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => p.addEventListener(e, stop));
-    p.addEventListener('contextmenu', ev => ev.preventDefault());
+    view.addEventListener('pointerdown', ev => {
+      if (!ev.target.closest('.peek,.story-hit-bear')) return;
+      hugFired = false;
+      stop();
+      active = ev;
+      hugTimer = setTimeout(() => { if (ui.view === 'today') { hugFired = true; bearHug(); } }, 550);
+    });
+    document.addEventListener('pointermove',ev => {
+      if (active && Math.hypot(ev.clientX - active.clientX,ev.clientY - active.clientY) > 10) stop();
+    });
+    ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type,() => { stop(); active = null; }));
+    view.addEventListener('contextmenu', ev => { if (ev.target.closest('.peek,.story-hit-bear')) ev.preventDefault(); });
   })();
 
   // ---------- События ----------
@@ -3377,7 +3452,7 @@
   if (S.settings.onboarded) bearWhenFree(() => hugNewMaybe(0), 3200);
   xmasApply(true);
   if (!S.settings.onboarded) howtoSheet(true);
-  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* нет поддержки */ }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* нет поддержки */ }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloading = false;

@@ -601,7 +601,7 @@ html.xg body { padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
 .wx .s { width: var(--z, 5px); height: var(--z, 5px); border-radius: 50%; top: -12px; background: radial-gradient(circle, #fff 35%, var(--wx-snow) 70%); box-shadow: 0 0 3px var(--wx-snow); animation-name: wx-sway; }
 .wx .p { width: var(--z, 10px); height: calc(var(--z, 10px) * .8); top: -16px; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #FDDDEA, #F5A9C9); animation-name: wx-flutter; }
 .wx .l { width: var(--z, 12px); height: calc(var(--z, 12px) * .7); top: -16px; border-radius: 0 90% 0 90%; background: var(--c, #EFA04C); box-shadow: inset -1px -1px 0 rgba(0, 0, 0, .08); animation-name: wx-flutter; }
-.wx .g { width: var(--z, 9px); height: var(--z, 9px); top: auto; bottom: -14px; background: var(--wx-glint); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation-name: wx-rise; animation-timing-function: ease-in-out; }
+.wx .g { width: var(--z, 9px); height: var(--z, 9px); top: -14px; background: var(--wx-glint); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation-name: wx-glint-fall; }
 @keyframes wx-sway {
   0% { transform: translate(0, 0); } 25% { transform: translate(var(--sx, 14px), 27vh); }
   50% { transform: translate(calc(var(--sx, 14px) * -.6), 54vh); } 75% { transform: translate(var(--sx, 14px), 81vh); }
@@ -612,9 +612,9 @@ html.xg body { padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
   50% { transform: translate(calc(var(--sx, 30px) * -.5), 54vh) rotate(200deg); } 75% { transform: translate(var(--sx, 30px), 81vh) rotate(300deg); }
   100% { transform: translate(-10px, 112vh) rotate(400deg); }
 }
-@keyframes wx-rise {
-  0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(var(--sx, 20px), -50vh) scale(1); opacity: .9; }
-  70% { opacity: .3; } 85% { opacity: 1; } 100% { transform: translate(calc(var(--sx, 20px) * -.4), -100vh) scale(.7); opacity: 0; }
+@keyframes wx-glint-fall {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(var(--sx, 20px), 50vh) scale(1); opacity: .9; }
+  70% { opacity: .3; } 85% { opacity: 1; } 100% { transform: translate(calc(var(--sx, 20px) * -.4), 110vh) scale(.7); opacity: 0; }
 }
 
 /* ===== 1.10: детали ===== */
@@ -891,8 +891,9 @@ html.dz .hab-row { transition: transform .14s ease; }
 .wpanel { margin-top: 12px; display: grid; gap: 12px; }
 .wpanel .lbl { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .wpanel .lbl b { color: var(--ink); font-weight: 600; }
-.looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
-.look { border: 0; background: var(--surface-2); border-radius: 18px; padding: 6px 3px 8px; display: grid; justify-items: center; gap: 2px; color: var(--ink); font: 500 12px/1.2 var(--font-body); text-align: center; position: relative; min-width: 0; }
+.looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(94px, 100%), 1fr)); gap: 8px; }
+.look { border: 0; background: var(--surface-2); border-radius: 18px; padding: 6px 5px 8px; display: grid; grid-template-columns:minmax(0,1fr); align-content:start; justify-items: center; gap: 4px; color: var(--ink); font: 500 12px/1.2 var(--font-body); text-align: center; position: relative; min-width: 0; }
+.look-name { display:block; max-width:100%; overflow-wrap:anywhere; hyphens:auto; }
 .look svg { width: 100%; max-width: 74px; aspect-ratio: 1; display: block; }
 .look .nowtag { position: absolute; top: 5px; right: 5px; font: 700 9.5px/1 var(--font-body); color: #fff; background: var(--accent); border-radius: 99px; padding: 3px 6px; }
 
@@ -1086,6 +1087,7 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
   .glass .wt, .tab svg { transition: none; }
 }
 </style>
+<link rel="stylesheet" href="story-window.css">
 </head>
 <body>
 <!-- Спрайт: стразики, искорки, плюшевый мишка -->
@@ -1272,6 +1274,12 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
     <g style="opacity:var(--b-neck-lights,0)"><path d="M42.4 79.6Q60 101 77.6 79.6" fill="none" stroke="#5E7A6E" stroke-width="1.1" stroke-linecap="round"/><g transform="rotate(22.4 45.9 83.5)"><rect x="44.8" y="82.9" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="45.9" cy="86.4" rx="1.9" ry="2.6" fill="#F48DB8" stroke="#fff" stroke-width=".5"/><circle cx="45.3" cy="85.7" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(16.9 49.4 86.5)"><rect x="48.3" y="85.9" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="49.4" cy="89.4" rx="1.9" ry="2.6" fill="#86DDBE" stroke="#fff" stroke-width=".5"/><circle cx="48.8" cy="88.7" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(11.1 53 88.6)"><rect x="51.9" y="88" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="53" cy="91.5" rx="1.9" ry="2.6" fill="#F6CC62" stroke="#fff" stroke-width=".5"/><circle cx="52.4" cy="90.8" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(5.6 56.5 89.9)"><rect x="55.4" y="89.3" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="56.5" cy="92.8" rx="1.9" ry="2.6" fill="#B89BF4" stroke="#fff" stroke-width=".5"/><circle cx="55.9" cy="92.1" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(0 60 90.3)"><rect x="58.9" y="89.7" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="60" cy="93.2" rx="1.9" ry="2.6" fill="#94C8F5" stroke="#fff" stroke-width=".5"/><circle cx="59.4" cy="92.5" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(-5.6 63.5 89.9)"><rect x="62.4" y="89.3" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="63.5" cy="92.8" rx="1.9" ry="2.6" fill="#F48DB8" stroke="#fff" stroke-width=".5"/><circle cx="62.9" cy="92.1" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(-11.1 67 88.6)"><rect x="65.9" y="88" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="67" cy="91.5" rx="1.9" ry="2.6" fill="#86DDBE" stroke="#fff" stroke-width=".5"/><circle cx="66.4" cy="90.8" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(-16.9 70.6 86.5)"><rect x="69.5" y="85.9" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="70.6" cy="89.4" rx="1.9" ry="2.6" fill="#F6CC62" stroke="#fff" stroke-width=".5"/><circle cx="70" cy="88.7" r=".55" fill="#fff" fill-opacity=".85"/></g><g transform="rotate(-22.4 74.1 83.5)"><rect x="73" y="82.9" width="2.2" height="1.8" rx=".5" fill="#6E7C76"/><ellipse cx="74.1" cy="86.4" rx="1.9" ry="2.6" fill="#B89BF4" stroke="#fff" stroke-width=".5"/><circle cx="73.5" cy="85.7" r=".55" fill="#fff" fill-opacity=".85"/></g></g>
     <g style="opacity:var(--b-item-mandarin,0)"><circle cx="29.6" cy="108.4" r="5.6" fill="#FFA548" stroke="#EE8A2E" stroke-width=".7"/><path d="M27 106.2q1.2-1.4 3-1.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1" stroke-linecap="round"/><circle cx="29.6" cy="103" r=".8" fill="#7A9A62"/><g transform="translate(-3.8 1.2)"><circle cx="76.4" cy="99.2" r="7" fill="#FFA548" stroke="#EE8A2E" stroke-width=".8"/><g fill="#F08C32" fill-opacity=".55"><circle cx="73.4" cy="101.6" r=".55"/><circle cx="77.6" cy="103.2" r=".55"/><circle cx="79.4" cy="99.6" r=".55"/><circle cx="74.6" cy="97.6" r=".55"/></g><path d="M72.6 96.8q1.6-2 4-2.2" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.3" stroke-linecap="round"/><path d="M76.4 92.4l.2-1.6" stroke="#6E8B55" stroke-width="1.2" stroke-linecap="round"/><path d="M76.6 91.2c1.6-2.4 4.6-2.8 6.4-1.8-1.4 2.4-4.2 3-6.4 1.8z" fill="#7CC48A" stroke="#5FA86F" stroke-width=".5"/></g><ellipse cx="82" cy="100.4" rx="5.6" ry="4.8" transform="rotate(28 82 100.4)" style="fill:var(--plush)"/><path d="M79.4 102.8q1.4 1 2.8.6M81.6 103.6q1.4.8 2.8.2" fill="none" style="stroke:var(--plush-3)" stroke-width="1" stroke-linecap="round"/></g>
     <g style="opacity:var(--b-item-candycane,0)"><path d="M83.4 111V86.4a4.6 4.6 0 0 1 9.2 0v1.8" fill="none" stroke="#B9475A" stroke-opacity=".25" stroke-width="4.6" stroke-linecap="round" transform="translate(.5 .7)"/><path d="M83.4 111V86.4a4.6 4.6 0 0 1 9.2 0v1.8" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/><path d="M83.4 111V86.4a4.6 4.6 0 0 1 9.2 0v1.8" fill="none" stroke="#EC5A70" stroke-width="3.8" stroke-dasharray="2.2 2.6"/><path d="M82.6 108V87" stroke="#fff" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/><ellipse cx="82" cy="100.4" rx="5.6" ry="4.8" transform="rotate(28 82 100.4)" style="fill:var(--plush)"/><path d="M79.4 102.8q1.4 1 2.8.6M81.6 103.6q1.4.8 2.8.2" fill="none" style="stroke:var(--plush-3)" stroke-width="1" stroke-linecap="round"/></g>
+    <g style="opacity:var(--b-item-book,0)">
+      <path d="M37 87q13-4 23 3 12-7 24-3l-1 19q-13-2-23 4-11-6-22-3Z" fill="#b682bf" stroke="#75538c" stroke-width="1.25" stroke-linejoin="round"/>
+      <path d="M38 87q12-4 22 3 12-7 23-3v2q-12-2-23 3-10-5-22-3Z" fill="#fff0de"/>
+      <path d="M60 92v16m7-13 9-2" stroke="#e9b9d8" fill="none" stroke-width="1.1" stroke-linecap="round"/>
+      <ellipse cx="42" cy="102" rx="6" ry="5" style="fill:var(--plush)"/><ellipse cx="80" cy="102" rx="6" ry="5" style="fill:var(--plush)"/>
+    </g>
   </symbol>
 </svg>
 
@@ -1430,6 +1438,7 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
 
 <script src="greet.js"></script>
 <script src="core.js"></script>
+<script src="story-window.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
