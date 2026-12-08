@@ -1,5 +1,5 @@
 /* Порция — офлайн-кэш. При обновлении файлов на сайте поменяй VERSION. */
-const VERSION = 'porcia-v35';
+const VERSION = 'porcia-v36';
 const ASSETS = ['./', './index.html', './greet.js', './core.js', './app.js', './story-window.js', './story-window.css', './visual-style.js', './visual-style.css', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 

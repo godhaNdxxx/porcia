@@ -1,7 +1,15 @@
 .design-story #v-today .peek,.design-story #v-today .xtree { visibility:hidden; }
 .story-scene { position:relative; isolation:isolate; container-type:inline-size; width:100%; max-width:318px; margin:-8px auto -5px; }
 .story-art { position:relative; }
-.story-art > svg { display:block; width:100%; height:auto; }
+:root[data-sky]:not(.dz-nosky) .story-art::before {
+  content:"";
+  position:absolute;
+  inset:-38% 0 -18%;
+  background:radial-gradient(ellipse 43% 46% at 39% var(--window-light-y),
+    color-mix(in srgb,var(--window-halo) 56%,transparent),transparent 88%);
+  pointer-events:none;
+}
+.story-art > svg { position:relative; display:block; width:100%; height:auto; }
 .story-dialog-slot { position:absolute; inset:-14px 0 auto; z-index:2; pointer-events:none; }
 .story-dialog-slot #bearBubble {
   position:relative; inset:auto; margin:0 8px 0 auto; width:min(268px,calc(100% - 16px));
@@ -88,19 +96,47 @@
 @keyframes story-float { 0% { opacity:0; transform:translateY(5px); } 25%,63% { opacity:1; } 100% { opacity:0; transform:translateY(-15px); } }
 @keyframes story-steam { 50% { opacity:.5; transform:translateY(-2px); } }
 
-.story-wear,.story-prop,.story-coat,.story-item-join { display:none; }
-.story-scene[data-hat=santa] .story-cap,.story-scene[data-hat=beanie] .story-beanie,
-.story-scene[data-hat=panama] .story-panama,
-.story-scene[data-scarf=snood] .story-scarf,.story-scene[data-coat=puffer] .story-coat,
-.story-scene[data-item=cocoa] .story-cocoa,.story-scene[data-item=mandarin] .story-mandarin,
-.story-scene[data-item=book] .story-book,.story-scene[data-item=umbrella] .story-umbrella,
-.story-scene[data-item=suitcase] .story-suitcase,.story-scene[data-item=balloon] .story-balloon-join { display:inline; }
-.story-paw-grasp { display:none; }
-.story-scene:is([data-item=umbrella],[data-item=suitcase]) .story-paw-right { display:none; }
-.story-scene[data-item=umbrella] .story-paw-umbrella,.story-scene[data-item=suitcase] .story-paw-suitcase { display:inline; }
-.story-scene:is([data-item=umbrella],[data-item=suitcase]) .story-envelope { transform:translate(185px,83px) scale(.71); }
-.story-scene:is([data-item=umbrella],[data-item=suitcase]) .story-lantern { transform:translateX(50px); }
-.story-scene:is([data-item=umbrella],[data-item=suitcase]) .story-hit-letter { left:80.5%; width:17%; }
+.story-bear { --story-fur-edge:color-mix(in srgb,var(--plush-3,#9d71be) 70%,#594461); }
+.story-muzzle { fill:color-mix(in srgb,var(--plush,#d5aee9) 72%,var(--plush-2,#f8eefb)); }
+.story-inner-ear { fill:color-mix(in srgb,var(--plush,#d5aee9) 72%,var(--blush,#f4a9c8)); }
+.story-cheek { fill:var(--blush,#f4a9c8); }
+
+.story-wear,.story-prop,.story-coat,.story-item-join,.story-paw-grasp { display:none; }
+:is(.story-scene,.story-portrait)[data-hat=santa] .story-cap, :is(.story-scene,.story-portrait)[data-hat=beanie] .story-beanie, :is(.story-scene,.story-portrait)[data-hat=panama] .story-panama,
+:is(.story-scene,.story-portrait)[data-scarf=snood] .story-scarf, :is(.story-scene,.story-portrait)[data-coat=puffer] .story-coat,
+:is(.story-scene,.story-portrait)[data-item=cocoa] .story-cocoa, :is(.story-scene,.story-portrait)[data-item=mandarin] .story-mandarin,
+:is(.story-scene,.story-portrait)[data-item=book] .story-book, :is(.story-scene,.story-portrait)[data-item=umbrella] :is(.story-umbrella,.story-paw-umbrella),
+:is(.story-scene,.story-portrait)[data-item=suitcase] .story-suitcase, :is(.story-scene,.story-portrait)[data-item=balloon] .story-balloon-join,
+:is(.story-scene,.story-portrait)[data-item=skis] .story-skis, :is(.story-scene,.story-portrait)[data-item=snowboard] .story-board { display:inline; }
+:is(.story-scene,.story-portrait)[data-item=umbrella] .story-paw-right { display:none; }
+.story-scene:is([data-item=umbrella],[data-item=suitcase],[data-item=skis],[data-item=snowboard]) .story-envelope { transform:translate(185px,83px) scale(.71); }
+.story-scene:is([data-item=umbrella],[data-item=suitcase],[data-item=skis],[data-item=snowboard]) .story-lantern { transform:translateX(50px); }
+.story-scene:is([data-item=umbrella],[data-item=suitcase],[data-item=skis],[data-item=snowboard]) .story-hit-letter { left:80.5%; width:17%; }
+.story-portrait { overflow:visible; }
+.story-portrait[data-portrait-light=day] .story-bear-eyes-open,
+.story-portrait[data-portrait-light=night] .story-bear-eyes-sleep { display:inline; }
+.story-portrait[data-portrait-light=day] .story-bear-eyes-sleep,
+.story-portrait[data-portrait-light=night] .story-bear-eyes-open { display:none; }
+
+.story-flame {
+  transform-box:fill-box;
+  transform-origin:50% 94%;
+  animation:story-flicker 2.8s ease-in-out infinite;
+}
+.story-lantern-glow {
+  opacity:.22; filter:blur(5px); transform-box:fill-box; transform-origin:center;
+  animation:story-lantern-glow 2.8s ease-in-out infinite;
+}
+[data-sky=night] .story-lantern-glow { fill:#ffac59; }
+@keyframes story-flicker {
+  0%,100% { transform:scale(.97,1); }
+  32% { transform:rotate(-5deg) scale(1.05,.94); }
+  70% { transform:rotate(3deg) scale(.93,1.08); }
+}
+@keyframes story-lantern-glow {
+  0%,100% { opacity:.2; transform:scale(.98); }
+  70% { opacity:.44; transform:scale(1.12); }
+}
 @media (prefers-reduced-motion:reduce) {
   .story-scene * { animation:none !important; transition:none !important; }
   .story-reaction { display:none; }

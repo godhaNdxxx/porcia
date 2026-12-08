@@ -32,7 +32,7 @@
       r.setAttribute('data-sky', ph);
       r.style.setProperty('--top-tint', top);
       r.style.backgroundColor = top;
-      r.style.backgroundImage = 'linear-gradient(' + top + ', var(--bg) 320px)';
+      r.style.setProperty('--sky-head', top);
       var mm = document.querySelectorAll('meta[name="theme-color"]');
       for (var j = 0; j < mm.length; j++) mm[j].setAttribute('content', top);
     }
@@ -618,8 +618,13 @@ html.xg body { padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
 }
 
 /* ===== 1.10: детали ===== */
-/* Небо по времени суток — тонкий градиент за шапкой */
-.skytint { position: fixed; left: 0; right: 0; top: 0; height: 300px; pointer-events: none; z-index: -1; opacity: 0; transition: opacity 1.2s ease, background 1.2s ease; }
+/* Одно небо на весь экран. При прокрутке меняется только содержимое. */
+.skytint {
+  position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: clip; opacity: 0;
+  --sky-height: clamp(340px, 58svh, 540px);
+  background: linear-gradient(to bottom, var(--sky-head, var(--bg)), var(--sky-middle, var(--bg)) 39%, var(--bg))
+    top / 100% var(--sky-height) no-repeat var(--bg);
+}
 html.dz .skytint { opacity: 1; }
 /* iOS 26 красит полосу с часами по цвету элемента у верхнего края экрана (theme-color больше не учитывается).
    Полоска невидима (маска), но iPhone берёт её цвет. */
@@ -628,35 +633,39 @@ html.dz .skytint { opacity: 1; }
 .toptint { position: fixed; top: 0; left: 0; width: 100%; height: 12px; z-index: 2000; pointer-events: none; background-color: var(--pg-bar, var(--top-tint, var(--bg))); -webkit-mask-image: linear-gradient(transparent, transparent); mask-image: linear-gradient(transparent, transparent); }
 html.dz.dz-nosky .skytint { opacity: 0; }
 html.dz-nosky .skytint i { display: none; }
-.skytint::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, var(--bg)); }
 :root { --sky-star: #9A86E2; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sky-star: #fff; } }
 :root[data-theme="dark"] { --sky-star: #fff; }
 /* Звёзды — только ночью (анимация сама задаёт прозрачность, поэтому днём её выключаем совсем) */
-.skytint i { position: absolute; width: 2.5px; height: 2.5px; border-radius: 50%; background: var(--sky-star); opacity: 0; animation: none; transition: opacity 1.2s ease; }
+.skytint i { position: absolute; top: calc(var(--sky-star-line, 0) * min(300px, 46svh)); width: 2.5px; height: 2.5px; border-radius: 50%; background: var(--sky-star); opacity: 0; animation: none; transition: opacity 1.2s ease; }
 html[data-sky="night"] .skytint i { opacity: .8; animation: tw 4s ease-in-out infinite; }
 @keyframes tw { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: .95; transform: scale(1.15); } }
-/* Солнце: утром — низко слева, днём — высоко справа, на закате — низко справа */
-/* Свечение не доходит до верхнего края (маска сверху), иначе оно обрезается о ровную полосу с часами */
-.skytint::before { content: ""; position: absolute; width: 280px; height: 280px; border-radius: 50%; opacity: 0; transition: opacity 1.2s ease; -webkit-mask-image: linear-gradient(transparent 0, #000 70px); mask-image: linear-gradient(transparent 0, #000 70px); }
-html[data-sky="morning"] .skytint::before { opacity: 1; left: -90px; top: 40px; background: radial-gradient(circle, rgba(255, 196, 150, .55), rgba(255, 196, 150, 0) 65%); }
-html[data-sky="day"] .skytint::before { opacity: 1; right: -60px; top: 6px; background: radial-gradient(circle, rgba(255, 232, 150, .6), rgba(255, 232, 150, 0) 65%); }
-html[data-sky="sunset"] .skytint::before { opacity: 1; right: -90px; top: 50px; background: radial-gradient(circle, rgba(255, 160, 110, .5), rgba(255, 160, 110, 0) 65%); }
-html.dz-nosky .skytint::before { display: none; }
-html[data-sky="morning"] .skytint { background: linear-gradient(180deg, #FFDCCB, #FDE6EE 55%, transparent); }
-html[data-sky="day"] .skytint { background: linear-gradient(180deg, #CBE2FA, #E3EEFC 55%, transparent); }
-html[data-sky="sunset"] .skytint { background: linear-gradient(180deg, #F8C4D6, #FBD9C9 55%, transparent); }
-html[data-sky="night"] .skytint { background: linear-gradient(180deg, #CFC8F2, #E2DCF8 55%, transparent); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-sky="morning"] .skytint { background: linear-gradient(180deg, #4A2F3D, #33232F 55%, transparent); }
-  :root:not([data-theme="light"])[data-sky="day"] .skytint { background: linear-gradient(180deg, #2A5182, #22334F 55%, transparent); }
-  :root:not([data-theme="light"])[data-sky="sunset"] .skytint { background: linear-gradient(180deg, #4E2742, #3A2131 55%, transparent); }
-  :root:not([data-theme="light"])[data-sky="night"] .skytint { background: linear-gradient(180deg, #1C2350, #18183A 55%, transparent); }
+html[data-sky=morning] .skytint { --sky-middle:#fde6ee; }
+html[data-sky=day] .skytint { --sky-middle:#e3eefc; }
+html[data-sky=sunset] .skytint { --sky-middle:#fbd9c9; }
+html[data-sky=night] .skytint { --sky-middle:#e2dcf8; }
+html[data-theme=dark][data-sky=morning] .skytint { --sky-middle:#33232f; }
+html[data-theme=dark][data-sky=day] .skytint { --sky-middle:#22334f; }
+html[data-theme=dark][data-sky=sunset] .skytint { --sky-middle:#3a2131; }
+html[data-theme=dark][data-sky=night] .skytint { --sky-middle:#18183a; }
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme=light])[data-sky=morning] .skytint { --sky-middle:#33232f; }
+  html:not([data-theme=light])[data-sky=day] .skytint { --sky-middle:#22334f; }
+  html:not([data-theme=light])[data-sky=sunset] .skytint { --sky-middle:#3a2131; }
+  html:not([data-theme=light])[data-sky=night] .skytint { --sky-middle:#18183a; }
 }
-:root[data-theme="dark"][data-sky="morning"] .skytint { background: linear-gradient(180deg, #4A2F3D, #33232F 55%, transparent); }
-:root[data-theme="dark"][data-sky="day"] .skytint { background: linear-gradient(180deg, #2A5182, #22334F 55%, transparent); }
-:root[data-theme="dark"][data-sky="sunset"] .skytint { background: linear-gradient(180deg, #4E2742, #3A2131 55%, transparent); }
-:root[data-theme="dark"][data-sky="night"] .skytint { background: linear-gradient(180deg, #1C2350, #18183A 55%, transparent); }
+
+/* Рассеянный свет обходит центр сцены за сутки и затихает у края экрана. */
+html[data-sky=morning] { --ambient-halo:#ffbfac42; --window-halo:#ffd29b6b; --light-origin:25% 44%; --window-light-y:50%; }
+html[data-sky=day] { --ambient-halo:#a7d8f341; --window-halo:#ffe3a169; --light-origin:50% 26%; --window-light-y:43%; }
+html[data-sky=sunset] { --ambient-halo:#efad9a40; --window-halo:#ffc9976e; --light-origin:76% 44%; --window-light-y:57%; }
+html[data-sky=night] { --ambient-halo:#a4a8f137; --window-halo:#a7b3ed6b; --light-origin:50% 59%; --window-light-y:44%; }
+html[data-sky]:not(.dz-nosky) .skytint::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--sky-height);
+  background: radial-gradient(ellipse 108% 51% at var(--light-origin), var(--ambient-halo), transparent 91%);
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent);
+}
 
 /* Счётчик-одометр */
 .odo { display: inline-flex; white-space: nowrap; }

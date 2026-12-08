@@ -167,7 +167,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.21.0';
+  const APP_VER = '1.21.1';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -705,10 +705,15 @@
     p.classList.toggle('sleep', sleep);
     p.style.setProperty('--b-sleep', sleep ? '1' : '0');
   }
+  function wardrobePortrait(B, night = false) {
+    const style = varsStyle(B);
+    return window.PorciaStory?.portrait(B, style, night) ??
+      `<svg class="bear" viewBox="0 0 120 120" style="${style};--b-sleep:${night ? 1 : 0}" aria-hidden="true"><use href="#bear"/></svg>`;
+  }
   function bearCard() {
     const B = bearCfg(), night = ui.bearNight;
     return `<h2>Мишка</h2>
-      <div class="bearset"><button class="bearprev" data-act="bear-prev" aria-label="Мишка — нажми" style="--b-sleep:${night ? 1 : 0}"><svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg></button>
+      <div class="bearset"><button class="bearprev" data-act="bear-prev" aria-label="Мишка — нажми">${wardrobePortrait(B, night)}</button>
         <div class="field"><span>Посмотреть</span><div class="chips"><button class="seg" data-act="bear-night" data-n="0" aria-pressed="${!night}">Днём</button><button class="seg" data-act="bear-night" data-n="1" aria-pressed="${!!night}">Ночью</button></div></div></div>
       <div class="field"><span>Цвет</span><div class="swatches" role="group" aria-label="Цвет мишки">${BEAR_PAL.map(([k, n, , sw, swb]) => `<button class="swatch" data-act="bear-color" data-c="${k}" style="--sw:${sw};--swb:${swb}" aria-pressed="${B.c === k}" aria-label="${n}" title="${n}"><i></i></button>`).join('')}</div></div>
       ${wardrobeHTML(B)}
@@ -732,7 +737,7 @@
     if (t === 'looks') {
       body = `<div class="looks">${LOOKS.map(L => {
         const cfg = Object.assign({}, B, L.set, { col: Object.assign({}, B.col, L.col || {}) });
-        return `<button class="look" data-act="bear-look" data-k="${L.k}">${L.s === sn ? '<span class="nowtag">сейчас</span>' : ''}<svg viewBox="0 0 120 120" style="${varsStyle(cfg)}" aria-hidden="true"><use href="#bear"/></svg><span class="look-name">${L.n}</span></button>`;
+        return `<button class="look" data-act="bear-look" data-k="${L.k}">${L.s === sn ? '<span class="nowtag">сейчас</span>' : ''}${wardrobePortrait(cfg)}<span class="look-name">${L.n}</span></button>`;
       }).join('')}</div><p class="hint" style="margin:0">Образ надевает сразу шапку, шарф, одежду, очки и вещь в лапках. Потом любую вещь можно поменять в разделах.</p>`;
     } else if (t === 'hat') body = chipsOf(BEAR_HATS, B.hat, 'bear-hat') + swatchesOf(B.hat, B);
     else if (t === 'coat') body = chipsOf(BEAR_COATS, B.coat, 'bear-coat') + (B.coat !== 'none' ? swatchesOf('coat', B) : '');
@@ -815,7 +820,7 @@
     window.PorciaStory?.refreshMail();
     const el = $('#skyTint'); if (!el) return;
     if (!el.childElementCount) {
-      el.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="left:${(5 + Math.random() * 90).toFixed(1)}%;top:${(8 + Math.random() * 46).toFixed(1)}%;animation-delay:${(-Math.random() * 4).toFixed(1)}s;animation-duration:${(3 + Math.random() * 3).toFixed(1)}s"></i>`).join('');
+      el.innerHTML = Array.from({ length: 14 }, () => `<i style="left:${(5 + Math.random() * 90).toFixed(1)}%;--sky-star-line:${(.08 + Math.random() * .46).toFixed(3)};animation-delay:${(-Math.random() * 4).toFixed(1)}s;animation-duration:${(3 + Math.random() * 3).toFixed(1)}s"></i>`).join('');
     }
     el.hidden = ui.view !== 'today';
     statusTint();
@@ -846,10 +851,10 @@
     if (sky || dim) r.style.setProperty('--top-tint', barOf(darkNow)); else r.style.removeProperty('--top-tint');
     if (top) {
       r.style.backgroundColor = top;
-      r.style.backgroundImage = `linear-gradient(${top}, var(--bg) 320px)`;
+      r.style.setProperty('--sky-head', top);
     } else {
       r.style.backgroundColor = '';
-      r.style.backgroundImage = '';
+      r.style.removeProperty('--sky-head');
     }
   }
   // цвет под затемнением шторки: rgba(10, 6, 18, .42) поверх цвета
@@ -926,6 +931,11 @@
   // Пункты по версиям: показываем всё, что вышло после той версии, которую она видела последней
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
   const WHATS_NEW_BY = [
+    ['1.21.1', [
+      ['✨', 'Мягкий свет', 'утро, день, закат и ночь по-своему освещают окошко, а фон плавно переходит в цвет страницы'],
+      ['🧸', 'Гардероб у мишки', 'в настройках теперь тот же мишка, что и у окошка. Лыжи и сноуборд стоят рядом, а зонтик удобнее держать в лапке'],
+      ['🕯️', 'Тёплый ночник', 'когда письмо прочитано, на подоконнике тихонько мерцает огонёк'],
+    ]],
     ['1.21.0', [
       ['❄️', 'Сиреневый иней', 'новые цвета карточек и рисованные значки вкладок'],
       ['💧', 'Стеклянные стаканы', 'видно даже неполный стакан, а выбранный объём сохраняется'],
