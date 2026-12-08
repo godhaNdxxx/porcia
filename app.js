@@ -167,7 +167,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.20.3';
+  const APP_VER = '1.21.0';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -692,10 +692,10 @@
     const x = xmasCfg();
     const chips = (list, cur, act) => `<div class="chips">${list.map(([k, n]) => `<button class="seg" data-act="${act}" data-k="${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}</div>`;
     return `<h2>Новогоднее настроение</h2>
-      ${swRow('xmas', 'Зимнее оформление', x.on, 'Гирлянда с леденцами и ёлочка у мишки')}
+      ${swRow('xmas', 'Зимнее оформление', x.on, 'Гирлянда, окошко мишки и ёлка из стразиков')}
       ${x.on ? `<div class="field" style="margin-top:12px"><span>Гирлянда</span>${chips(XG_PALS, x.gar, 'xg-pal')}</div>
       ${x.gar !== 'off' ? `<div class="field" style="margin-top:12px"><span>Как светится</span>${chips(XG_MODES, x.mode, 'xg-mode')}</div>` : ''}
-      <div style="margin-top:8px">${swRow('xtree', 'Ёлочка у мишки', x.tree)}</div>` : ''}
+      <div style="margin-top:8px">${swRow('xtree', 'Ёлка из стразиков в «Активности»', x.tree)}</div>` : ''}
       <p class="hint">${!(S.settings.xmas && typeof S.settings.xmas.on === 'boolean') ? (xmasSeason() ? 'Само выключится после 14 января. ' : 'Само включится 1 декабря. ') : ''}А в гардеробе мишки есть оленьи рожки, гирлянда на шею, мандаринки и леденец.</p>`;
   }
 
@@ -825,6 +825,7 @@
   // а градиент неба начинается ровно с этого цвета — шва нет.
   const SKY_TOP = { light: { morning: '#FFDCCB', day: '#CBE2FA', sunset: '#F8C4D6', night: '#CFC8F2' }, dark: { morning: '#4A2F3D', day: '#2A5182', sunset: '#4E2742', night: '#1C2350' } };
   const BG_TOP = { light: '#F5F3F8', dark: '#100E14' };
+  const FROST_TOP = { light: '#F4EEF9', dark: '#1A1328' };
   function statusTint() {
     const r = document.documentElement, th = r.getAttribute('data-theme');
     const sky = DZ() && !r.classList.contains('dz-nosky') && ui.view === 'today' && r.dataset.sky;
@@ -832,7 +833,8 @@
     if (r.style.getPropertyValue('--pg-bar')) return;
     // Открыта шторка — страница затемнена, и полоса с часами затемняется так же, иначе сверху светлый шов
     const bd = $('#backdrop'), dim = !!(bd && !bd.hidden && !bd.classList.contains('closing'));
-    const barOf = dark => { const c = sky ? SKY_TOP[dark ? 'dark' : 'light'][sky] : BG_TOP[dark ? 'dark' : 'light']; return dim ? dimHex(c) : c; };
+    const palette = r.classList.contains('design-frost') ? FROST_TOP : BG_TOP;
+    const barOf = dark => { const c = sky ? SKY_TOP[dark ? 'dark' : 'light'][sky] : palette[dark ? 'dark' : 'light']; return dim ? dimHex(c) : c; };
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
       const dark = th === 'dark' || (!th && (m.getAttribute('media') || '').includes('dark'));
       const c = barOf(dark);
@@ -924,6 +926,12 @@
   // Пункты по версиям: показываем всё, что вышло после той версии, которую она видела последней
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
   const WHATS_NEW_BY = [
+    ['1.21.0', [
+      ['❄️', 'Сиреневый иней', 'новые цвета карточек и рисованные значки вкладок'],
+      ['💧', 'Стеклянные стаканы', 'видно даже неполный стакан, а выбранный объём сохраняется'],
+      ['🎄', 'Ёлка из стразиков', 'в «Активности» зимнюю ёлку украшают стразики из твоей шкатулки'],
+      ['💜', 'Обнимашки у окна', 'удерживай мишку, чтобы выпустить сердечки. Облачко больше не сдвигает экран'],
+    ]],
     ['1.20.3', [
       ['💌', 'Открытка от мишки', 'после обновления дождётся, пока закроется приветствие или другая карточка'],
     ]],
@@ -1321,7 +1329,10 @@
       popFrom = null;
       let cups = '';
       for (let i = 0; i < plan.n; i++) {
-        cups += `<button class="glass${i < c ? ' on' : ''}" data-act="water-glass" data-i="${i}"><svg viewBox="0 0 28 36" aria-hidden="true"><clipPath id="glassClip${i}"><path d="${GLASS}"/></clipPath><path class="gl" d="${GLASS}"/><g clip-path="url(#glassClip${i})"><rect class="wt" x="0" y="0" width="28" height="36"/></g></svg></button>`;
+        const art = !window.PorciaDemo && window.PorciaVisual
+          ? window.PorciaVisual.glassArt(i)
+          : `<clipPath id="glassClip${i}"><path d="${GLASS}"/></clipPath><path class="gl" d="${GLASS}"/><g clip-path="url(#glassClip${i})"><rect class="wt" width="28" height="36"/></g>`;
+        cups += `<button type="button" class="glass${i < c ? ' on' : ''}" data-act="water-glass" data-i="${i}"><svg viewBox="0 0 28 36" aria-hidden="true">${art}</svg></button>`;
       }
       const many = plan.n > 10, cols = many ? Math.ceil(plan.n / Math.ceil(plan.n / 10)) : plan.n;
       el.innerHTML = `<div class="whead"><h2>Вода</h2><div class="wctl"><button class="wsize" data-act="water-size" aria-label="Объём стакана: ${nf(plan.size)} мл. Изменить">стакан <span class="num">${nf(plan.size)} мл</span>${IC.pen}</button><button class="wbtn" data-act="water-minus" aria-label="Убрать последнее">${IC.minus}</button><button class="wbtn" data-act="water-plus" aria-label="Добавить стакан ${nf(plan.size)} мл">${IC.plus}</button></div></div>
@@ -2288,6 +2299,26 @@
   function gemsTotal() { return Object.values(S.act).reduce((s, a) => s + ((a && a.w) || []).length, 0) + habitGems() + bearGems(); }
   function gemsWeek(d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) n += actDay(addDays(ws, i)).w.length; return n + habitGems(ws, addDays(ws, 6)) + bearGems(ws, addDays(ws, 6)); }
   const gemWord = n => plural(n, 'стразик', 'стразика', 'стразиков');
+  let previousTreeTotal;
+  function treeGemColors() {
+    const records = [];
+    for (const [day, activity] of Object.entries(S.act || {}))
+      for (const workout of activity?.w || []) records.push([day,gemColor(workout.id)]);
+    for (const day of Object.keys(S.bgem || {})) records.push([day,'-candy']);
+    hbStore();
+    for (const habit of S.habits) {
+      const color = Object.hasOwn(HB_COL,habit.c) ? habit.c : '';
+      const weeks = new Map();
+      for (const day of hbDoneDays(habit).sort()) {
+        records.push([day,color]);
+        if (habit.sched?.k !== 'weekly') continue;
+        const week = weekStart(day), count = (weeks.get(week) || 0) + 1;
+        weeks.set(week,count);
+        if (count === habit.sched.n) records.push([day,color]);
+      }
+    }
+    return records.sort((a,b) => a[0].localeCompare(b[0])).slice(-10).map(record => record[1]);
+  }
   function renderGems() {
     const total = gemsTotal(); const wk = gemsWeek(today());
     const ws0 = weekStart(today()), gemsHtml = [];
@@ -2295,10 +2326,21 @@
     habitGemColors(ws0, addDays(ws0, 6)).forEach(c => gemsHtml.push(gemC(c)));
     for (let i = bearGems(ws0, addDays(ws0, 6)); i > 0; i--) gemsHtml.push(gemC('-candy'));
     const shown = Math.min(gemsHtml.length, 14);
-    $('#actGems').innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#gem"/></svg>
+    const card = $('#actGems');
+    card.innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#gem"/></svg>
       <div><div><span class="baseline-big">${total}</span> <span class="muted">${gemWord(total)} в шкатулке</span></div>
       <div class="small muted">${wk ? `На этой неделе: +${wk}` : 'За тренировки, привычки и мишкину конфетку'}</div></div></div>
       ${shown ? `<div class="gemrow" aria-hidden="true">${gemsHtml.slice(0, shown).join('')}${gemsHtml.length > shown ? `<span class="small muted">+${gemsHtml.length - shown}</span>` : ''}</div>` : ''}`;
+    if (!window.PorciaDemo && window.PorciaVisual) {
+      const winter = xmasCfg(), show = winter.on && winter.tree;
+      card.classList.toggle('has-winter-tree',show);
+      if (show) {
+        const colors = treeGemColors();
+        window.PorciaVisual.updateTree(card,colors,previousTreeTotal != null && total > previousTreeTotal,
+          () => window.PorciaVisual.showTree(colors,openSheet));
+      }
+      previousTreeTotal = total;
+    }
   }
   function gemToast(id) { const n = gemsTotal(); toast(`+1 стразик · всего ${n}`, null, id || true); }
 
@@ -3288,16 +3330,23 @@
     const stop = () => clearTimeout(hugTimer);
     view.addEventListener('pointerdown', ev => {
       if (!ev.target.closest('.peek,.story-hit-bear')) return;
+      if (ev.button !== 0 || (active && active.pointerId !== ev.pointerId)) return;
       hugFired = false;
       stop();
       active = ev;
       hugTimer = setTimeout(() => { if (ui.view === 'today') { hugFired = true; bearHug(); } }, 550);
     });
     document.addEventListener('pointermove',ev => {
-      if (active && Math.hypot(ev.clientX - active.clientX,ev.clientY - active.clientY) > 10) stop();
+      if (active?.pointerId === ev.pointerId && Math.hypot(ev.clientX - active.clientX,ev.clientY - active.clientY) > 10) stop();
     });
-    ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type,() => { stop(); active = null; }));
-    view.addEventListener('contextmenu', ev => { if (ev.target.closest('.peek,.story-hit-bear')) ev.preventDefault(); });
+    ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type,ev => {
+      if (active?.pointerId !== ev.pointerId) return;
+      stop();
+      active = null;
+    }));
+    ['contextmenu','selectstart'].forEach(type => view.addEventListener(type,ev => {
+      if (ev.target.closest?.('.peek,.story-art,.story-dialog-slot')) ev.preventDefault();
+    }));
   })();
 
   // ---------- События ----------
@@ -3442,6 +3491,11 @@
   { const v = $('#appVer'); if (v) v.textContent = 'Порция · версия ' + APP_VER; }
   if (!S.settings.gemV2) { S.settings.gemV2 = Date.now(); save(); } // с этого момента у новых стразиков 14 расцветок
   bearApply();
+  if (!window.PorciaDemo && window.PorciaVisual) {
+    document.documentElement.classList.add('design-frost','design-stickers');
+    window.PorciaVisual.setIcons(true);
+    previousTreeTotal = gemsTotal();
+  }
   if (S.settings.sky === false) document.documentElement.classList.add('dz-nosky');
   render();
   skyInit();

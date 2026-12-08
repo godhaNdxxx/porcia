@@ -129,8 +129,9 @@
     <g data-layer="item"></g>
     <path class="story-item-join story-balloon-join" d="M448 191q8 24 3 44-5 17-11 30" fill="none" stroke="#ae91ae" stroke-width="1.6"/>
     <g class="story-prop story-umbrella">
-      <path d="M476 86C476 153 473 211 451 264q-4 8-10 4" fill="none" stroke="#655171" stroke-width="3.6"/>
-      <path d="M475 89C475 159 471 214 450 263" fill="none" stroke="#b899b6" stroke-width="1.55"/>
+      <path d="M482 76v183q0 12-10 12-9 0-9-8" fill="none" stroke="#594363" stroke-width="4.3"/>
+      <path d="M481 79v178" fill="none" stroke="#d7bbcf" stroke-width="1.6"/>
+      <g transform="translate(7 -10)">
       <path d="M432 120q5-35 43-34 40 1 46 36-8-7-17-1-12-9-24-1-11-8-24-1-12-6-24 1Z" fill="var(--bi1,#ee8ca9)" stroke="var(--bi3,#9e627f)" stroke-width="2.25"/>
       <path d="M457 118q6-23 18-31m7 32q0-22-7-32m28 33q-7-22-28-33" stroke="#fce4ec" stroke-opacity=".67" fill="none" stroke-width="1.45"/>
       <path d="M475 86v-5" stroke="#775979" stroke-width="2.5"/>
@@ -142,13 +143,16 @@
       <g style="opacity:var(--bi-pat-hearts,0)" fill="#f3c7dd">
         <path d="M461 113q-8-6-4-7 2-1 4 2 2-3 4-2 4 1-4 7Zm28-1q-8-6-4-7 2-1 4 2 2-3 4-2 4 1-4 7Z"/>
       </g>
+      </g>
     </g>
     <g class="story-prop story-suitcase">
-      <path d="m326 256 6-10q4-6 10-2l9 8-5 8" stroke="#675576" stroke-width="3.3" fill="none"/>
-      <path d="M320 254h23q5 0 5 5v21q0 5-5 5h-23q-5 0-5-5v-21q0-5 5-5Z" fill="var(--bi1,#d89ab9)" stroke="#88607e" stroke-width="2.25"/>
-      <path d="M322 256v26m17-26v26" stroke="var(--bi2,#b56c97)" stroke-width="1.55"/>
-      <circle cx="322" cy="286" r="2.5" fill="#6a547a"/><circle cx="341" cy="286" r="2.5" fill="#6a547a"/>
-      <path d="M331 274q-7-5-4-7 2-1 4 2 2-3 4-2 3 2-4 7Z" fill="#fff0eb"/>
+      <ellipse cx="489" cy="286" rx="33" ry="5" fill="#684766" opacity=".3"/>
+      <path d="M470 244v-13q0-5 5-5h19q5 0 5 5v13" stroke="#675576" stroke-width="3.8" fill="none"/>
+      <rect x="458" y="239" width="56" height="45" rx="7" fill="var(--bi1,#d89ab9)" stroke="#88607e" stroke-width="2.7"/>
+      <path d="M466 242v39m39-39v39" stroke="var(--bi2,#b56c97)" stroke-width="2"/>
+      <circle cx="468" cy="285" r="3" fill="#6a547a"/><circle cx="505" cy="285" r="3" fill="#6a547a"/>
+      <path d="M476 258q-8-6-5-8 3-2 5 2 3-4 5-2 4 2-5 8Z" fill="#fff0eb"/>
+      <rect x="490" y="263" width="11" height="7" rx="2" fill="#fee0a5" transform="rotate(-12 495 266)"/>
     </g>
 
     <g class="story-prop story-cocoa">
@@ -176,7 +180,9 @@
       <path d="m417 248-1 8-2-1.6-2 2 1-8Z" fill="#e795b3"/>
     </g>
     <path class="story-paw story-paw-left" d="M352 251c5-3 12 .2 15 4.7 3 4.1 4 6.6 9 8.4 7.5 2.7 12.2 7.1 10.1 13.8-2 6.5-9.2 10.1-20.1 10.1-14.9 0-21.4-6.2-22.1-15.5-.8-8.7 1.6-17.5 8.1-21.5Z" fill="url(#story-bear-light)" stroke="#805997" stroke-width="2.6"/>
-    <path class="story-paw" d="M449 251c-5-3-12 .2-15 4.7-3 4.1-4 6.6-9 8.4-7.5 2.7-12.2 7.1-10.1 13.8 2 6.5 9.2 10.1 20.1 10.1 14.9 0 21.4-6.2 22.1-15.5.8-8.7-1.6-17.5-8.1-21.5Z" fill="url(#story-bear-light)" stroke="#805997" stroke-width="2.6"/>
+    <path class="story-paw story-paw-right" d="M449 251c-5-3-12 .2-15 4.7-3 4.1-4 6.6-9 8.4-7.5 2.7-12.2 7.1-10.1 13.8 2 6.5 9.2 10.1 20.1 10.1 14.9 0 21.4-6.2 22.1-15.5.8-8.7-1.6-17.5-8.1-21.5Z" fill="url(#story-bear-light)" stroke="#805997" stroke-width="2.6"/>
+    <path class="story-paw-grasp story-paw-umbrella" d="M447 250q10 3 23-8 8-8 15-3 7 6 1 13-16 17-34 15-11-1-10-10 0-4 5-7Z" fill="url(#story-bear-light)" stroke="#805997" stroke-width="2.6"/>
+    <path class="story-paw-grasp story-paw-suitcase" d="M440 247q14-5 26-18 6-8 14-4 8 4 2 12-14 16-33 21-10 2-11-5-1-3 2-6Z" fill="url(#story-bear-light)" stroke="#805997" stroke-width="2.6"/>
   </g>
   <g class="story-lantern" fill="none" stroke-linejoin="round" stroke-linecap="round">
     <ellipse cx="521" cy="282" rx="43" ry="7" fill="#78567e" opacity=".28"/>
@@ -339,8 +345,9 @@
     const reaction = node.querySelector('.story-reaction');
     reaction.innerHTML = Array.from({length:8},(_,index) => {
       const angle = index * Math.PI / 4;
-      return '<path style="--dx:' + (Math.cos(angle)*70).toFixed(1) + 'px;--dy:' +
-        (Math.sin(angle)*59).toFixed(1) + 'px" d="M398 193c-15-9-6-20 1-12 8-8 17 2-1 12Z"/>';
+      return '<path style="--dx:' + (Math.cos(angle)*96).toFixed(1) + 'px;--dy:' +
+        (Math.sin(angle)*73).toFixed(1) + 'px;animation-delay:' + index * 16 +
+        'ms" d="M398 193c-15-9-6-20 1-12 8-8 17 2-1 12Z"/>';
     }).join('');
   }
   window.PorciaStory = {mount, unmount, dress, hug, openMail, refreshMail, mailReady};
