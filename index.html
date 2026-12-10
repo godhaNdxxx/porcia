@@ -273,6 +273,9 @@ textarea:focus, .field input:focus, .field select:focus { border-color: var(--ac
 .gram { display: flex; align-items: center; gap: 4px; }
 .gram input { width: 64px; text-align: right; padding: 7px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-size: 16px; font-variant-numeric: tabular-nums; }
 .gram span { font-size: 13px; color: var(--muted); }
+.fiber-draft { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.fiber-draft input { width: 68px; min-height: 36px; text-align: right; padding: 5px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); font-size: 16px; }
+.fiber-draft input[aria-invalid=true] { border-color: var(--warn); }
 .xbtn { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--muted); display: grid; place-items: center; }
 .xbtn svg { width: 14px; height: 14px; }
 .punk { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 16px; background: var(--warn-soft); margin-top: 8px; }
@@ -445,6 +448,18 @@ textarea:focus, .field input:focus, .field select:focus { border-color: var(--ac
 .mtile .bar i { display: block; height: 100%; border-radius: inherit; background: var(--c); transition: width .5s cubic-bezier(.3, .9, .3, 1); }
 .mtile .s { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
 button.mtile .s { color: var(--accent); font-weight: 600; }
+.fiber-tile {
+  --fiber: light-dark(#346747, #acd4ae);
+  width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px;
+  margin-top: 8px; padding: 10px 11px 11px; border: 0; border-radius: 16px;
+  background: color-mix(in srgb, var(--fiber) 11%, var(--surface)); text-align: left;
+}
+.fiber-tile .fiber-name { color: var(--ink); font-size: 13px; font-weight: 650; }
+.fiber-tile strong { color: var(--fiber); font-size: 14px; }
+.fiber-track { grid-column: 1 / -1; height: 5px; border-radius: 8px; background: color-mix(in srgb, var(--fiber) 23%, var(--surface)); overflow: hidden; }
+.fiber-track i { display: block; height: 100%; border-radius: inherit; background: var(--fiber); }
+.fiber-tile small { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; }
+#setFiberRow { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
 .mealcards { display: grid; gap: 14px; min-width: 0; }
 .mcard { padding: 14px 16px 6px; }
 .mcard.mempty { padding-bottom: 14px; }

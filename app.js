@@ -12,6 +12,13 @@
   const nf = n => Math.round(n).toLocaleString('ru-RU');
   const g1 = n => (Math.round(n * 10) / 10).toLocaleString('ru-RU');
   const num = s => { const v = parseFloat(String(s == null ? '' : s).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(v) ? v : null; };
+  function readFiber(value) {
+    const text = value.trim().replace(',', '.');
+    if (!text) return null;
+    const grams = Number(text);
+    return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) && Number.isFinite(grams * 10) ? Math.round(grams * 10) / 10 : NaN;
+  }
+  const fiberInput = grams => Number.isFinite(grams) ? String(grams).replace('.', ',') : '';
   const r10 = n => Math.round(n / 10) * 10;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -37,7 +44,7 @@
   function blank() {
     return {
       v: 1, created: today(),
-      settings: { limits: [], protein: null, fat: null, stepGoal: null, onboarded: false, stallDismissed: null, baselineDismissed: false, weighSnooze: null, lastBackup: null, water: null },
+      settings: { limits: [], protein: null, fat: null, fiberGoal: null, stepGoal: null, onboarded: false, stallDismissed: null, baselineDismissed: false, weighSnooze: null, lastBackup: null, water: null },
       log: {}, custom: [], body: [], favs: [], act: {}, water: {}, waterLog: {},
     };
   }
@@ -167,7 +174,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.21.1';
+  const APP_VER = '1.22.0';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -198,6 +205,20 @@
       return act && !goal ? `<button class="mtile" style="--c:var(--${c})" data-act="${act}">${inner}</button>` : `<div class="mtile" style="--c:var(--${c})">${inner}</div>`;
     };
     return `<div class="mtiles">${tile('Белок', t.p, P, 4, 'protein', 'goto-protein')}${tile('Жиры', t.f, F, 9, 'fat', 'goto-macros')}${tile('Углеводы', t.c, Cg, 4, 'carb', 'goto-macros')}</div>`;
+  }
+  function fiberTile(items) {
+    const goal = S.settings.fiberGoal;
+    if (!Number.isFinite(goal) || goal <= 0) return '';
+    const known = items.filter(item => Number.isFinite(item.fiber) && item.fiber >= 0);
+    const grams = Math.round(known.reduce((sum, item) => sum + item.fiber, 0) * 10) / 10;
+    const incomplete = known.length < items.length;
+    const amount = incomplete && !known.length ? `Цель ${g1(goal)} г` : `${g1(grams)} из ${g1(goal)} г`;
+    const note = incomplete ? (known.length ? 'Часть записей без данных о клетчатке' : 'Клетчатка в записях не указана') : '';
+    return `<button type="button" class="fiber-tile" data-act="goto-fiber">
+      <span class="fiber-name">Клетчатка</span><strong class="num">${amount}</strong>
+      <span class="fiber-track" aria-hidden="true"><i style="width:${Math.min(1, grams / goal) * 100}%"></i></span>
+      ${note ? `<small>${note}</small>` : ''}
+    </button>`;
   }
   const entryBtn = e => `<button class="entry" data-act="entry" data-id="${e.id}"><div style="min-width:0"><div class="nm">${esc(e.n)}</div><div class="sub">${esc(e.l || (e.g ? e.g + ' г' : ''))}</div></div><div class="kc">${nf(e.k)}<small>${g1(e.p)} г белка</small></div></button>`;
   function renderMealCards(items, el) {
@@ -294,10 +315,10 @@
     return v;
   }
   const varsStyle = B => Object.entries(bearVars(B)).map(([k, v]) => `${k}:${v}`).join(';');
-  // Мишка спит с часу ночи до шести; «перед сном» — с 21:00 до часу
-  const bearHour = () => window.PorciaDemo && Number.isInteger(window.PorciaDemoHour) ? window.PorciaDemoHour : new Date().getHours();
-  const isNight = () => { const hr = bearHour(); return hr >= 1 && hr < 6; };
-  const partOf = hr => hr >= 6 && hr < 11 ? 'morning' : hr >= 11 && hr < 17 ? 'day' : hr >= 17 && hr < 21 ? 'evening' : hr >= 21 || hr < 1 ? 'bed' : null;
+  const bearClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Moscow', hour: '2-digit', hourCycle: 'h23' });
+  const bearHour = () => window.PorciaDemo && Number.isInteger(window.PorciaDemoHour) ? window.PorciaDemoHour : Number(bearClock.format(new Date()));
+  const isBearAsleep = () => { const hour = bearHour(); return hour >= 23 || hour < 6; };
+  const partOf = hr => hr >= 6 && hr < 11 ? 'morning' : hr >= 11 && hr < 17 ? 'day' : hr >= 17 && hr < 21 ? 'evening' : hr >= 21 && hr < 23 ? 'bed' : null;
 
   const BEAR_SAY = {
     morning: [
@@ -386,7 +407,7 @@
       const B = ['С днём рождения! Сегодня можно всё 🎂', 'Сегодня твой день, королева 👑', '26 — красивое число, прямо как ты', 'Я бы испёк тебе торт, но у меня лапки 🧁', 'Загадала желание? Оно сбудется ✨', 'Сегодня никаких лимитов в голове — только праздник', 'Ты самая лучшая, и сегодня особенно 💜'];
       return B[Math.floor(Math.random() * B.length)];
     }
-    const sleeping = !reason && isNight();
+    const sleeping = !reason && isBearAsleep();
     const part = reason || partOf(bearHour()) || 'day';
     const ctx = part === 'morning' ? [] : bearLines(part);
     const base = part === 'morning' || part === 'bed' ? BEAR_SAY[part].concat(seasonLines(part)) : BEAR_SAY[part].concat(BEAR_SAY.any, seasonLines(part));
@@ -424,13 +445,13 @@
   const BEAR_GAP = 90 * 60e3, BEAR_MAX = 5, BEAR_EVERY = 3;
   function bearMaybe(isOpen) {
     const B = bearCfg();
-    if (!B.talk || isNight()) return;
+    if (!B.talk || isBearAsleep()) return;
     const st = bearState(), t = today(), now = Date.now();
     if (st.d !== t) { st.d = t; st.n = 0; st.slots = {}; st.since = 0; }
     if (!st.slots) st.slots = {};
     if (isOpen) st.since = (st.since || 0) + 1;
     const ready = ui.view === 'today' && ui.day === t && $('#backdrop').hidden && st.n < BEAR_MAX && (!st.n || now - (st.last || 0) >= BEAR_GAP);
-    const part = partOf(new Date().getHours());
+    const part = partOf(bearHour());
     let reason = null;
     if (ready && part && !st.slots[part]) reason = part;
     else if (ready && isOpen && st.since >= BEAR_EVERY) reason = 'cheer';
@@ -700,10 +721,19 @@
   }
 
   function renderPeek() {
+    const sleep = isBearAsleep();
+    document.documentElement.toggleAttribute('data-bear-asleep', sleep);
     const p = $('.peek'); if (!p) return;
-    const sleep = isNight() && ui.day === today();
     p.classList.toggle('sleep', sleep);
     p.style.setProperty('--b-sleep', sleep ? '1' : '0');
+  }
+  let bearSleepTimer;
+  function syncBearSleep() {
+    renderPeek();
+    clearTimeout(bearSleepTimer);
+    // В Москве час начинается одновременно с часом UTC.
+    const hourMs = 60 * 60e3;
+    bearSleepTimer = setTimeout(syncBearSleep, hourMs - (Date.now() % hourMs));
   }
   function wardrobePortrait(B, night = false) {
     const style = varsStyle(B);
@@ -865,7 +895,11 @@
   if (window.matchMedia) { const mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', statusTint) : mq.addListener && mq.addListener(statusTint)); }
   window.addEventListener('porcia:greet-done', statusTint);
   // iPhone держит приложение в памяти и замораживает таймеры: открыла днём после ночи — небо сразу переключается
-  const skyWake = () => { if (document.visibilityState === 'visible' && !skyLock) skyApply(); };
+  const skyWake = () => {
+    if (document.visibilityState !== 'visible') return;
+    syncBearSleep();
+    if (!skyLock) skyApply();
+  };
   document.addEventListener('visibilitychange', skyWake);
   window.addEventListener('pageshow', skyWake);
   window.addEventListener('focus', skyWake);
@@ -931,6 +965,13 @@
   // Пункты по версиям: показываем всё, что вышло после той версии, которую она видела последней
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
   const WHATS_NEW_BY = [
+    ['1.22.0', [
+      ['🌿', 'Цель по клетчатке', 'в настройках можно задать дневную цель, а на «Сегодня» посмотреть, сколько уже набралось'],
+      ['✏️', 'Клетчатка в записях', 'для продуктов с данными в базе порция считается сама. Граммы можно добавить или поправить вручную'],
+    ]],
+    ['1.21.2', [
+      ['🌙', 'У мишки свои часы', 'небо темнеет вечером, а мишка закрывает глаза в 23:00 по Москве'],
+    ]],
     ['1.21.1', [
       ['✨', 'Мягкий свет', 'утро, день, закат и ночь по-своему освещают окошко, а фон плавно переходит в цвет страницы'],
       ['🧸', 'Гардероб у мишки', 'в настройках теперь тот же мишка, что и у окошка. Лыжи и сноуборд стоят рядом, а зонтик удобнее держать в лапке'],
@@ -1194,7 +1235,6 @@
     $('#dayTitle').textContent = fmtDay(ui.day);
     $('#dayNext').disabled = ui.day >= t;
     renderWeekStrip();
-    renderPeek();
     window.PorciaStory?.refreshMail();
     $('#foodLbl').textContent = ui.day === t ? 'Что съела?' : ui.day === addDays(t, -1) ? 'Что съела вчера?' : 'Что съела ' + fmtLong(ui.day) + '?';
     renderSummary();
@@ -1306,7 +1346,7 @@
         <div class="stats">
           <div class="stat-top"><b>${nf(t.kcal)}</b> <span class="muted">из ${nf(L)} ккал</span></div>
           ${ND() ? `<div class="formula"><span>лимит <b class="num">${nf(L)}</b></span><span>съедено <b class="num">${nf(t.kcal)}</b></span></div><div><span class="chip-state${over ? ' soft' : ''}">${over ? overText : 'в лимите'}</span></div>` : proteinBlock(t) + macrosLine(t)}
-        </div></div>${ND() ? macroTiles(t) : ''}`;
+        </div></div>${ND() ? macroTiles(t) : ''}${fiberTile(items)}`;
       return;
     }
     const isToday = ui.day === today();
@@ -1320,7 +1360,7 @@
     el.innerHTML = `<div style="display:grid;gap:12px">
       ${head}
       <div><span class="baseline-big">${nf(t.kcal)}</span> <span class="muted">ккал за день</span></div>
-      ${ND() ? macroTiles(t) : proteinBlock(t) + macrosLine(t)}
+      ${ND() ? macroTiles(t) : proteinBlock(t) + macrosLine(t)}${fiberTile(items)}
       ${isToday && b.count < 5 ? '<p class="small muted" style="margin:0">Ешь как обычно и записывай всё, даже чай с сахаром. Через 5 дней посчитаю твою обычную калорийность и предложу лимит.</p>' : ''}
       ${isToday && b.count >= 5 && S.settings.baselineDismissed ? '<p class="small muted" style="margin:0">Лимит не задан. Его можно поставить в настройках.</p>' : ''}
     </div>`;
@@ -1381,7 +1421,7 @@
     const next = waterMl(ui.day);
     if (next === prev) return;
     renderWater(next > prev ? prevC : null);
-    if (prev < plan.goal && next >= plan.goal) { setTimeout(waterBurst, 260); if (bearCfg().talk && ui.day === today() && !isNight()) setTimeout(() => bearSay('Вся вода на сегодня выпита — умница!'), 500); }
+    if (prev < plan.goal && next >= plan.goal) { setTimeout(waterBurst, 260); if (bearCfg().talk && ui.day === today() && !isBearAsleep()) setTimeout(() => bearSay('Вся вода на сегодня выпита — умница!'), 500); }
   }
   // Добавить ровно столько, сколько выпила (times раз), — без подгонки под размер стакана
   function waterAdd(ml, times) {
@@ -1486,7 +1526,8 @@
       const gram = it.fid || it.ph
         ? `<label class="gram"><input type="text" inputmode="numeric" value="${it.grams}" data-idx="${idx}" aria-label="Граммы: ${esc(it.name)}"><span>${it.drink ? 'мл' : 'г'}</span></label>`
         : `<span class="tiny muted">вручную</span>`;
-      return `<div class="pitem" data-idx="${idx}"><div style="min-width:0"><div class="nm">${esc(it.name)}</div><div class="sub" data-sub="${idx}"><span class="num">${nf(it.kcal)}</span> ккал · <span class="pr">белок ${g1(it.p)} г</span></div></div>${gram}<button class="xbtn" data-act="draft-del" data-idx="${idx}" aria-label="Убрать ${esc(it.name)}">${IC.x}</button></div>`;
+      return `<div class="pitem" data-idx="${idx}"><div style="min-width:0"><div class="nm">${esc(it.name)}</div><div class="sub" data-sub="${idx}"><span class="num">${nf(it.kcal)}</span> ккал · <span class="pr">белок ${g1(it.p)} г</span></div></div>${gram}<button class="xbtn" data-act="draft-del" data-idx="${idx}" aria-label="Убрать ${esc(it.name)}">${IC.x}</button>
+        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка, г на порцию · ${esc(it.name)}"></label></div>`;
     }).join('');
     const t = previewTotals();
     const note = known.length ? '<p class="tiny muted" style="margin:0 0 2px">Это предпросмотр. В дневник попадёт после кнопки «Записать».</p>' : '';
@@ -1511,7 +1552,7 @@
       .slice(0, Math.max(0, 10 - S.favs.length)).map(x => Object.assign(tpl(x.e), { key: x.key, fav: false }));
     return S.favs.map(f => Object.assign({}, f, { fav: true })).concat(freq);
   }
-  function tpl(e) { return Object.assign({ fid: e.fid || null, n: e.n, g: e.g, k: e.k, p: e.p, f: e.f, c: e.c, l: e.l, dr: e.dr || 0 }, e.ph ? { ph: e.ph } : {}); }
+  function tpl(e) { return Object.assign({ fid: e.fid || null, n: e.n, g: e.g, k: e.k, p: e.p, f: e.f, c: e.c, fiber: e.fiber, fiberManual: e.fiberManual, l: e.l, dr: e.dr || 0 }, e.ph ? { ph: e.ph } : {}); }
   function renderQuick() {
     const list = quickList();
     const el = $('#quickWrap');
@@ -1648,7 +1689,7 @@
 
     const P = S.settings.protein, F = S.settings.fat;
     const lastW = weights().slice(-1)[0];
-    $('#setProtein').innerHTML = `<h2>Белок, жиры и углеводы</h2>
+    $('#setProtein').innerHTML = `<h2>БЖУ и клетчатка</h2>
       <div class="setrow"><label class="field"><span>Белок, г в день</span><input id="sProtein" type="text" inputmode="numeric" value="${P || ''}" placeholder="не задан"></label><button class="btn" data-act="save-protein">Сохранить</button></div>
       <div class="helper">
         <div class="small">Формула: 2 г белка на 1 кг сухой массы тела — это вес без жира.</div>
@@ -1663,7 +1704,8 @@
       <div class="hint" id="sFatHint"></div>
       <div class="setrow" style="margin-top:16px"><label class="field"><span>Углеводы, г в день</span><input id="sCarb" type="text" inputmode="numeric" value="${S.settings.carb || ''}" placeholder="не задано"></label><button class="btn" data-act="save-carb">Сохранить</button></div>
       <div class="hint" id="sCarbHint"></div>
-      <p class="hint" style="margin-top:10px">Все три цели можно не задавать — тогда в плитках на «Сегодня» показывается доля от калорий.</p>`;
+      <p class="hint" style="margin-top:10px">Если цель по БЖУ не задана, плитка на «Сегодня» показывает долю от калорий.</p>
+      <div class="setrow" id="setFiberRow"><label class="field"><span>Клетчатка, г в день</span><input id="sFiber" type="text" inputmode="decimal" value="${fiberInput(S.settings.fiberGoal)}" placeholder="не задана"></label><button class="btn" data-act="save-fiber">Сохранить</button></div>`;
     updateProteinHelper();
     updateMacroHints();
 
@@ -1858,6 +1900,7 @@
             <input id="esG" type="text" inputmode="numeric" value="${e.g}" style="text-align:center;font-size:20px">
             <button class="btn plain" style="min-width:52px" data-act="es-step" data-d="${step}" aria-label="Больше">+</button></div></div>`
         : `<label class="field"><span>Калории</span><input id="esK" type="text" inputmode="numeric" value="${e.k}"></label>`}
+        <label class="field"><span>Клетчатка, г на порцию</span><input id="esFiber" type="text" inputmode="decimal" value="${e.fiberManual ? fiberInput(e.fiber) : ''}" placeholder="не указана"></label>
         <div class="meals" role="group" aria-label="Приём пищи">${MEALS.map(([k, n]) => `<button class="seg" data-act="es-meal" data-m="${k}" aria-pressed="${e.m === k}">${n}</button>`).join('')}</div>
         <button class="btn block" data-act="es-save" data-id="${e.id}">Сохранить</button>
         <button class="btn ghost block" data-act="es-fav" data-id="${e.id}">${isFav ? 'Убрать из частого' : 'Закрепить в «Часто ешь»'}</button>
@@ -1866,12 +1909,17 @@
     $('#sheet').dataset.meal = e.m;
     updateEntrySheetInfo(e, food);
   }
+  function entryFiberEstimate(e, grams, computed) {
+    if (e.g === grams && !e.fiberManual) return e.fiber ?? null;
+    return computed ?? null;
+  }
   function updateEntrySheetInfo(e, food) {
     const info = $('#esInfo'); if (!info) return;
     if (food) {
       const g = Math.max(1, Math.round(num($('#esG').value) || 0));
       const n = C.nutrientsFor(food, g);
       info.innerHTML = `<span class="num">${nf(n.kcal)}</span> ккал · <span style="color:var(--protein)">белок ${g1(n.p)} г</span> · жиры ${g1(n.f)} г · углеводы ${g1(n.c)} г`;
+      $('#esFiber').placeholder = fiberInput(entryFiberEstimate(e, g, n.fiber)) || 'не указана';
     } else {
       info.textContent = 'Записано вручную';
     }
@@ -1893,6 +1941,7 @@
           <label class="field"><span>Жиры, г</span><input id="ffF" type="text" inputmode="decimal" value="${cf ? cf.f : ''}"></label>
           <label class="field"><span>Углеводы, г</span><input id="ffC" type="text" inputmode="decimal" value="${cf ? cf.c : ''}"></label>
         </div>
+        <label class="field"><span>Клетчатка, г</span><input id="ffFiber" type="text" inputmode="decimal" value="${fiberInput(cf?.fiber)}" placeholder="не указана"></label>
         <label class="field"><span>Вес порции, г <span class="tiny">(сколько записывать, если не указано)</span></span><input id="ffPortion" type="text" inputmode="numeric" value="${cf ? cf.portion || '' : ''}" placeholder="100"></label>
         <label class="field"><span>Вес 1 штуки, г <span class="tiny">(если считается штуками)</span></span><input id="ffUnit" type="text" inputmode="numeric" value="${cf && cf.unit ? cf.unit : ''}" placeholder="—"></label>
         <p class="tiny muted" id="ffNote" style="margin:0"></p>
@@ -2861,18 +2910,31 @@
   // ---------- Действия ----------
   const draftKey = i => i.fid || 'n:' + String(i.name || '').toLowerCase();
   function reparse() {
+    clearTimeout(parseTimer);
+    parseTimer = null;
     const text = $('#food').value;
     if (!text.trim()) { ui.dismissed.clear(); ui.draft = ui.photoItems.slice(); renderPreview(); return; }
+    const previous = new Map();
+    for (const item of ui.draft) {
+      if (item.unknown || item.ai) continue;
+      const key = `${draftKey(item)}\n${item.src}`;
+      if (!previous.has(key)) previous.set(key, []);
+      previous.get(key).push(item.fiberText);
+    }
     const r = C.parse(text, S.custom);
     // Убранное крестиком не возвращаем, пока не очищено поле или не нажато «Записать»
     ui.draft = r.items.filter(i => i.unknown || !ui.dismissed.has(draftKey(i))).concat(ui.photoItems);
+    for (const item of ui.draft) {
+      if (!item.unknown && !item.ai) item.fiberText = previous.get(`${draftKey(item)}\n${item.src}`)?.shift();
+    }
     if (r.meal && !ui.mealTouched && r.meal !== ui.meal) { ui.meal = r.meal; renderMeals(); renderQuick(); }
     renderPreview();
   }
   function addEntries(list, meal) {
     const arr = S.log[ui.day] || (S.log[ui.day] = []);
     const t = Date.now();
-    const added = list.map(i => Object.assign({ id: uid(), t, m: meal, n: i.n, g: i.g, k: i.k, p: i.p, f: i.f, c: i.c, fid: i.fid || null, l: i.l, dr: i.dr || 0 }, i.ph ? { ph: i.ph } : {}));
+    const added = list.map(i => Object.assign({ id: uid(), t, m: meal, n: i.n, g: i.g, k: i.k, p: i.p, f: i.f, c: i.c,
+      fiber: i.fiber ?? null, fiberManual: !!i.fiberManual, fid: i.fid || null, l: i.l, dr: i.dr || 0 }, i.ph ? { ph: i.ph } : {}));
     arr.push(...added);
     save();
     return added;
@@ -2884,9 +2946,16 @@
     save(); render();
   }
   function commitDraft() {
+    if (parseTimer != null) reparse();
     const ok = ui.draft.filter(i => !i.unknown);
     if (!ok.length) return;
-    const added = addEntries(ok.map(i => ({ n: i.name, g: i.grams, k: i.kcal, p: i.p, f: i.f, c: i.c, fid: i.fid, l: i.label, dr: i.drink ? 1 : 0, ph: i.ph })), ui.meal);
+    const records = ok.map(i => {
+      const manual = readFiber(i.fiberText || '');
+      return { n: i.name, g: i.grams, k: i.kcal, p: i.p, f: i.f, c: i.c, fiber: manual ?? i.fiber,
+        fiberManual: manual != null, fid: i.fid, l: i.label, dr: i.drink ? 1 : 0, ph: i.ph };
+    });
+    if (records.some(record => Number.isNaN(record.fiber))) { toast('Проверь клетчатку — укажи граммы или оставь поле пустым'); return; }
+    const added = addEntries(records, ui.meal);
     const left = ui.draft.filter(i => i.unknown);
     ui.photo = null; ui.photoItems = []; ui.dismissed.clear();
     $('#food').value = left.map(u => u.src).join(', ');
@@ -2909,7 +2978,8 @@
     quick(b) {
       const list = $('#quickWrap')._list || [];
       const q = list[+b.dataset.i]; if (!q) return;
-      const added = addEntries([{ n: q.n, g: q.g, k: q.k, p: q.p, f: q.f, c: q.c, fid: q.fid, l: q.l, dr: q.dr, ph: q.ph }], ui.meal);
+      const food = q.fiber == null && q.g > 0 ? itemFood(q) : null;
+      const added = addEntries([{ ...q, fiber: food ? C.nutrientsFor(food, q.g).fiber : q.fiber }], ui.meal);
       render(); bearAte();
       toast(`${q.n}: ${nf(q.k)} ккал — ${MEAL_TO[ui.meal]}`, () => undoAdd(added));
     },
@@ -2922,14 +2992,20 @@
     'es-meal'(b) { $('#sheet').dataset.meal = b.dataset.m; $('#sheet').querySelectorAll('[data-act="es-meal"]').forEach(x => x.setAttribute('aria-pressed', x === b)); },
     'es-save'(b) {
       const e = dayItems(ui.day).find(x => x.id === b.dataset.id); if (!e) return;
+      const manual = readFiber($('#esFiber').value);
+      if (Number.isNaN(manual)) { toast('Проверь клетчатку — укажи граммы или оставь поле пустым'); return; }
       const food = itemFood(e);
+      let estimate = e.fiberManual ? null : e.fiber ?? null;
       if (food) {
         const g = Math.max(1, Math.round(num($('#esG').value) || e.g));
         const n = C.nutrientsFor(food, g);
+        estimate = entryFiberEstimate(e, g, n.fiber);
         Object.assign(e, { g, k: n.kcal, p: n.p, f: n.f, c: n.c, l: labelFor(food, g) + (e.ph ? ' · по фото' : '') });
       } else {
         const k = num($('#esK').value); if (k != null) { const r = e.k ? k / e.k : 0; e.k = Math.round(k); e.p = Math.round(e.p * r * 10) / 10; e.f = Math.round(e.f * r * 10) / 10; e.c = Math.round(e.c * r * 10) / 10; e.l = Math.round(k) + ' ккал'; }
       }
+      e.fiber = manual ?? estimate;
+      e.fiberManual = manual != null;
       e.m = $('#sheet').dataset.meal || e.m;
       save(); closeSheet(); render(); toast('Сохранено');
     },
@@ -2952,6 +3028,7 @@
     'apply-baseline'() { const b = baseline(); setLimit(b.limit); toast(`Лимит: ${nf(b.limit)} ккал в день`); render(); },
     'goto-limit'() { S.settings.baselineDismissed = true; save(); ui.view = 'more'; render(); setUnfold('setLimit'); setTimeout(() => { const i = $('#sLimit'); i && i.focus(); }, 50); },
     'goto-protein'() { ui.view = 'more'; render(); setUnfold('setProtein'); setTimeout(() => { const i = $('#setProtein'); i && i.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50); },
+    'goto-fiber'() { ui.view = 'more'; render(); setUnfold('setProtein'); requestAnimationFrame(() => $('#setFiberRow').scrollIntoView({ block: 'center' })); },
     'goto-body'() { ui.view = 'body'; render(); window.scrollTo(0, 0); },
     'snooze-weigh'() { S.settings.weighSnooze = today(); save(); renderTips(); },
     'apply-stall'(b) { setLimit(+b.dataset.k); toast(`Новый лимит: ${nf(+b.dataset.k)} ккал`); render(); },
@@ -2963,6 +3040,13 @@
     },
     'clear-limit'() { setLimit(null); toast('Лимит убран'); render(); },
     'save-protein'() { const v = num($('#sProtein').value); S.settings.protein = v ? Math.round(v) : null; save(); toast(v ? `Цель по белку: ${Math.round(v)} г` : 'Цель по белку убрана'); render(); },
+    'save-fiber'() {
+      const grams = readFiber($('#sFiber').value);
+      if (Number.isNaN(grams)) { toast('Укажи цель по клетчатке в граммах'); return; }
+      S.settings.fiberGoal = grams || null;
+      save(); render();
+      toast(grams ? `Цель по клетчатке — ${g1(grams)} г` : 'Цель по клетчатке убрана');
+    },
     'use-protein'(b) { S.settings.protein = +b.dataset.g; save(); toast(`Цель по белку: ${b.dataset.g} г`); render(); },
     'water-glass'(b) {
       const plan = waterPlan(); if (!plan) return;
@@ -3381,18 +3465,26 @@
   let parseTimer = null;
   $('#food').addEventListener('input', () => { clearTimeout(parseTimer); parseTimer = setTimeout(reparse, 160); autoGrow(); });
   $('#food').addEventListener('keydown', ev => {
-    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); clearTimeout(parseTimer); reparse(); commitDraft(); }
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); commitDraft(); }
   });
   function autoGrow() { const t = $('#food'); t.style.height = 'auto'; t.style.height = Math.min(200, Math.max(76, t.scrollHeight + 2)) + 'px'; }
 
   // Правка граммов в предпросмотре — без перерисовки, чтобы не терять фокус
   $('#preview').addEventListener('input', ev => {
+    if (ev.target.matches('[data-fiber-idx]')) {
+      const item = ui.draft[+ev.target.dataset.fiberIdx];
+      if (item) item.fiberText = ev.target.value;
+      ev.target.setAttribute('aria-invalid', String(Number.isNaN(readFiber(ev.target.value))));
+      return;
+    }
     const inp = ev.target.closest('.gram input'); if (!inp) return;
     const idx = +inp.dataset.idx; const it = ui.draft[idx]; if (!it || !(it.fid || it.ph)) return;
     const food = itemFood(it); const g = Math.max(1, Math.round(num(inp.value) || 0));
     if (!food || !num(inp.value)) return;
     const n = C.nutrientsFor(food, g);
-    Object.assign(it, { grams: g, kcal: n.kcal, p: n.p, f: n.f, c: n.c, label: labelFor(food, g) + (it.ai ? ' · по фото' : '') });
+    Object.assign(it, { grams: g, ...n, label: labelFor(food, g) + (it.ai ? ' · по фото' : '') });
+    const fiber = document.querySelector(`[data-fiber-idx="${idx}"]`);
+    if (fiber) fiber.placeholder = fiberInput(it.fiber) || '—';
     const sub = document.querySelector(`[data-sub="${idx}"]`);
     if (sub) sub.innerHTML = `<span class="num">${nf(it.kcal)}</span> ккал · <span class="pr">белок ${g1(it.p)} г</span>`;
     const t = previewTotals();
@@ -3447,20 +3539,23 @@
     if (ev.target.id === 'foodForm' && !sheetClosing()) {
       const name = $('#ffName').value.trim();
       let k = num($('#ffK').value), p = num($('#ffP').value) || 0, f = num($('#ffF').value) || 0, c = num($('#ffC').value) || 0;
+      let fiber = readFiber($('#ffFiber').value);
       const portion = Math.round(num($('#ffPortion').value) || 0) || null;
       const unit = Math.round(num($('#ffUnit').value) || 0) || null;
       if (!name) { toast('Напиши название'); return; }
       if (k == null) { toast('Укажи калории'); return; }
+      if (Number.isNaN(fiber)) { toast('Проверь клетчатку — укажи граммы или оставь поле пустым'); return; }
       if ($('#sheet').dataset.ffMode === 'portion') {
         const base = portion || 100;
         const r = 100 / base; k *= r; p *= r; f *= r; c *= r;
+        if (fiber != null) fiber *= r;
       }
       const id = $('#sheet').dataset.ffId || 'my:' + uid();
       const old = S.custom.find(x => x.id === id);
       const aliases = (old && old.aliases ? old.aliases.slice() : []);
       const pre = ($('#sheet').dataset.ffPrefill || '').trim();
       if (pre && pre.toLowerCase() !== name.toLowerCase() && !aliases.includes(pre)) aliases.push(pre);
-      const rec = { id, name, aliases, kcal: Math.round(k * 10) / 10, p: Math.round(p * 10) / 10, f: Math.round(f * 10) / 10, c: Math.round(c * 10) / 10, portion: portion || (unit || 100), unit };
+      const rec = { id, name, aliases, kcal: Math.round(k * 10) / 10, p: Math.round(p * 10) / 10, f: Math.round(f * 10) / 10, c: Math.round(c * 10) / 10, fiber, portion: portion || (unit || 100), unit };
       const i = S.custom.findIndex(x => x.id === id);
       if (i >= 0) S.custom[i] = rec; else S.custom.unshift(rec);
       save(); closeSheet(); toast('Продукт сохранён');
@@ -3491,7 +3586,7 @@
     if (document.visibilityState === 'hidden') bearHiddenAt = Date.now();
     if (document.visibilityState === 'visible') {
       const away = bearHiddenAt ? Date.now() - bearHiddenAt : 0;
-      setTimeout(() => { renderPeek(); if (away >= 10 * 60e3) bearWhenFree(() => bearMaybe(true), 700); if (S.settings.onboarded) bearWhenFree(bdayCardMaybe, 300); }, 0);
+      setTimeout(() => { if (away >= 10 * 60e3) bearWhenFree(() => bearMaybe(true), 700); if (S.settings.onboarded) bearWhenFree(bdayCardMaybe, 300); }, 0);
       if (ui.followToday && ui.day !== today()) { ui.day = today(); ui.meal = autoMeal(); render(); }
       else if (!ui.mealTouched && !ui.draft.length) { ui.meal = autoMeal(); if (ui.view === 'today') { renderMeals(); renderPreview(); renderQuick(); } }
     }
@@ -3507,6 +3602,7 @@
     previousTreeTotal = gemsTotal();
   }
   if (S.settings.sky === false) document.documentElement.classList.add('dz-nosky');
+  syncBearSleep();
   render();
   skyInit();
   wxInit();
