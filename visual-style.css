@@ -197,3 +197,77 @@ html .wn .btn{margin-top:9px!important}
 
 @media(max-width:365px){#penQuick span{display:none}}
 .fold .setting-value{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* Порция 1.25 */
+.porcia25 #summary .formula{display:none}.porcia25 #summary .ring{width:122px;height:122px}
+.porcia25 #summary .ring .val{stroke:url(#shineArc)!important;filter:drop-shadow(0 1px 3px #d5abfc88)}
+.porcia25 #summary .bar{height:8px;border-radius:10px}.porcia25 #summary .bar i{box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 2px #25114125;background-image:linear-gradient(#fff4,transparent 58%)}
+@media(max-width:365px){.porcia25 #summary .mtile .pc{grid-area:3/1/4/-1;justify-self:start;margin:1px 0 4px}.porcia25 #summary .mtile .bar{grid-area:4/1/5/-1}.porcia25 #summary .mtile .v{grid-column:1/-1}}
+.porcia25 summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}.porcia25 details{margin:12px 0}
+.porcia25 .glass-liquid{transition:transform .75s cubic-bezier(.15,.65,.3,1),opacity .26s!important}
+.porcia25 #actTitle small{display:block;font:600 13px system-ui;color:var(--muted);text-align:center}
+.porcia25 #actGems{background:radial-gradient(ellipse at 87% 90%,#b1d6e243,transparent 60%),var(--surface)!important}.porcia25 .tree-button{filter:drop-shadow(0 3px 6px #abeddc36)}
+.porcia25[data-theme=light] .tchip svg{color:color-mix(in srgb,var(--paint),#341844 55%)}.porcia25 .tchip svg{width:30px;height:30px;color:var(--paint);stroke-width:1.75;filter:drop-shadow(0 2px 1px #1f133559)}.porcia25 .tchip{background:linear-gradient(140deg,color-mix(in srgb,var(--paint) 19%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--paint) 33%,transparent)}
+.porcia25 .hab-row[data-kind=count] .v,.porcia25 .hab-row[data-kind=timer] .v{font-size:12px;border-radius:18px;background:var(--surface);padding:7px;color:var(--ink)}.porcia25 .hab-row[data-kind=timer] .v:before{content:'◷ ';font-size:16px}
+.porcia25 .hab-row:before{animation:fillUp .45s ease-out}@keyframes fillUp{from{width:var(--prev)}}
+.porcia25 .drow .meta{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;font-size:13px}.porcia25 .drow:first-child{border-radius:16px;box-shadow:inset 3px 0 var(--accent);padding:12px;background:linear-gradient(110deg,#c994ef30,#cca8ee09)!important}
+.porcia25 .kpi .l{font-size:12px}.porcia25 .kpi .v{font-size:21px}
+.school{width:128px;position:relative;margin:0 auto 6px}.school svg{width:100%;height:auto}
+.porcia25 #sdkBoard .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.porcia25 #sdkBoard .chips button{font-size:14px;color:#31243c;background:#b9e8d8;padding:12px 1px}.porcia25 #sdkBoard .chips button:before{display:block;content:'✦';font-size:16px;margin-bottom:6px}.porcia25 #sdkBoard .chips button:nth-child(2){background:#dac7ff}.porcia25 #sdkBoard .chips button:nth-child(2):before{content:'✦ ✦'}.porcia25 #sdkBoard .chips button:last-child{background:#ffcadb}.porcia25 #sdkBoard .chips button:last-child:before{content:'✦ ✦ ✦'}
+.porcia25 .look[data-match=true]{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}.porcia25 .look[data-match=true]:after{content:'✓';position:absolute;top:3px;right:3px;border-radius:50%;background:var(--accent);color:var(--bg);width:18px;height:18px;font:800 13px/18px system-ui}
+.porcia25 #v-more h2 svg.pin{flex:none;width:22px;height:22px;margin-right:8px;vertical-align:middle;color:var(--accent)}.porcia25 #v-more>.card>h2{font-size:12px;justify-content:flex-start!important;gap:4px}.porcia25 #v-more>.card>h2:after{margin-left:auto}.porcia25 #v-more>.card>h2 .setting-value{margin-left:auto}.porcia25 #v-more>.card>h2:has(.setting-value) .setting-value+*{margin-left:0}
+.porcia25 .tabbar .in{grid-template-columns:1fr 1.24fr 1.13fr 1fr .86fr 1.14fr!important}.porcia25 .tab{padding-inline:0!important;min-width:0}.porcia25[data-theme=light] .tab[aria-current] svg{color:#512e69!important;filter:none!important}
+.porcia25 .tab .paper-icon{fill:var(--paper-icon)!important;stroke:#533555!important;stroke-width:1.5px!important}.porcia25 .tab svg{color:#57345d!important;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 2px #29173355)!important}.porcia25 .tab[aria-current] svg{filter:drop-shadow(0 0 4px var(--accent))!important;transform:scale(1.13) translateY(-2px)}
+.fete{position:fixed;pointer-events:none;z-index:5000;left:50%;top:46%}.fete svg{width:24px;height:24px}.toastJoy{position:fixed;z-index:4000;top:100px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;padding:12px;border-radius:18px;background:var(--accent);color:var(--bg);font-weight:700;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.porcia25 .hab-row:before{animation:none}}
+html.porcia25 #v-more .fold#setXmas .setting-value{display:block!important;font-size:12px}
+html.porcia25 #v-more>.card>h2:first-child:after{margin-left:auto!important}
+html.porcia25 #v-more>.card.fold:has(.setting-value)>h2:first-child:after{margin-left:5px!important}
+html.porcia25 #v-more>.card.fold#setXmas>h2:first-child{font-size:11px}
+html.porcia25 #v-more>.card.fold#setDetail>h2:first-child:after{margin-left:auto!important}
+@media(max-width:365px){html.porcia25 #v-more h2 svg.pin{margin-right:1px;width:16px}html.porcia25 #v-more>.card.fold>h2:first-child{font-size:10px}}
+
+html.porcia25 .story-dialog-slot{inset:1px 0 auto;overflow-anchor:none}
+.porcia25 .story-dialog-slot #bearBubble{width:fit-content;max-width:calc(100% - 24px);min-width:49%;margin:0 auto;box-sizing:border-box;padding:10px 14px;font-size:15px;line-height:1.28;text-wrap:pretty;animation:still-in .17s ease-out both;transform:none;overflow-wrap:anywhere}
+.porcia25 .story-dialog-slot #bearBubble::before{right:calc(50% - 12cqw - 11px);width:23px;height:13px;bottom:-12px;clip-path:path("M0 0H23Q22 9 20 13Q9 11 0 0Z")}
+.porcia25 .story-dialog-slot #bearBubble:is(.ask,.story-long){margin-left:max(-24px,calc(50% - 50vw + 10px));width:calc(50% + clamp(0px,50vw - 50%,24px) - 6px);max-width:190px;padding:10px 10px 9px;border-radius:17px;font-size:14px;line-height:1.26}
+.porcia25 .story-dialog-slot #bearBubble:is(.ask,.story-long)::before{right:-13px;top:min(72px,65%);height:18px;width:15px;clip-path:path("M0 0 Q5 11 15 15 Q8 18 0 17Z")}
+.porcia25 .bubble .askb{margin-top:7px;gap:5px}
+.porcia25 .bubble .askb button{padding:5px 2px;font-size:13px;min-height:36px;overflow-wrap:anywhere}
+.porcia25 .story-dialog-slot #bearBubble.out{animation:still-out .19s ease-in both;pointer-events:none}
+@keyframes still-in{from{opacity:0}to{opacity:1}}@keyframes still-out{to{opacity:0}}
+.porcia25 .happy .story-cat-eyes-rest,.porcia25 .happy .story-bear-eyes-open{display:none}
+.porcia25 .happy .story-cat-eyes-open,.porcia25 .happy .story-bear-eyes-sleep{display:inline}
+.porcia25 .happy .story-cat-head{transform:translateY(-3px) rotate(-4deg)}
+.porcia25 .happy .story-bear{transform-box:fill-box;transform-origin:50% 100%;animation:seated 1s ease-in-out}
+@keyframes seated{0%,100%{transform:scale(1)}25%{transform:scale(1.015,.97)}55%{transform:scale(.99,1.025)}}
+.hush{text-align:center;padding:10px 0 20px}.hush-sky{margin:0 auto 15px;position:relative;display:grid;place-items:center;width:164px;height:164px;background:radial-gradient(ellipse at 60% 75%,#ffc9df66,#b99ff745);border-radius:100%;border:1px solid #deb1ff85;box-shadow:0 0 0 10px #d4b0fe15}
+.hush-sky svg{width:126px;height:126px}.hush h2{font-size:20px;text-transform:none;letter-spacing:0;color:var(--ink)}.hush p{max-width:300px;min-height:4.2em;margin:10px auto;font-size:16px;line-height:1.4;color:var(--muted)}.hush-time{font-size:23px;font-variant-numeric:tabular-nums}
+.hush.still .hush-sky{animation:stillglow 8s ease-in-out infinite alternate}@keyframes stillglow{to{box-shadow:0 0 24px 12px #f4c5ea45}}
+@media(prefers-reduced-motion:reduce){.hush.still .hush-sky,.porcia25 .story-dialog-slot #bearBubble,.porcia25 .happy .story-bear{animation:none!important}}
+.porcia25 .bubble .askb button{overflow-wrap:normal;word-break:normal;min-width:0;font:600 13px/1.15 system-ui}
+.porcia25 .bubble .askb{grid-template-columns:repeat(2,minmax(0,1fr))}
+.porcia25 #bearBubble:is([data-n="3"],.wide-answers) .askb{grid-template-columns:1fr;gap:4px}
+.porcia25 #bearBubble[data-n="3"] .askb button{min-height:33px;padding:2px}
+.porcia25 .story-dialog-slot #bearBubble.ask[data-n="3"]{text-align:center;padding:7px 8px}
+.porcia25 .story-dialog-slot #bearBubble.story-long{font:500 14px/1.3 system-ui}
+.porcia25 #quietStart{margin-bottom:10px}
+@media(max-width:365px){.porcia25 .bubble .askb button{font-size:12px}.porcia25 .story-dialog-slot #bearBubble.ask{padding:9px 7px}.porcia25 #bearBubble[data-n="3"] .askb button{min-height:31px}}
+@media(min-width:366px){.porcia25 .story-dialog-slot #bearBubble.ask[data-n="4"] .askb button{font-size:12.5px}}
+
+.porcia25 :is(#actAdd,#sheet) .types{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.porcia25 :is(#actAdd,#sheet) .tchip{box-sizing:border-box;min-width:0;min-height:58px;padding:6px 2px;gap:3px;grid-template-rows:24px auto;align-content:center;font-size:13px;line-height:1.2;border-radius:15px}
+.porcia25 :is(#actAdd,#sheet) .tchip svg{width:24px;height:24px}
+.porcia25 :is(#actAdd,#sheet) .tchip:last-child:nth-child(3n+1){grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
+.porcia25 #setBear .look .story-portrait{width:74px;height:74px;overflow:visible}
+.porcia25 #setBear .looks{grid-auto-rows:1fr}
+.porcia25 #setBear .look{align-content:start}
+.porcia25 #setBear .look[data-match=true]::after{right:auto;left:4px;top:4px;width:16px;height:16px;font-size:11px;line-height:16px}
+@media(max-width:365px){.porcia25 :is(#actAdd,#sheet) .tchip{font-size:12px;letter-spacing:-.25px}}
+
+.porcia25 #sheet .tchip[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.porcia25 #setBear .look{padding-inline:3px}
+.porcia25 #setBear .look-name{letter-spacing:-.15px}
+@media(min-width:355px) and (max-width:388px){.porcia25 #setBear .look-name{font-size:11.5px;letter-spacing:-.25px}}
+
+.porcia25 .story-dialog-slot #bearBubble{scroll-margin:0}.porcia25 .hab-row .v{max-width:39vw;white-space:normal;overflow-wrap:anywhere}.porcia25 .toastJoy{max-width:95vw;white-space:normal;text-align:center;width:max-content}

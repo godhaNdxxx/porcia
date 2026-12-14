@@ -174,7 +174,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.24.5';
+  const APP_VER = '1.25.0';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -430,6 +430,8 @@
     const b = $('#bearBubble'); if (!b || ui.view !== 'today') return;
     clearTimeout(bubbleTimer);
     askNow = null; b.classList.remove('out', 'ask'); b.textContent = txt || bearPick(); b.hidden = false;
+    b.classList.remove('story-long');
+    if(b.closest('.story-scene') && b.offsetHeight>62)b.classList.add('story-long');
     b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
     bearHop($('.peek'));
     bubbleTimer = setTimeout(bearHush, 6500);
@@ -445,12 +447,13 @@
   const BEAR_GAP = 90 * 60e3, BEAR_MAX = 5, BEAR_EVERY = 3;
   function bearMaybe(isOpen) {
     const B = bearCfg();
-    if (!B.talk || isBearAsleep()) return;
+    if (!B.talk || isBearAsleep() || wnWaiting) return;
     const st = bearState(), t = today(), now = Date.now();
     if (st.d !== t) { st.d = t; st.n = 0; st.slots = {}; st.since = 0; }
     if (!st.slots) st.slots = {};
     if (isOpen) st.since = (st.since || 0) + 1;
-    const ready = ui.view === 'today' && ui.day === t && $('#backdrop').hidden && st.n < BEAR_MAX && (!st.n || now - (st.last || 0) >= BEAR_GAP);
+    try { if (localStorage.getItem(WN_KEY) !== APP_VER) return; } catch (_) {} 
+    const ready = !document.hidden && !document.body.classList.contains('kb') && $('#bearBubble').hidden && ui.view === 'today' && ui.day === t && $('#backdrop').hidden && st.n < BEAR_MAX && (!st.n || now - (st.last || 0) >= BEAR_GAP);
     const part = partOf(bearHour());
     let reason = null;
     if (ready && part && !st.slots[part]) reason = part;
@@ -461,6 +464,7 @@
     }
     bearStateSave(st);
     // вместо фразы иногда — вопрос или предложение (не чаще раза в день)
+    if (reason && B.ask && !wnWaiting && offerPause(st,t)) return;
     if (reason && !(B.ask && Math.random() < 0.6 && askAuto())) bearSay(bearPick(reason === 'cheer' ? null : reason));
   }
   function bearWhenFree(fn, extra) {
@@ -500,8 +504,50 @@
     seasonNow() === 'winter' ? duo('Варежки или перчатки?', 'Варежки', 'С помпончиками! Самые тёплые', 'Перчатки', 'Чтобы удобно писать мне сообщения, да?')
       : duo('Мороженое или лимонад?', 'Мороженое', 'Пломбир! Или клубничное?', 'Лимонад', 'С мятой и льдом. Освежает'),
   ];
+// Варианты коротких пауз. Используем общие часы, настройки и память вопросов мишки.
+const pauseLines = {
+  breath:['Сделаем перерыв и подышим?','Соня, подышим вместе пару минут?','Давай на минутку отложим дела и подышим?'],
+  quiet:['Посидим в тишине одну минутку?','Соня, устроим минуту тишины?','Хочешь короткую медитацию со мной?'],
+  stretch:['Разомнёмся вместе?','Соня, потянемся полминутки?','Устроим маленькие потягушки?']
+};
+const pauseNames={breath:'Подышим',quiet:'Давай',stretch:'Давай'};
+function pauseQuestion(id){
+  const st=bearState(), lines=pauseLines[id];
+  const t=pick(lines.filter(s=>s!==st['line'+id]));
+  st['line'+id]=t;bearStateSave(st);
+  return {t,o:[[pauseNames[id],()=>({breath:breathOpen,quiet:quietOpen,stretch:stretchOpen})[id]()],['Потом',later]]};
+}
+function quietOpen(){
+  let timer=0;
+  const stop=()=>clearInterval(timer);
+  openSheet(`<div class="hush"><div class="hush-sky">${wardrobePortrait({...bearCfg(),item:'none',eyes:'none'},true)}</div>
+  <h2>Минута тишины</h2><p aria-live="polite">Побудь со мной. Можно просто послушать, что происходит вокруг.</p><div class="hush-time">1:00</div></div>
+  <button class="btn block" id="quietStart">Начать</button><button class="btn block ghost" data-act="sheet-close">Закрыть</button>`,stop);
+  const el=$('.hush'), start=$('#quietStart'), txt=$('.hush p'), clock=$('.hush-time'),title=$('.hush h2');
+  start.onclick=()=>{
+    stop();start.hidden=true;el.classList.add('still');
+    const end=Date.now()+60000;
+    title.textContent='Минута тишины';
+    function tick(){
+      const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+      clock.textContent=left===60?'1:00':'0:'+String(left).padStart(2,'0');
+      const line=left>40?'Заметь, как ладони касаются друг друга или лежат на коленях.':left>20?'Прислушайся к самому тихому звуку рядом.':left?'Можно просто побыть здесь. Я рядом.':'Спасибо, что провела эту минутку со мной, Соня.';
+      if(txt.textContent!==line)txt.textContent=line;
+      if(!left){stop();el.classList.remove('still');title.textContent='Молодец, ты нашла время для себя';start.textContent='Повторим?';start.hidden=false}
+    }
+    tick();timer=setInterval(tick,250);
+  }
+}
+function offerPause(st,t){
+  const h=bearHour();
+  if(h<11||h>=21||isBearAsleep()||st.ad===t||Date.now()-(st.pauseAt||0)<48*3600000||!$('#bearBubble').hidden||!$('#backdrop').hidden||document.hidden||document.body.classList.contains('kb'))return false;
+  const ids=h<16?['breath','quiet']:['quiet','stretch','breath'];
+  const id=pick(ids.filter(x=>x!==st.lastPause));
+  st.lastPause=id;st.pauseAt=Date.now();st.ad=t;st.al=id;bearStateSave(st);
+  return bearAsk(id);
+}
+
   const ASKS = {
-    breath: { auto: 1, ok: h => h >= 12 && h < 18, q: () => ({ t: pick(['Давай подышим вместе пару минут?', 'Сделаем паузу? Подышим со мной, это успокаивает']), o: [['Давай', () => breathOpen()], ['Потом', later]] }) },
     mood: { auto: 1, ok: h => h >= 10 && h < 21, q: () => ({ t: 'Как ты сегодня?', o: [
       ['Отлично', () => pick(['Ура! Ты сегодня сияешь, как стразик', 'Я так рад! Пусть весь день будет таким', 'Вот это настроение! Делись со мной почаще'])],
       ['Нормально', () => pick(['Нормально — это тоже хорошо. Я рядом', 'Тогда пусть дальше будет только лучше', 'Хочешь, расскажу секрет? Ты умничка'])],
@@ -514,18 +560,39 @@
     } },
     choice: { auto: 1, ok: h => h >= 9 && h < 21, q: () => pick(CHOICES()) },
     candy: { auto: 1, ok: h => h >= 11 && h < 21, q: () => ({ t: 'Угадай, в какой лапке конфетка?', o: [['В левой', () => candyTry()], ['В правой', () => candyTry()]] }) },
-    stretch: { auto: 1, ok: h => h >= 16 && h < 21 && (actDay(today()).steps || 0) < 5000, q: () => ({ t: 'Засиделась? Потянемся со мной полминутки?', o: [['Давай', () => stretchOpen()], ['Потом', later]] }) },
     late: { auto: 1, pri: 1, ok: h => h >= 23 || h < 1, q: () => ({ t: 'Уже поздно… пойдём спать?', o: [['Иду', () => 'Сладких снов! Завтра будет хороший день'], ['Ещё чуть-чуть', () => 'Ладно, посижу с тобой. Только недолго']] }) },
     // после обновления 1.19 — один раз
     hugnew: { q: () => ({ t: pick(['Я соскучился! Обнимемся?', 'Привет! Я теперь умею обниматься. Попробуем?']), o: [['Обнимемся', () => { bearHug(true); return 'Обнимаю крепко-крепко. Захочешь ещё — подержи палец на мне'; }], ['Потом', () => 'Хорошо! Захочешь — подержи палец на мне']] }) },
   };
+  {
+   for(const id of Object.keys(pauseLines)) ASKS[id]={q:()=>pauseQuestion(id)};
+  }
   function bearAsk(id) {
     const A = ASKS[id], b = $('#bearBubble'); if (!A || !b || ui.view !== 'today') return false;
     const q = A.q(); askNow = q;
+    b.classList.remove('story-long');
+    {
+      b.dataset.n=q.o.length;
+      const small=innerWidth<365;
+      if(q.o.length===3){
+        q.t=q.t.includes('шапк')?'Какую шапку?':q.t.includes('очки')?'Какие очки?':'Что взять?';
+      }
+      if(id==='water'&&small)q.t='Выпьешь со мной стакан воды?';
+      if(id==='sad')q.t='Подышим вместе?';
+      if(id==='hugnew'&&small)q.t='Я соскучился! Обнимемся?';
+      if(id==='mood'&&small)['Супер','Хорошо','Устала','Грустно'].forEach((v,i)=>q.o[i][0]=v);
+      if(id==='mood')q.o[3][0]='Грустно';
+      if(id==='sad')q.o[1][0]='Посиди рядом';
+    }
     clearTimeout(bubbleTimer);
     b.classList.remove('out'); b.classList.add('ask');
     b.innerHTML = `<span>${esc(q.t)}</span><span class="askb">${q.o.map((o, i) => `<button type="button" data-act="ask" data-i="${i}">${esc(o[0])}</button>`).join('')}</span>`;
-    b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+    b.hidden = false;
+    {
+      b.classList.remove('wide-answers');
+      if(q.o.length===2 && [...b.querySelectorAll('button')].some(x=>x.scrollWidth>x.clientWidth+1))b.classList.add('wide-answers')
+    }
+    b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
     bearHop($('.peek'));
     bubbleTimer = setTimeout(bearHush, 45e3);
     return true;
@@ -748,7 +815,7 @@
       <div class="field"><span>Цвет</span><div class="swatches" role="group" aria-label="Цвет мишки">${BEAR_PAL.map(([k, n, , sw, swb]) => `<button class="swatch" data-act="bear-color" data-c="${k}" style="--sw:${sw};--swb:${swb}" aria-pressed="${B.c === k}" aria-label="${n}" title="${n}"><i></i></button>`).join('')}</div></div>
       ${wardrobeHTML(B)}
       <div class="field" style="margin-top:14px"><span>Послушать, что он говорит</span><div class="chips">${[['morning', 'Утром'], ['day', 'Днём'], ['evening', 'Вечером'], ['bed', 'Перед сном']].map(([k, n]) => `<button class="seg" data-act="bear-sample" data-p="${k}">${n}</button>`).join('')}</div>${ui.bearSample ? `<div class="saybox">${esc(ui.bearSample)}</div>` : ''}</div>
-      <div class="field" style="margin-top:14px"><span>Побыть с мишкой</span><div class="chips"><button class="seg" data-act="bear-call" data-k="breath">Подышать</button><button class="seg" data-act="bear-call" data-k="stretch">Потянуться</button></div></div>
+      <div class="field" style="margin-top:14px"><span>Побыть с мишкой</span><div class="chips"><button class="seg" data-act="bear-call" data-k="breath">Подышать</button><button class="seg" data-act="bear-call" data-k="stretch">Потянуться</button><button class="seg" data-act="bear-call" data-k="quiet">Медитация</button></div></div>
       ${DZ() ? `<div style="margin-top:8px">${swRow('talk', 'Облачко со словами', B.talk, 'Мишка говорит на экране «Сегодня»')}${swRow('ask', 'Вопросы и предложения', B.ask, 'Раз в день мишка что-нибудь спросит или предложит')}</div>` : `<div class="field" style="margin-top:14px"><span>Облачко со словами на «Сегодня»</span><div class="chips"><button class="seg" data-act="bear-talk" data-on="1" aria-pressed="${B.talk}">Показывать</button><button class="seg" data-act="bear-talk" data-on="0" aria-pressed="${!B.talk}">Выключить</button></div></div>`}
       <p class="hint">Сам мишка говорит утром при первом заходе, один раз днём, вечером и перед сном, а иногда и просто между делом. Между фразами — не меньше полутора часов, всего не больше пяти в день. Если нажать на него на «Сегодня», скажет в любой момент, а если подержать палец — обнимет. С часу ночи до шести утра он спит.</p>`;
   }
@@ -762,12 +829,12 @@
     return `<div><div class="lbl">Расцветка  <b>${cur[1]}</b></div><div class="swatches" role="group" aria-label="Расцветка">${L.map(([k, n, c]) => `<button class="swatch" data-act="bear-col" data-k="${key}" data-v="${k}" style="--sw:${c[0]};--swb:${c[1] && c[1] !== c[0] ? c[1] : 'transparent'}" aria-pressed="${cur[0] === k}" aria-label="${n}" title="${n}"><i></i></button>`).join('')}</div></div>`;
   }
   function wardrobeHTML(B) {
-    const t = ui.wardTab || 'looks', sn = seasonNow();
+    const t = ui.wardTab || 'looks';
     let body = '';
     if (t === 'looks') {
       body = `<div class="looks">${LOOKS.map(L => {
         const cfg = Object.assign({}, B, L.set, { col: Object.assign({}, B.col, L.col || {}) });
-        return `<button class="look" data-act="bear-look" data-k="${L.k}">${L.s === sn ? '<span class="nowtag">сейчас</span>' : ''}${wardrobePortrait(cfg)}<span class="look-name">${L.n}</span></button>`;
+        return `<button class="look" data-match="${Object.entries(L.set).every(([k,v])=>B[k]===v)&&Object.entries(L.col||{}).every(([k,v])=>B.col[k]===v)}" data-act="bear-look" data-k="${L.k}">${wardrobePortrait(cfg)}<span class="look-name">${L.n}</span></button>`;
       }).join('')}</div><p class="hint" style="margin:0">Образ надевает сразу шапку, шарф, одежду, очки и вещь в лапках. Потом любую вещь можно поменять в разделах.</p>`;
     } else if (t === 'hat') body = chipsOf(BEAR_HATS, B.hat, 'bear-hat') + swatchesOf(B.hat, B);
     else if (t === 'coat') body = chipsOf(BEAR_COATS, B.coat, 'bear-coat') + (B.coat !== 'none' ? swatchesOf('coat', B) : '');
@@ -966,6 +1033,12 @@
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
   function cardJewel(id){return '<svg viewBox="0 0 24 24" width="28" height="28"><use href="#'+id+'"/></svg>'}
   const WHATS_NEW_BY = [
+    ['1.25.0', [
+      [cardJewel('moon-lilac'), 'Минутка для тебя', 'Иногда я предложу подышать, потянуться или посидеть вместе в тишине.'],
+      [cardJewel('love-ruby'), 'Маленькие победы', 'Лишнее нажатие больше не сбросит счётчик привычки. За успехи мы с котом порадуемся вместе с тобой!'],
+      [cardJewel('moon-lilac'), 'Уют у окошка', 'На стекле появился иней. Я поправил облачко для фраз и навёл порядок в гардеробе.'],
+      [cardJewel('love-ruby'), 'Всё под лапкой', 'Сводка и тренировки стали компактнее, а для судоку я уже наточил карандаш.'],
+    ]],
     ['1.24.5', [
       [cardJewel('love-ruby'), 'Две пушистые лапки', 'Теперь лапки с леденцом одинаковые. А сам леденец я берегу для тебя!'],
     ]],
@@ -1069,7 +1142,7 @@
     ]],
   ];
   const verNum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0);
-  const WN_NOTE = 'Пусть сегодня найдётся минутка на тёплую кружку и что-нибудь приятное. Я рядом и очень тобой горжусь 💜';
+  const WN_NOTE = 'Соня, пусть день будет добрым. Мы с котиком уже греем для тебя плед 💜';
   // ---------- День рождения Сони: только 20 ноября 2026 (дата и возраст — BDAY в greet.js) ----------
   const BDAY_SEEN = 'porcia.bdaycard';
   const bdayToday = () => { const g = G(); return !!(g && g.bdayToday && g.bdayToday()); };
@@ -1399,6 +1472,7 @@
 
   // Карточка воды: разметка строится один раз на день, дальше меняются только классы — чтобы работала анимация
   function renderWater(popFrom) {
+    refreshDetails();
     const el = $('#water');
     const plan = waterPlan();
     if (!plan) { el.hidden = true; el.innerHTML = ''; el.dataset.sig = ''; return; }
@@ -1657,7 +1731,7 @@
       ? `<h2>За неделю</h2><p class="tiny muted" style="margin:0 0 12px">Дней с записями ${last7.length} из 7</p><div class="kpis">
           <div class="kpi"><div class="v">${nf(avgK)}</div><div class="l">ккал в день</div></div>
           <div class="kpi"><div class="v" style="color:var(--protein)">${g1(avgP)}</div><div class="l">г белка в день</div></div>
-          <div class="kpi"><div class="v">${withL ? inL + '/' + withL : '—'}</div><div class="l">${withL ? 'в лимите' : 'лимит не задан'}</div></div>
+          <div class="kpi"><div class="v">${withL ? inL + ' из ' + withL : '—'}</div><div class="l">${withL ? 'в лимите' : 'лимит не задан'}</div></div>
         </div>`
       : `<h2>Последние 7 дней</h2>${emptyBear('Пока нет записей. Начни с экрана «Сегодня».')}`;
     const maxK = Math.max(1, ...list.map(d => totals(dayItems(d)).kcal));
@@ -2031,7 +2105,7 @@
   // ---------- Активность ----------
   const ACT_TYPES = [
     ['strength', 'Силовая', 5], ['volley', 'Волейбол', 4], ['walk', 'Прогулка', 3.5], ['run', 'Бег', 9], ['cardio', 'Кардио', 7],
-    ['bike', 'Велосипед', 7], ['yoga', 'Йога, растяжка', 2.5], ['dance', 'Танцы', 5.5], ['swim', 'Плавание', 6], ['other', 'Другое', 4],
+    ['bike', 'Велосипед', 7], ['yoga', 'Йога', 2.5], ['dance', 'Танцы', 5.5], ['swim', 'Плавание', 6], ['other', 'Другое', 4],
   ];
   const ACT = {}; ACT_TYPES.forEach(([k, n, met]) => ACT[k] = { n, met });
   const INTS = [['l', 'Лёгкая'], ['m', 'Средняя'], ['h', 'Тяжёлая']];
@@ -2154,7 +2228,7 @@
     renderGems();
     renderActBody();
     const t = today();
-    $('#actTitle').textContent = fmtDay(ui.day);
+    $('#actTitle').innerHTML = 'Активность<small>' + esc(fmtDay(ui.day)) + '</small>';
     $('#actNext').disabled = ui.day >= t;
     const ws0 = weekStart(ui.day);
     const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -2166,7 +2240,7 @@
       return `<button class="wday ${d === ui.day ? 'sel' : ''}" style="--steps:${Math.min(100,S.settings.stepGoal?(a.steps||0)*100/S.settings.stepGoal:0)}%" data-act="act-day" data-day="${d}" ${d > t ? 'disabled' : ''} aria-label="${fmtDay(d)}${n ? ', тренировка' : ''}"><span class="wd">${WD[i]}</span><span class="wg">${n ? gemOf(a.w[a.w.length - 1].id) + (n > 1 ? `<b class="gx">${n}</b>` : '') : '<i></i>'}</span><span class="ws num">${a.steps ? stepsK(a.steps) : ''}</span></button>`;
     }).join('');
     const isThis = ws0 === weekStart(t);
-    $('#actWeek').innerHTML = `<h2>${isThis ? 'Эта неделя' : 'Неделя с ' + fmtLong(ws0)}</h2><div class="week">${cells}</div>
+    $('#actWeek').innerHTML = `<h2>${isThis ? 'Шаги за неделю' : 'Неделя с ' + fmtLong(ws0)}</h2><div class="week">${cells}</div>
       <p class="small" style="margin:12px 0 0">${nW ? `<b>${nW}</b> ${plural(nW, 'тренировка', 'тренировки', 'тренировок')}${mins ? '  ' + fmtMin(mins) : ''}` : 'Тренировок пока нет'}${stepN ? `<br>В среднем <b class="num">${nf(stepSum / stepN)}</b> шагов` : ''}</p>
       <p class="tiny muted" style="margin:4px 0 0">За каждую тренировку — стразик в шкатулку.</p>`;
 
@@ -2510,6 +2584,7 @@
     setTimeout(() => { el.remove(); target.classList.remove('pop'); void target.offsetWidth; target.classList.add('pop'); }, 700);
   }
   // отметка за день: стразик за выполнение, бонус за недельный план
+  let happyDay = '', praiseTimer;
   function hbSet(h, d, v, from) {
     const was = hbDone(h, d), we = addDays(weekStart(d), 6), wasWeek = h.sched.k === 'weekly' && hbWeekCount(h, we) >= h.sched.n;
     const L = hbLog(h);
@@ -2517,6 +2592,17 @@
     else { L[d] = v; if (!S.htime[h.id]) S.htime[h.id] = {}; if (S.htime[h.id][d] == null) S.htime[h.id][d] = d === today() ? new Date().getHours() : ({ morning: 9, day: 14, evening: 20, any: 13 })[h.tod] || 13; }
     save();
     const now = hbDone(h, d);
+    if (d === today() && was !== now) {
+      clearTimeout(praiseTimer);
+      happyDay = '';
+      const due = hbDueOn(d);
+      if (now && due.length && due.includes(h) && due.every(x => hbDone(x,d))) {
+        happyDay = d;
+        praiseTimer = setTimeout(() => {
+          if (ui.view === 'habits' && $('#backdrop').hidden) party('Умничка, Соня! Все привычки отмечены');
+        },180);
+      }
+    }
     if (!was && now) { hbFly(from, h.c); if(calm() || !from) toast(`+1 стразик  ${h.name}`, null, { c: h.c }); }
     if (h.sched.k === 'weekly' && !wasWeek && hbWeekCount(h, we) >= h.sched.n) setTimeout(() => toast(`Бонус за план недели  ${h.name}`, null, { c: '-gold' }), 1100);
     render();
@@ -2563,7 +2649,7 @@
     const f = hbFrac(h, d), done = hbDone(h, d), v = +hbVal(h, d) || 0, t = today();
     let right = '';
     if (h.type === 'check' || h.type === 'quit') right = `<span class="chk">${done ? hbChev('M5 12.5l4.5 4.5L19 7.5') : ''}</span>`;
-    else if (h.type === 'count') right = `<span class="v num">${v}/${h.target}</span>`;
+    else if (h.type === 'count') right = `<span class="v num">${v}/${h.target}${" "+esc(h.unit||"")+(done?" ✓":" ＋")}</span>`;
     else if (h.type === 'timer') right = `<span class="v num">${done ? '✓ ' + h.target : v ? v + '/' + h.target : '▶ ' + h.target} мин</span>`;
     else if (h.type === 'auto') right = `<span class="v num">${done ? '✓' : h.src === 'steps' ? nf(v) : nf(v) + ' мл'}</span>`;
     const parts = [];
@@ -2572,11 +2658,11 @@
     else if (hbTypeText(h)) parts.push(hbTypeText(h));
     parts.push(h.sched.k === 'weekly' ? `${hbWeekCount(h, d)} из ${h.sched.n} на неделе` : hbSchedText(h));
     if (d === t) { const st = hbStreak(h); if (st >= 2) parts.push(`${st} ${hbUnit(h)} подряд`); }
-    return `<div class="hab-row${done ? ' done' : ''}" style="--hc:${HB_COL[h.c] || HB_COL['']};--f:${f.toFixed(3)}" data-act="hb-tap" data-id="${h.id}" role="button" tabindex="0" aria-label="${esc(h.name)}: ${done ? 'сделано' : 'отметить'}"><span class="ico">${h.type==='count' && (/стр|страниц/i.test(h.unit||'') || h.emo==='📖') ? readingBook(f) : h.emo}</span><span><div class="nm">${esc(h.name)}</div><div class="sub">${parts.join('  ')}</div></span>${right}<button class="more" data-act="hb-detail" data-id="${h.id}" aria-label="Статистика: ${esc(h.name)}">${hbChev('M9 5l7 7-7 7')}</button></div>`;
+    return `<div class="hab-row${done ? ' done' : ''}" style="--hc:${HB_COL[h.c] || HB_COL['']};--f:${f.toFixed(3)}" data-kind="${esc(h.type)}" data-act="hb-tap" data-id="${h.id}" role="button" tabindex="0" aria-label="${esc(h.name)}: ${done ? 'сделано' : 'отметить'}"><span class="ico">${h.type==='count' && (/стр|страниц/i.test(h.unit||'') || h.emo==='📖') ? readingBook(f) : h.emo}</span><span><div class="nm">${esc(h.name)}</div><div class="sub">${parts.join('  ')}</div></span>${right}<button class="more" data-act="hb-detail" data-id="${h.id}" aria-label="Статистика: ${esc(h.name)}">${hbChev('M9 5l7 7-7 7')}</button></div>`;
   }
   function hbDayHTML() {
     const d = ui.hbDay, t = today(), due = hbDueOn(d), done = due.filter(h => hbDone(h, d)).length;
-    let html = `<div class="card hab-sum"><div class="hab-ring">${hbRingSvg(due.length ? done / due.length : 0, 48, 20, 5)}<b>${done}/${due.length}</b></div><div><div class="t">${due.length && done === due.length ? 'Всё сделано! 🎉' : d === t ? `Осталось ${due.length - done}` : fmtDay(d)}</div><div class="s">${d === t ? 'нажми на привычку — отметка и стразик' : 'можно отметить задним числом'}</div></div></div>`;
+    let html = `<div class="card hab-sum"><div class="hab-ring">${hbRingSvg(due.length ? done / due.length : 0, 48, 20, 5)}<b>${done}/${due.length}</b></div><div><div class="t">${due.length && done === due.length ? 'Всё сделано! 🎉' : d === t ? `Осталось ${due.length - done}` : fmtDay(d)}</div><div class="s">${d === t ? 'За выполненную цель получишь стразик' : 'можно отметить задним числом'}</div></div></div>`;
     HB_TOD.forEach(([k, n]) => { const L = due.filter(h => (h.tod || 'any') === k); if (L.length) html += `<div class="hab-grp"><span>${n}</span>${L.map(h => hbRow(h, d)).join('')}</div>`; });
     const not = hbList().filter(h => !due.includes(h));
     if (not.length) html += `<div class="hab-not">Не в этот день: ${not.map(h => `${h.emo} ${esc(h.name)}${hbPaused(h, d) ? ' — пауза' : h.sched.k === 'weekly' && d === t ? ' — план недели готов' : ''}`).join(', ')}</div>`;
@@ -2834,7 +2920,7 @@
   function renderSudoku() {
     const g = S.sudoku;
     if (!g) {
-      $('#sdkBoard').innerHTML = `${emptyBear('Выбери сложность — и поехали.')}<div class="chips" style="justify-content:center;margin-top:12px">${SDK_DIFF.map(([k, n]) => `<button class="btn ghost" data-act="sdk-new" data-d="${k}">${n}</button>`).join('')}</div>`;
+      $('#sdkBoard').innerHTML = `${'<div class="school">'+wardrobePortrait({...bearCfg(),eyes:'round',hat:'beret',item:'book',neck:'none',scarf:'none'})+'</div><div style="text-align:center">Выбери сложность — и поехали.</div>'}<div class="chips" style="justify-content:center;margin-top:12px">${SDK_DIFF.map(([k, n]) => `<button class="btn ghost" data-act="sdk-new" data-d="${k}">${n}</button>`).join('')}</div>`;
       $('#sdkStats').innerHTML = sdkStatsHtml(); return;
     }
     const sel = sdkSel, selV = sel >= 0 ? +g.vals[sel] : 0;
@@ -2899,7 +2985,7 @@
     const best = st.best[g.diff]; const record = !g.hints && (!best || g.elapsed < best);
     if (record) st.best[g.diff] = g.elapsed;
     save(); sdkTimerSync();
-    setTimeout(() => openSheet(`<div class="hero">${bearSvg()}<h2>Судоку решено!</h2></div>
+    if(!calm())setTimeout(()=>{if($('#sheet .hero')) party('')},350);setTimeout(() => openSheet(`<div class="hero">${bearSvg()}<h2>Судоку решено!</h2></div>
       <p class="small" style="margin:0">${SDK_NAME[g.diff]} уровень за <b class="num">${fmtTime(g.elapsed)}</b>${g.hints ? `, подсказок: ${g.hints}` : ''}.${record ? ' Это новый рекорд!' : ''}</p>
       <div class="stack">${SDK_DIFF.map(([k, n]) => `<button class="btn ${k === g.diff ? '' : 'ghost'} block" data-act="sdk-new" data-d="${k}">Ещё одну  ${n}</button>`).join('')}<button class="btn plain block" data-act="sheet-close">Полюбоваться</button></div>`), 250);
   }
@@ -3150,7 +3236,12 @@
       const d = ui.hbDay || today();
       if (h.type === 'auto') { toast(h.src === 'steps' ? 'Шаги отметятся сами, когда наберётся цель' : 'Вода отметится сама, когда наберёшь цель на «Сегодня»'); return; }
       if (h.type === 'timer') { if (hbDone(h, d)) hbSet(h, d, 0); else if (d === today()) hbTimer(h.id, d); else hbSet(h, d, h.target, b); return; }
-      if (h.type === 'count') { const v = +hbVal(h, d) || 0; hbSet(h, d, v >= h.target ? 0 : v + 1, b); return; }
+      if (h.type === 'count') { const v = +hbVal(h, d) || 0; 
+        if (v >= h.target) return;
+        hbSet(h, d, v+1, b);
+        toast(v+1 === h.target ? 'Цель выполнена!' : (v+1)+' из '+h.target, () => {
+          if (hbFind(h.id) === h && +hbVal(h,d) === v+1) hbSet(h,d,v);
+        }); return; }
       hbSet(h, d, !hbDone(h, d), b);
     },
     'hb-detail'(b) { hbDetail(b.dataset.id); },
@@ -3403,7 +3494,7 @@
     'breath-done'() { breathStop(); closeSheet(); if (ui.view === 'today') setTimeout(() => { bearHeart(); bearSay(pick(['Мне тоже стало спокойнее','Повторим как-нибудь ещё?', 'Ты молодец, что нашла минутку для себя'])); }, 350); },
     'xg-pal'(b) { xmasSet({ gar: b.dataset.k }); },
     'xg-mode'(b) { xmasSet({ mode: b.dataset.k }); },
-    'bear-call'(b) { if (b.dataset.k === 'stretch') stretchOpen(); else breathOpen(); },
+    'bear-call'(b) { if (b.dataset.k === 'quiet') quietOpen(); else if (b.dataset.k === 'stretch') stretchOpen(); else breathOpen(); },
     'bear-tap'() { if (hugFired) { hugFired = false; return; } if (ui.view === 'today') { const b = $('#bearBubble'); if (b && !b.hidden && !b.classList.contains('out')) bearHush(); else bearSay(); } },
     'bear-prev'(b) { bearHop(b); },
     'bear-night'(b) { ui.bearNight = b.dataset.n === '1'; bearRerender(); },
@@ -3688,12 +3779,74 @@
     fire(19,23,21,130,68);fire(81,19,24,420,72);fire(48,34,32,710,154);
   }
   function settingValues(){
-    for(const [id,value] of Object.entries({setLimit:limitFor(today())?nf(limitFor(today()))+' ккал':'Без лимита',setProtein:S.settings.fiberGoal?nf(S.settings.fiberGoal)+' г клетчатки':'БЖУ',setWater:S.settings.water?nf(S.settings.water)+' мл':'Нет цели',setAct:S.settings.stepGoal?nf(S.settings.stepGoal)+' шагов':'Нет цели',setXmas:xmasCfg().on?'Включено':'Выключено',setLook:themeGet()==='dark'?'Тёмная':themeGet()==='light'?'Светлая':'Авто',setAi:photoKey()?'Код сохранён':'Нет кода',setBear:'Гардероб'})){
+    for(const [id,value] of Object.entries({setLimit:limitFor(today())?nf(limitFor(today()))+' ккал':'Без лимита',setProtein:[S.settings.protein,S.settings.fat,S.settings.carb,S.settings.fiberGoal].filter(Boolean).length+' из 4 целей',setWater:S.settings.water?nf(S.settings.water)+' мл':'Нет цели',setAct:S.settings.stepGoal?nf(S.settings.stepGoal)+' шагов':'Нет цели',setXmas:xmasCfg().on?(xmasCfg().gar==='off'?'Без гирлянды':XG_MODES.find(m=>m[0]===xmasCfg().mode)[1]):'Выключено',setLook:themeGet()==='dark'?'Тёмная':themeGet()==='light'?'Светлая':'Авто',setAi:photoKey()?'Код сохранён':'Нет кода',setBear:'Гардероб'})){
       const h=document.querySelector('#'+id+' > h2'); if(!h)continue;
       let v=h.querySelector('.setting-value');if(!v){v=document.createElement('span');v.className='setting-value';h.append(v)}
       if(v.textContent!==value)v.textContent=value;
     }
   }
+  // Оформление и отклик. Объединяем обновления одного кадра.
+  let party;
+  const refreshDetails = (() => {
+const q=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,anim=(el,k,d=750,delay=0)=>!reduce&&el?.animate(k,{duration:d,delay,easing:'ease-out'}),svg=(el,content)=>el.insertAdjacentHTML('beforeend',content)
+const paints=['#ffadbf','#ffe38c','#8ed8ca','#ffbb90','#f49ec8','#b3ccff','#c6abff','#ffc6de','#8ddcff','#dabfff']
+party = msg=>{if(msg){let b=document.createElement('div');b.className='toastJoy';b.textContent=msg;document.body.append(b);setTimeout(()=>b.remove(),2500)}
+if(calm())return;for(let i=0;i<18;i++){let b=document.createElement('span');b.className='fete';b.innerHTML=gemC('-candy');document.body.append(b);let a=i*2.4,r=90+i%5*21;b.style.filter='hue-rotate('+i*23+'deg)';anim(b,[{transform:'scale(.1)'},{transform:'translate('+Math.sin(a)*r+'px,'+Math.cos(a)*r+'px) rotate(32deg)',offset:.6},{opacity:0,transform:'translate('+Math.sin(a)*r+'px,'+(Math.cos(a)*r+85)+'px) scale(.5)'}],1350,i*20);setTimeout(()=>b.remove(),1800)}}
+function smile(){if(isBearAsleep())return;let bear=q('.story-art .story-bear'),cat=q('.story-art .story-cat-head');if(!bear||!cat)return
+if(calm())return
+const scene=bear.closest('.story-scene');if(!scene||ui.view!=='today')return
+clearTimeout(scene.cheerTimer);scene.classList.remove('happy');q('.cheer',bear)?.remove()
+void scene.offsetHeight;scene.classList.add('happy')
+scene.cheerTimer=setTimeout(()=>scene.classList.remove('happy'),1680)
+svg(bear,'<g class="cheer"><path d="M393 214q7 13 14 0q-4 3-7-2-4 5-7 2" fill="#a34e77"/><path d="M457 174c-18-11-3-21 0-13 6-9 17 2 0 13" fill="#ff98bd" stroke="#fff4e8" stroke-width="1.5"/></g>');let g=q('.cheer',bear);anim(g,[{opacity:0},{opacity:1},{opacity:1},{opacity:0}],1600);setTimeout(()=>g.remove(),1600)}
+function one(s,fn){for(let el of all(s))if(!el.dataset.dec){el.dataset.dec=1;fn(el)}}
+function light(){let el=all('.tree-button .tree-ornament').at(-1);if(!el)return;el.style.transformBox='fill-box';el.style.transformOrigin='center';anim(el,[{opacity:0,transform:'translate(18px,-42px) scale(2)'},{opacity:1,transform:'translate(0,0) scale(1.7)',filter:'drop-shadow(0 0 5px white) brightness(1.8)',offset:.58},{transform:'scale(1)'}],1900)}
+let old={},last=Object.create(null),active=false
+function refresh(){
+active=false;
+one('.school .story-paw-right',paw=>paw.insertAdjacentHTML('beforebegin','<g transform="rotate(27 438 264)" stroke="#874e59" stroke-width="1.5" stroke-linejoin="round"><path fill="#f2a4b0" d="M432 264h12v10q0 2-2 2h-8q-2 0-2-2z"/><path fill="#ffe2aa" d="M432 220l6-14 6 14v4h-12z"/><path fill="#604357" d="m435.6 212 2.4-6 2.4 6z"/><path fill="#f5a85b" d="M432 220l3 2 3-2 3 2 3-2v47h-12Z"/><path fill="none" stroke="#ffe294" stroke-width="3" d="M436 224v39"/></g>'))
+
+if(seasonNow()==='winter' && xmasCfg().on)one('[clip-path="url(#story-pane)"]',el=>{
+svg(el,'<defs><radialGradient id="mist" cx=".5" cy=".7" r=".66"><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#daf6ff" stop-opacity=".74"/></radialGradient></defs><rect x="115" y="30" width="410" height="218" fill="url(#mist)"/><path d="M134 196q0-60 60-110M494 137q20 43 15 85" stroke="white" opacity=".37" stroke-width="6" fill="none" stroke-linecap="round"/>')
+if(bearCfg().season)for(let i=0;i<34;i++){svg(el,'<circle fill="#fff" cx="'+(125+i*47%388)+'" cy="33" r="'+(1.3+i%3*.8)+'"/>');if(!reduce && bearCfg().season)el.lastElementChild.animate([{transform:'translateY(0)'},{transform:'translate(11px,218px)'}],{iterations:Infinity,duration:4500+415*(i%9),delay:-1739*i})}})
+one('.ring .val',el=>{el.parentNode.insertAdjacentHTML('afterbegin','<defs><linearGradient id="shineArc" x1="0%" y1="0%" x2="95%" y2="100%"><stop stop-color="#8deafa"/><stop offset=".36" stop-color="#86daef"/><stop offset=".6" stop-color="#ffe2f2"/><stop offset=".83" stop-color="#b198fc"/><stop offset="1" stop-color="#ffaaca"/></linearGradient></defs>');if(!reduce)q('#shineArc').insertAdjacentHTML('beforeend','<animateTransform attributeName="gradientTransform" type="rotate" values="-20 .5 .5;45 .5 .5;-20 .5 .5" dur="6s" repeatCount="indefinite"/>')})
+for(let p of all('.composer p'))if(p.textContent.includes('Пиши как')&&!p.closest('details')){let d=document.createElement('details');d.innerHTML='<summary>Примеры ввода</summary>';p.before(d);d.append(p)}
+if(ui.view==='today')all('.glass').forEach((el,i)=>{let f=el.style.getPropertyValue('--f')||getComputedStyle(el).getPropertyValue('--f');if(el.classList.contains('pop') && +f>+old[i]){all('.glass-liquid circle',el).forEach((c,j)=>anim(c,[{transform:'translateY(6px)',opacity:0},{opacity:1},{transform:'translateY(-8px)',opacity:0}],850,j*140));anim(q('.glass-liquid path',el),[{transform:'translateX(-1px)'},{transform:'translateX(1px)'},{transform:'translateX(0)'}],850)}old[i]=f})
+one('.tree-button svg,.tree-sheet',s=>{for(let i=0;i<12;i++){let y=38+Math.floor(i/4)*24;svg(s,'<circle cx="'+(52+(i%4-1.5)*y*.23)+'" cy="'+(y+(i%4===1||i%4===2?6:1))+'" r="1.85" fill="'+paints[i%5]+'" style="filter:drop-shadow(0 0 2px gold)"/>');if(!reduce && xmasCfg().mode!=='static')s.lastElementChild.animate([{opacity:.42},{opacity:1}],{duration:1200,iterations:Infinity,direction:'alternate',delay:-i*300})}})
+one('.tree-button .tree-ornament.new',()=>light())
+all('.tchip').forEach((e,i)=>{if(!e.style.getPropertyValue('--paint'))e.style.setProperty('--paint',paints[i%10])})
+one('.hab-row',e=>{let id=e.dataset.id;e.style.setProperty('--prev',(last[id]??+e.style.getPropertyValue('--f'))*100+'%');last[id]=+e.style.getPropertyValue('--f')})
+one('#diarySum h2',h=>{if(h.nextElementSibling?.matches('p')){h.textContent='Среднее за неделю';h.nextElementSibling.textContent=h.nextElementSibling.textContent.replace('Дней с записями','В расчёте дней с записями — ')}})
+one('#setBear .look .story-portrait',pic=>{
+ // Same face centre and paw baseline in every tile. Only the umbrella is shortened around the grip.
+ pic.setAttribute('viewBox','290 80 220 220')
+ if(pic.dataset.item==='umbrella')q('.story-umbrella',pic).setAttribute('transform','translate(477 246) rotate(5) scale(.9) translate(-477 -246)')
+})
+one('#setBear .look:first-child',el=>{el.parentNode.insertAdjacentHTML('beforebegin','<div class="tiny muted" style="margin:8px 0">'+(q('.look[data-match=true]')?'Выбран образ «'+q('.look[data-match=true] .look-name').textContent+'»':'Свой образ')+'</div>')})
+one('.firstgame > div',e=>{e.innerHTML='<b>Твоё лучшее время</b><div class="small muted">Сыграй без подсказок, чтобы установить рекорд.</div>'})
+one('#v-more>.card>h2:first-child',h=>{let k=h.parentElement.id,paths={setLimit:'M20 12a8 8 0 1 1-8-8v8z M15 3v6h6q-1-5-6-6',setProtein:'M3 19V9h4v10zM10 19V4h4v15zM17 19v-7h4v7z',setWater:'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13Z',setAct:'M2 12h5l3-7 4 14 3-7h5',setXmas:'M12 2 5 11h3l-5 7h18l-5-7h3zM12 18v4',setBear:'M5 9Q0 3 6 3l3 2h6l3-2q6 0 1 6a8 8 0 1 1-14 0M9 12h.1M15 12h.1M11 15h2',setLook:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',setBackup:'M4 13v6h16v-6M12 3v12m-5-5 5 5 5-5',setFoods:'M6 3v18M3 3v6h6V3M18 21V3q-7 7 0 10'};h.insertAdjacentHTML('afterbegin','<svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+(paths[k]||'M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2Z')+'"/></svg>')})
+one('.tab svg',e=>svg(e,'<path d="M6 9Q9 5 14 6" fill="none" stroke="#fff" opacity=".82" stroke-width="1.6" stroke-linecap="round"/>'))
+if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setTimeout(smile,260);happyDay=''}
+}
+
+    function scheduleRefresh(){
+      if(active)return;
+      active=true;
+      requestAnimationFrame(refresh);
+    }
+    const observer = new MutationObserver(records => {
+      if(records.some(r => r.type==='attributes' || [...r.addedNodes].some(n => n.nodeType===1))) scheduleRefresh();
+    });
+    for(const node of document.querySelectorAll('#v-today,#v-act,#v-more,#v-habits,#v-diary,#sdkBoard,#sdkStats,#sheet,.tabbar')){
+      observer.observe(node,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+    }
+    document.addEventListener('click',e=>{
+      if(e.target.closest('[data-tab]'))all('.toastJoy,.fete').forEach(el=>el.remove());
+    },true);
+    scheduleRefresh();
+    return scheduleRefresh;
+  })();
+
   // ---------- Запуск ----------
   { const v = $('#appVer'); if (v) v.textContent = 'Порция  версия ' + APP_VER; }
   if (!S.settings.gemV2) { S.settings.gemV2 = Date.now(); save(); } // с этого момента у новых стразиков 14 расцветок
