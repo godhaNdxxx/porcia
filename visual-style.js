@@ -3,8 +3,8 @@
   const all = (selector, within = document) => [...within.querySelectorAll(selector)];
   const svg = (box, content, attributes = '') =>
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + box + '" aria-hidden="true" ' + attributes + '>' + content + '</svg>';
-  const diamond = (suffix, x, y, size, attributes = '') =>
-    '<use href="#gem' + suffix + '" x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" ' + attributes + '/>';
+  const diamond = (suffix, x, y, size, attributes = '',index) =>
+    '<use href="#' + window.PorciaJewel.id(suffix,index) + '" x="' + x + '" y="' + y + '" width="' + size + '" height="' + size + '" ' + attributes + '/>';
   const colorNames = {
     '': 'Розовый', '-lilac': 'Сиреневый', '-mint': 'Мятный', '-blue': 'Голубой',
     '-opal': 'Опаловый', '-candy': 'Лавандовый', '-gold': 'Золотистый'
@@ -59,7 +59,7 @@
     colors.slice(0, positions.length).map((suffix, index) => {
       const [x,y] = positions[index];
       return diamond(suffix, x - 7, y - 7, 14,
-        'class="tree-ornament' + (marked && index === colors.length - 1 ? ' new' : '') + '"');
+        'class="tree-ornament' + (marked && index === colors.length - 1 ? ' new' : '') + '"',index);
     }).join(''), attributes);
 
   function setIcons(enabled) {
@@ -80,7 +80,7 @@
   function showTree(colors,openSheet) {
     const swatches = colors.map((suffix,index) =>
       '<button class="tree-swatch" type="button" aria-pressed="false" aria-label="Украшение ' + (index + 1) + '">' +
-      svg('0 0 24 24',diamond(suffix,0,0,24)) + '</button>').join('');
+      svg('0 0 24 24',diamond(suffix,0,0,24,"",index)) + '</button>').join('');
     openSheet('<h2>Ёлка из стразиков</h2>' + tree(colors,false,'class="tree-sheet"') +
       (colors.length ? '<div class="tree-swatches">' + swatches + '</div><p class="tree-detail small muted">Выбери украшение</p>' :
         '<p class="tree-detail small muted">Здесь появятся стразики за привычки и тренировки.</p>') +
@@ -88,9 +88,13 @@
     const sheet = find('#sheet');
     all('.tree-swatch',sheet).forEach((button,index) => button.onclick = () => {
       all('.tree-swatch',sheet).forEach(item => item.setAttribute('aria-pressed',item === button));
-      find('.tree-detail',sheet).textContent = (colorNames[colors[index]] || 'Цветной') +
-        ' стразик · украшение ' + (index + 1) + ' из ' + colors.length;
+      const detail=find('.tree-detail',sheet),label=document.createElement('span'),icon=find('svg',button).cloneNode(true);
+      const c=colors[index];
+      label.textContent=window.PorciaJewel.label(c,index)+(c==='-present'?'':'\n'+(colorNames[c]||'Розовый')+' стразик');
+      detail.replaceChildren(icon,label);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)icon.animate([{transform:'scale(.72) rotate(-8deg)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
     });
+    find('.tree-swatch',sheet)?.click();
   }
   window.PorciaVisual = {glassArt,setIcons,updateTree,showTree};
 })();

@@ -149,12 +149,12 @@
   }
   function autoMeal() { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 11 ? 'b' : h < 16 ? 'l' : h < 21.5 ? 'd' : 's'; }
   function foodOf(fid) { return fid ? C.findFood(fid, S.custom) : null; }
-  function phFood(ph, drink) { return { kcal: ph.k, p: ph.p, f: ph.f, c: ph.c, units: {}, drink: !!drink }; }
+  function phFood(ph, drink) { return { kcal: ph.k, p: ph.p, f: ph.f, c: ph.c, fiber: ph.fiber ?? null, units: {}, drink: !!drink }; }
   function itemFood(it) { return it.fid ? foodOf(it.fid) : it.ph ? phFood(it.ph, it.drink || it.dr) : null; }
   function labelFor(food, g) {
     const u = food.units && food.units.pc;
     const gl = g + (food.drink ? ' мл' : ' г');
-    if (u && !food.drink && Math.abs(g / u - Math.round(g / u)) < 0.01 && g / u <= 20) return Math.round(g / u) + ' шт · ' + gl;
+    if (u && !food.drink && Math.abs(g / u - Math.round(g / u)) < 0.01 && g / u <= 20) return Math.round(g / u) + ' шт  ' + gl;
     return gl;
   }
 
@@ -174,7 +174,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.22.0';
+  const APP_VER = '1.24.0';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -225,7 +225,7 @@
     el.className = 'mealcards';
     el.innerHTML = MEALS.map(([k, n]) => {
       const arr = items.filter(i => i.m === k), t = totals(arr);
-      return `<div class="card mcard${arr.length ? '' : ' mempty'}"><div class="mchead"><span class="wic">${MEAL_IC[k]}</span><div class="mct"><h3>${n}</h3><span class="small muted num">${arr.length ? nf(t.kcal) + ' ккал · белок ' + g1(t.p) + ' г' : 'пока пусто'}</span></div><button class="madd" data-act="meal-add" data-m="${k}" aria-label="Добавить: ${n.toLowerCase()}">${IC.plus}</button></div>${arr.map(entryBtn).join('')}</div>`;
+      return `<div class="card mcard${arr.length ? '' : ' mempty'}"><div class="mchead"><span class="wic">${MEAL_IC[k]}</span><div class="mct"><h3>${n}</h3><span class="small muted num">${arr.length ? nf(t.kcal) + ' ккал  белок ' + g1(t.p) + ' г' : 'пока пусто'}</span></div><button class="madd" data-act="meal-add" data-m="${k}" aria-label="Добавить: ${n.toLowerCase()}">${IC.plus}</button></div>${arr.map(entryBtn).join('')}</div>`;
     }).join('');
   }
   function bodyTrio(w, dueTxt) {
@@ -547,7 +547,7 @@
     const t = today(); S.bgem = S.bgem && typeof S.bgem === 'object' ? S.bgem : {};
     if (S.bgem[t]) return 'Угадала! Стразик сегодня уже в шкатулке';
     S.bgem[t] = 1; save(); bearHug(true);
-    setTimeout(() => toast(`+1 стразик · всего ${gemsTotal()}`, null, { c: '-candy' }), 300);
+    setTimeout(() => toast(`+1 стразик  всего ${gemsTotal()}`, null, { c: '-candy' }), 300);
     return 'Угадала! Держи стразик в шкатулку';
   }
   // обнимашки: подержать палец на мишке. Сердечки разлетаются из мишки во все стороны
@@ -606,7 +606,7 @@
   function stretchOpen() {
     breathStop();
     openSheet(`<div class="breath"><div class="brw st"><svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg></div>
-      <b class="brt" aria-live="polite">Потянемся вместе</b><span class="brn">3 движения · 30 секунд</span></div>
+      <b class="brt" aria-live="polite">Потянемся вместе</b><span class="brn">3 движения  30 секунд</span></div>
       <button class="btn block" data-act="stretch-go">Начать</button>`, breathStop);
   }
   function stretchRun() {
@@ -633,7 +633,7 @@
   function hugNewMaybe(tries) {
     let seen = ''; try { seen = localStorage.getItem(HUGNEW_KEY) || ''; } catch (e) { return; }
     if (seen || !S.settings.onboarded) return;
-    const busy = document.querySelector('.pg') || document.documentElement.classList.contains('pg-hold') || !$('#backdrop').hidden || ui.view !== 'today' || document.body.classList.contains('kb');
+    const busy = document.querySelector('.pg,#present') || document.documentElement.classList.contains('pg-hold') || !$('#backdrop').hidden || ui.view !== 'today' || document.body.classList.contains('kb');
     if (busy) { if ((tries || 0) < 200) setTimeout(() => hugNewMaybe((tries || 0) + 1), 1500); return; }
     try { localStorage.setItem(HUGNEW_KEY, APP_VER); } catch (e) { return; }
     const st = bearState(); st.ad = today(); st.al = 'hugnew'; bearStateSave(st);
@@ -759,7 +759,7 @@
   function swatchesOf(key, B) {
     const L = WARD_COL[key]; if (!L) return '';
     const cur = wardPal(key, B.col[key]);
-    return `<div><div class="lbl">Расцветка · <b>${cur[1]}</b></div><div class="swatches" role="group" aria-label="Расцветка">${L.map(([k, n, c]) => `<button class="swatch" data-act="bear-col" data-k="${key}" data-v="${k}" style="--sw:${c[0]};--swb:${c[1] && c[1] !== c[0] ? c[1] : 'transparent'}" aria-pressed="${cur[0] === k}" aria-label="${n}" title="${n}"><i></i></button>`).join('')}</div></div>`;
+    return `<div><div class="lbl">Расцветка  <b>${cur[1]}</b></div><div class="swatches" role="group" aria-label="Расцветка">${L.map(([k, n, c]) => `<button class="swatch" data-act="bear-col" data-k="${key}" data-v="${k}" style="--sw:${c[0]};--swb:${c[1] && c[1] !== c[0] ? c[1] : 'transparent'}" aria-pressed="${cur[0] === k}" aria-label="${n}" title="${n}"><i></i></button>`).join('')}</div></div>`;
   }
   function wardrobeHTML(B) {
     const t = ui.wardTab || 'looks', sn = seasonNow();
@@ -964,7 +964,18 @@
   let wnWaiting = false;
   // Пункты по версиям: показываем всё, что вышло после той версии, которую она видела последней
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
+  function cardJewel(id){return '<svg viewBox="0 0 24 24" width="28" height="28"><use href="#'+id+'"/></svg>'}
   const WHATS_NEW_BY = [
+    ['1.24.0', [
+      [cardJewel('love-ruby'), 'Стразики на твой вкус', 'В настройках выбирай сердечки, кружочки или микс. Я спрятал там даже месяц!'],
+      [cardJewel('cut-aqua'), 'Записать еду стало проще', 'Нажми «Записать» рядом с датой. А для одного блюда на фото теперь одна карточка.'],
+      [cardJewel('wing-lilac'), 'Маленькие радости', 'Закладка в книжке движется с каждой страницей, а дни недели заполняются по мере прогулки.'],
+      [cardJewel('moon-gold'), 'Дневник стал понятнее', 'Если ты записала только шаги, я покажу их без лишних нулей в питании.'],
+    ]],
+    ['1.23.0', [
+      ['📷', 'Еда по фото', 'Соня, теперь я помогу разобрать тарелку! Один раз введи код в настройках распознавания, а затем выбери фото.'],
+      ['🌿', 'Всё о порции', 'покажу калории, белки, жиры, углеводы и клетчатку. Проверь вес, а пересчёт оставь мне.'],
+    ]],
     ['1.22.0', [
       ['🌿', 'Цель по клетчатке', 'в настройках можно задать дневную цель, а на «Сегодня» посмотреть, сколько уже набралось'],
       ['✏️', 'Клетчатка в записях', 'для продуктов с данными в базе порция считается сама. Граммы можно добавить или поправить вручную'],
@@ -1054,7 +1065,7 @@
     const dress = varsStyle(Object.assign({}, B0, { hat: 'crown', item: 'balloon', col }));
     openSheet(`<div class="wn bd">
       <svg class="bear" viewBox="0 0 120 120" aria-hidden="true" style="${dress}"><use href="#bear"/></svg>
-      <span class="ver">20 ноября · ${g.BDAY.age} лет</span>
+      <span class="ver">20 ноября  ${g.BDAY.age} лет</span>
       <div class="bd-age" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#gem-candy"/></svg><span>${g.BDAY.age}</span><svg viewBox="0 0 24 24"><use href="#gem-opal"/></svg></div>
       <h2>С днём рождения, ${esc(name)}!</h2>
       <p>Сегодня тебе ${g.BDAY.age}, и я хочу сказать главное: ты самая нежная, заботливая и сильная. Каждый день ты бережёшь себя, а сегодня позволь побаловать тебя.</p>
@@ -1072,7 +1083,7 @@
       try { localStorage.setItem(WN_KEY, APP_VER); } catch (e) { /* нет памяти */ }
       return;
     }
-    if (!force && seen === APP_VER) { wnWaiting = false; return; }
+    if (!force && seen === APP_VER) { wnWaiting = false; if(!S.gift124) gift(); return; }
     if (!force && (document.querySelector('.pg') || document.documentElement.classList.contains('pg-hold'))) {
       bearWhenFree(() => whatsNew(false),300);
       return;
@@ -1087,11 +1098,11 @@
     const WHATS_NEW = (fresh.length ? fresh : WHATS_NEW_BY.slice(0, 1)).flatMap(([, list]) => list);
     const g = G(), name = g && String(g.prefs().name || '').trim();
     openSheet(`<div class="wn"><svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg><span class="ver">версия ${APP_VER}</span>
-      <h2>${name ? esc(name) + ', смотри' : 'Смотри'}, что нового!</h2>
+      <h2>${name ? esc(name) + ', смотри' : 'Соня, смотри'}, что нового!</h2>
       <ul>${WHATS_NEW.map(([e, t, d], i) => `<li style="--i:${i}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><span class="small muted">${d}</span></span></li>`).join('')}</ul>
-      ${WN_NOTE ? `<p class="note">${WN_NOTE}</p>` : ''}
+      <p class="note">${S.gift124 ? WN_NOTE : "Я кое-что приберёг для тебя. Думал дождаться Нового года, но у меня лапки чешутся подарить это прямо сейчас!"}</p>
       <div class="sign">Твой мишка 🧸</div>
-      <button class="btn block" style="margin-top:12px" data-act="sheet-close">Ура, спасибо!</button></div>`);
+      <button class="btn block" style="margin-top:12px" data-act="sheet-close">${S.gift124?'Ура, спасибо!':'Что там у тебя?'}</button></div>`,()=>{if(!S.gift124)setTimeout(gift,260)});
     wnWaiting = false;
     try { localStorage.setItem(WN_KEY, APP_VER); } catch (e) { /* нет памяти */ }
   }
@@ -1233,6 +1244,7 @@
   function renderToday() {
     const t = today();
     $('#dayTitle').textContent = fmtDay(ui.day);
+    $('#penQuick').classList.toggle('short',$('#dayTitle').textContent.length>8);
     $('#dayNext').disabled = ui.day >= t;
     renderWeekStrip();
     window.PorciaStory?.refreshMail();
@@ -1255,7 +1267,7 @@
   function myFoodsSheet() {
     openSheet(`<h2>Мои продукты</h2>
       <p class="muted small" style="margin:0">Они находятся по названию, когда пишешь, что съела.</p>
-      <div class="list" style="margin-top:8px">${S.custom.map(c => `<div class="li"><div style="min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(c.name)}</div><div class="tiny muted num">${nf(c.kcal)} ккал · Б ${g1(c.p)} · Ж ${g1(c.f)} · У ${g1(c.c)} на 100 г${c.portion ? ' · порция ' + c.portion + ' г' : ''}</div></div><button class="btn plain" style="min-height:36px;padding:6px 12px" data-act="edit-food" data-id="${c.id}">Изменить</button></div>`).join('')}</div>
+      <div class="list" style="margin-top:8px">${S.custom.map(c => `<div class="li"><div style="min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(c.name)}</div><div class="tiny muted num">${nf(c.kcal)} ккал  Б ${g1(c.p)}  Ж ${g1(c.f)}  У ${g1(c.c)} на 100 г${c.portion ? '  порция ' + c.portion + ' г' : ''}</div></div><button class="btn plain" style="min-height:36px;padding:6px 12px" data-act="edit-food" data-id="${c.id}">Изменить</button></div>`).join('')}</div>
       <div class="stack"><button class="btn ghost block" data-act="add-food">Добавить продукт</button><button class="btn plain block" data-act="sheet-close">Закрыть</button></div>`);
   }
 
@@ -1355,7 +1367,7 @@
     if (isToday && b.count < 5) {
       const dayN = Math.min(5, b.count + 1);
       const steps = [0, 1, 2, 3, 4].map(i => `<i class="${i < b.count || (i === b.count && items.length) ? 'on' : ''}"></i>`).join('');
-      head = `<div class="chip-state">Неделя наблюдения · день ${dayN} из 5</div><div class="steps5" aria-hidden="true">${steps}</div>`;
+      head = `<div class="chip-state">Неделя наблюдения  день ${dayN} из 5</div><div class="steps5" aria-hidden="true">${steps}</div>`;
     }
     el.innerHTML = `<div style="display:grid;gap:12px">
       ${head}
@@ -1408,7 +1420,7 @@
     $('#wMl').textContent = nf(ml);
     const done = ml >= plan.goal - 0.5;
     const wl = $('#wLeft');
-    wl.textContent = done ? (ml - plan.goal >= 1 ? `Цель выполнена · +${nf(ml - plan.goal)} мл` : 'Цель выполнена') : `${c} из ${plan.n} ${plural(plan.n, 'стакана', 'стаканов', 'стаканов')}`;
+    wl.textContent = done ? (ml - plan.goal >= 1 ? `Цель выполнена  +${nf(ml - plan.goal)} мл` : 'Цель выполнена') : `${c} из ${plan.n} ${plural(plan.n, 'стакана', 'стаканов', 'стаканов')}`;
     wl.classList.toggle('done', done);
     el.querySelector('[data-act="water-minus"]').disabled = ml <= 0;
     el.querySelector('[data-act="water-plus"]').disabled = ml >= 20000;
@@ -1453,7 +1465,7 @@
     const amounts = [...new Set([...glassList(), ...waterRecent(0, 4)])].sort((a, b) => a - b);
     const { base, adds } = waterParts(ui.day);
     const logRow = (v, i, label) => `<span class="wlog-i"><span class="num">${label || nf(v) + ' мл'}</span><button class="xbtn" data-act="water-del" data-i="${i}" aria-label="Убрать ${nf(v)} мл">${IC.x}</button></span>`;
-    const log = (base > 0 ? logRow(base, -1, `раньше · ${nf(base)} мл`) : '') + adds.map((v, i) => logRow(v, i)).join('');
+    const log = (base > 0 ? logRow(base, -1, `раньше  ${nf(base)} мл`) : '') + adds.map((v, i) => logRow(v, i)).join('');
     openSheet(`<h2>Вода</h2>
       <h3 class="wsub">Выпила сейчас</h3>
       <div class="gchips" role="group" aria-label="Добавить воду">${amounts.map(v => `<button class="seg wadd" data-act="water-add" data-v="${v}" data-src="sheet">+${nf(v)}</button>`).join('')}</div>
@@ -1462,7 +1474,7 @@
       ${glassChips(cur, 'sheet')}
       <div class="setrow" style="margin-top:12px"><label class="field"><span>Свой стакан, мл</span><input id="gsIn" type="text" inputmode="numeric" value="${cur && !glassList().includes(cur) ? cur : ''}" placeholder="например, 180"></label><button class="btn plain" data-act="glass-save" data-src="sheet">Сохранить</button></div>
       ${plan ? `<p class="hint">Сейчас: ${waterPlanText(plan)}. Выпитое при смене стакана не меняется.</p>` : ''}
-      ${log ? `<h3 class="wsub">${ui.day === today() ? 'Сегодня' : 'За этот день'} · ${nf(waterMl(ui.day))} мл</h3><div class="wlog">${log}</div>` : ''}`);
+      ${log ? `<h3 class="wsub">${ui.day === today() ? 'Сегодня' : 'За этот день'}  ${nf(waterMl(ui.day))} мл</h3><div class="wlog">${log}</div>` : ''}`);
   }
   function glassApply(v, src) {
     const old = S.settings.glass;
@@ -1512,6 +1524,26 @@
   function previewTotals() {
     return totals(ui.draft.filter(i => !i.unknown).map(i => ({ k: i.kcal, p: i.p, f: i.f, c: i.c })));
   }
+  function photoValues(items) {
+    const t = previewTotals();
+    const fibers = items.map(i => readFiber(i.fiberText || '') ?? i.fiber);
+    t.fiber = fibers.every(Number.isFinite) ? fibers.reduce((a,b)=>a+b,0) : null;
+    return t;
+  }
+  function photoGrid(t) {
+    return [['Белки','p','protein'],['Жиры','f','fat'],['Углеводы','c','carb'],['Клетчатка','fiber','fiber']]
+      .map(([name,key,color]) => `<span style="color:var(--${color})">${name}<b>${Number.isFinite(t[key]) ? g1(t[key])+' г' : '—'}</b></span>`).join('');
+  }
+  function refreshPhotoValues() {
+    if (!$('#photoSum')) return;
+    const t = photoValues(ui.draft.filter(i=>!i.unknown));
+    $('#ptK').textContent = nf(t.kcal);
+    $('#photoSum').innerHTML = photoGrid(t);
+    document.querySelectorAll('[data-photo-grid]').forEach(grid=>{
+      const i=ui.draft[+grid.dataset.photoGrid];
+      if (i) grid.innerHTML = photoGrid({...i,fiber:readFiber(i.fiberText || '') ?? i.fiber});
+    });
+  }
   function renderPreview() {
     const el = $('#preview');
     const has = ui.draft.length > 0 || !!ui.photo;
@@ -1526,11 +1558,23 @@
       const gram = it.fid || it.ph
         ? `<label class="gram"><input type="text" inputmode="numeric" value="${it.grams}" data-idx="${idx}" aria-label="Граммы: ${esc(it.name)}"><span>${it.drink ? 'мл' : 'г'}</span></label>`
         : `<span class="tiny muted">вручную</span>`;
-      return `<div class="pitem" data-idx="${idx}"><div style="min-width:0"><div class="nm">${esc(it.name)}</div><div class="sub" data-sub="${idx}"><span class="num">${nf(it.kcal)}</span> ккал · <span class="pr">белок ${g1(it.p)} г</span></div></div>${gram}<button class="xbtn" data-act="draft-del" data-idx="${idx}" aria-label="Убрать ${esc(it.name)}">${IC.x}</button>
-        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка, г на порцию · ${esc(it.name)}"></label></div>`;
+      if (it.ai) return `<div class="pitem ph-item" data-idx="${idx}">
+        <div style="min-width:0"><div class="nm">${esc(it.name)}</div><div class="sub" data-sub="${idx}">${nf(it.kcal)} ккал</div></div>
+        ${gram}<button class="xbtn" data-act="draft-del" data-idx="${idx}" aria-label="Убрать ${esc(it.name)}">${IC.x}</button>
+        <div class="ph-grid" data-photo-grid="${idx}"></div>
+        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка в граммах, ${esc(it.name)}"></label></div>`;
+      return `<div class="pitem" data-idx="${idx}"><div style="min-width:0"><div class="nm">${esc(it.name)}</div><div class="sub" data-sub="${idx}"><span class="num">${nf(it.kcal)}</span> ккал  <span class="pr">белок ${g1(it.p)} г</span></div></div>${gram}<button class="xbtn" data-act="draft-del" data-idx="${idx}" aria-label="Убрать ${esc(it.name)}">${IC.x}</button>
+        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка, г на порцию  ${esc(it.name)}"></label></div>`;
     }).join('');
     const t = previewTotals();
     const note = known.length ? '<p class="tiny muted" style="margin:0 0 2px">Это предпросмотр. В дневник попадёт после кнопки «Записать».</p>' : '';
+    if (ui.photoItems.length) {
+      el.innerHTML = photoRow() + note + `<div class="ph-total" ${known.length===1 ? "hidden" : ""}><div>Итого <span><b id="ptK"></b> ккал</span></div>
+        <div class="ph-grid" id="photoSum"></div></div>` + rows +
+        `<button class="btn block" data-act="commit">Записать ${MEAL_TO[ui.meal]}</button>`;
+      refreshPhotoValues();
+      return;
+    }
     el.innerHTML = photoRow() + note + rows + (known.length ? `<div class="ptotal"><span>Итого: <b class="num" id="ptK">${nf(t.kcal)}</b> ккал</span><span class="small" style="color:var(--protein)">белок <span class="num" id="ptP">${g1(t.p)}</span> г</span></div>
       <button class="btn block" data-act="commit">Записать ${MEAL_TO[ui.meal]}</button>` : '');
   }
@@ -1559,7 +1603,7 @@
     if (!list.length) { el.innerHTML = ''; el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = `<div class="card"><h2>Часто ешь</h2><p class="tiny muted" style="margin:-4px 0 10px">Нажми — и добавлю ${MEAL_TO[ui.meal]}</p><div class="quick">${list.map((q, i) =>
-      `<button class="qchip ${q.fav ? 'fav' : ''}" data-act="quick" data-i="${i}"><span class="nm">${q.fav ? IC.star + ' ' : ''}${esc(q.n)}</span><span class="sub num">${q.l && !/ккал$/.test(q.l) ? esc(q.l) + ' · ' : ''}${nf(q.k)} ккал</span></button>`).join('')}</div></div>`;
+      `<button class="qchip ${q.fav ? 'fav' : ''}" data-act="quick" data-i="${i}"><span class="nm">${q.fav ? IC.star + ' ' : ''}${esc(q.n)}</span><span class="sub num">${q.l && !/ккал$/.test(q.l) ? esc(q.l) + '  ' : ''}${nf(q.k)} ккал</span></button>`).join('')}</div></div>`;
     el._list = list;
   }
 
@@ -1573,7 +1617,7 @@
       const arr = items.filter(i => i.m === k);
       if (!arr.length) return '';
       const t = totals(arr);
-      return `<div class="meal-group"><div class="mg-head"><h3>${n}</h3><span class="num">${nf(t.kcal)} ккал · белок ${g1(t.p)} г</span></div>
+      return `<div class="meal-group"><div class="mg-head"><h3>${n}</h3><span class="num">${nf(t.kcal)} ккал  белок ${g1(t.p)} г</span></div>
         ${arr.map(e => `<button class="entry" data-act="entry" data-id="${e.id}"><div style="min-width:0"><div class="nm">${esc(e.n)}</div><div class="sub">${esc(e.l || (e.g ? e.g + ' г' : ''))}</div></div><div class="kc">${nf(e.k)}<small>${g1(e.p)} г белка</small></div></button>`).join('')}</div>`;
     }).join('');
     el.innerHTML = `<h2>Записи</h2>${groups}`;
@@ -1591,11 +1635,11 @@
     last7.forEach(d => { const tt = totals(S.log[d]); avgK += tt.kcal; avgP += tt.p; const L = limitFor(d); if (L) { withL++; if (tt.kcal <= L) inL++; } });
     if (last7.length) { avgK /= last7.length; avgP /= last7.length; }
     $('#diarySum').innerHTML = last7.length
-      ? `<h2>Последние 7 дней</h2><div class="kpis">
-          <div class="kpi"><div class="v">${nf(avgK)}</div><div class="l">ккал в среднем</div></div>
-          <div class="kpi"><div class="v" style="color:var(--protein)">${g1(avgP)}</div><div class="l">г белка в среднем</div></div>
-          <div class="kpi"><div class="v">${withL ? inL + '/' + withL : '—'}</div><div class="l">${withL ? 'дней в лимите' : 'лимит не задан'}</div></div>
-        </div><p class="tiny muted" style="margin:10px 0 0">Записано дней: ${last7.length} из 7</p>`
+      ? `<h2>За неделю</h2><p class="tiny muted" style="margin:0 0 12px">Дней с записями ${last7.length} из 7</p><div class="kpis">
+          <div class="kpi"><div class="v">${nf(avgK)}</div><div class="l">ккал в день</div></div>
+          <div class="kpi"><div class="v" style="color:var(--protein)">${g1(avgP)}</div><div class="l">г белка в день</div></div>
+          <div class="kpi"><div class="v">${withL ? inL + '/' + withL : '—'}</div><div class="l">${withL ? 'в лимите' : 'лимит не задан'}</div></div>
+        </div>`
       : `<h2>Последние 7 дней</h2>${emptyBear('Пока нет записей. Начни с экрана «Сегодня».')}`;
     const maxK = Math.max(1, ...list.map(d => totals(dayItems(d)).kcal));
     $('#diaryList').innerHTML = list.map(d => {
@@ -1604,8 +1648,9 @@
       const w = Math.min(100, tt.kcal / base * 100);
       const over = L && tt.kcal > L;
       const ad = actDay(d); const good = L && tt.kcal > 0 && tt.kcal <= L && d < today();
-      return `<button class="drow" data-act="open-day" data-day="${d}"><span class="d">${fmtDay(d)}</span>
-        <span class="v">${good ? GEM + ' ' : ''}${nf(tt.kcal)} <small>${L ? '/ ' + nf(L) : 'ккал'}</small></span>
+      if(!items.length) return `<button class="drow" data-act="open-day" data-day="${d}"><span class="d">${fmtDay(d)}</span><span class="small muted">Питание не записано</span><div class="meta">${ad.steps?nf(ad.steps)+' шагов':''} ${(ad.w||[]).map(w=>(ACT[w.type]||ACT.other).n).join(', ')}</div></button>`;
+      return `<button class="drow"  data-act="open-day" data-day="${d}"><span class="d">${fmtDay(d)}</span>
+        <span class="v">${good ? gemC('') + ' ' : ''}${nf(tt.kcal)} <small>${L ? '/ ' + nf(L) : 'ккал'}</small></span>
         <div class="bar ${over ? 'over' : 'accent'}"><i style="width:${w}%"></i></div>
         <div class="meta"><span style="color:var(--protein)">белок ${g1(tt.p)} г</span><span>жиры ${g1(tt.f)} г</span><span>${items.length} ${plural(items.length, 'запись', 'записи', 'записей')}</span>${ad.steps ? `<span>шаги ${nf(ad.steps)}</span>` : ''}${(ad.w || []).length ? `<span style="color:var(--accent)">${ad.w.map(w => (ACT[w.type] || ACT.other).n.toLowerCase()).join(', ')}</span>` : ''}</div></button>`;
     }).join('');
@@ -1628,10 +1673,10 @@
         const dw = last.w - first.w;
         const withWaist = S.body.filter(b => b.waist).sort((a, b) => a.d < b.d ? -1 : 1);
         const dwaist = withWaist.length > 1 ? withWaist[withWaist.length - 1].waist - withWaist[0].waist : null;
-        prog = `<p class="small" style="margin:8px 0 0">С ${fmtLong(first.d)}: <b class="num" style="color:${dw <= 0 ? 'var(--protein)' : 'var(--warn)'}">${dw > 0 ? '+' : dw < 0 ? '−' : ''}${g1(Math.abs(dw))} кг</b>${dwaist != null ? ` · талия <b class="num">${dwaist > 0 ? '+' : dwaist < 0 ? '−' : ''}${g1(Math.abs(dwaist))} см</b>` : ''}</p>`;
+        prog = `<p class="small" style="margin:8px 0 0">С ${fmtLong(first.d)}: <b class="num" style="color:${dw <= 0 ? 'var(--protein)' : 'var(--warn)'}">${dw > 0 ? '+' : dw < 0 ? '−' : ''}${g1(Math.abs(dw))} кг</b>${dwaist != null ? `  талия <b class="num">${dwaist > 0 ? '+' : dwaist < 0 ? '−' : ''}${g1(Math.abs(dwaist))} см</b>` : ''}</p>`;
       }
       if (ND()) nb.innerHTML = bodyTrio(w, dueTxt);
-      else nb.innerHTML = `<h2>Последний замер · ${fmtLong(last.d)}</h2><div><span class="baseline-big">${g1(last.w)}</span> <span class="muted">кг</span></div><p class="small" style="margin:8px 0 0">${dueTxt}</p>${prog}`;
+      else nb.innerHTML = `<h2>Последний замер  ${fmtLong(last.d)}</h2><div><span class="baseline-big">${g1(last.w)}</span> <span class="muted">кг</span></div><p class="small" style="margin:8px 0 0">${dueTxt}</p>${prog}`;
     }
     $('#bodyChart').innerHTML = `<h2>Вес</h2>` + (w.length >= 2 ? chartSvg(w) : emptyBear('График появится после второго замера.'));
     if (!$('#bDate').value) $('#bDate').value = today();
@@ -1678,6 +1723,7 @@
 
   // ---------- Настройки ----------
   function renderMore() {
+    gemPrefs();
     const L = currentLimitEntry();
     const b = baseline();
     $('#setLimit').innerHTML = `<h2>Лимит калорий</h2>
@@ -1730,7 +1776,7 @@
     const sd = $('#setDetail'); if (sd) { sd.hidden = !DZ(); sd.innerHTML = DZ() ? detailCard() : ''; }
     $('#setAi').innerHTML = aiCard();
     $('#setFoods').innerHTML = `<h2>Мои продукты</h2>
-      ${S.custom.length ? `<div class="list">${S.custom.map(c => `<div class="li"><div style="min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(c.name)}</div><div class="tiny muted num">${nf(c.kcal)} ккал · Б ${g1(c.p)} · Ж ${g1(c.f)} · У ${g1(c.c)} на 100 г${c.portion ? ' · порция ' + c.portion + ' г' : ''}</div></div><button class="btn plain" style="min-height:36px;padding:6px 12px" data-act="edit-food" data-id="${c.id}">Изменить</button></div>`).join('')}</div>`
+      ${S.custom.length ? `<div class="list">${S.custom.map(c => `<div class="li"><div style="min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(c.name)}</div><div class="tiny muted num">${nf(c.kcal)} ккал  Б ${g1(c.p)}  Ж ${g1(c.f)}  У ${g1(c.c)} на 100 г${c.portion ? '  порция ' + c.portion + ' г' : ''}</div></div><button class="btn plain" style="min-height:36px;padding:6px 12px" data-act="edit-food" data-id="${c.id}">Изменить</button></div>`).join('')}</div>`
         : `<p class="small muted" style="margin:0 0 10px">Сюда попадают продукты, которых нет в базе, — например, твой любимый йогурт с цифрами с этикетки.</p>`}
       <button class="btn ghost block" data-act="add-food" style="margin-top:10px">Добавить продукт</button>`;
 
@@ -1748,6 +1794,7 @@
   const SET_OPEN_KEY = 'porcia.setopen';
   function setOpenList() { try { const v = JSON.parse(localStorage.getItem(SET_OPEN_KEY)); if (Array.isArray(v)) return v; } catch (e) { /* */ } return ['setLimit']; }
   function setFolds() {
+    settingValues();
     const open = setOpenList();
     document.querySelectorAll('#v-more > .card').forEach(c => {
       const k = c.id || 'how', h = c.querySelector(':scope > h2:first-child'); if (!h) return;
@@ -1918,7 +1965,7 @@
     if (food) {
       const g = Math.max(1, Math.round(num($('#esG').value) || 0));
       const n = C.nutrientsFor(food, g);
-      info.innerHTML = `<span class="num">${nf(n.kcal)}</span> ккал · <span style="color:var(--protein)">белок ${g1(n.p)} г</span> · жиры ${g1(n.f)} г · углеводы ${g1(n.c)} г`;
+      info.innerHTML = `<span class="num">${nf(n.kcal)}</span> ккал  <span style="color:var(--protein)">белок ${g1(n.p)} г</span>  жиры ${g1(n.f)} г  углеводы ${g1(n.c)} г`;
       $('#esFiber').placeholder = fiberInput(entryFiberEstimate(e, g, n.fiber)) || 'не указана';
     } else {
       info.textContent = 'Записано вручную';
@@ -1984,7 +2031,7 @@
     other: '<path d="M12 3.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/>',
   };
   const actIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ACT_IC[k] || ACT_IC.other}</svg>`;
-  const GEM = '<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><use href="#gem"/></svg>';
+  
   // Разноцветные стразики: у каждой тренировки свой цвет, он не меняется
   // С версии 1.15 расцветок 14 (добавились персик, барвинок, аква, опал, сахарная вата, шампань, орхидея, коралл).
   // Тренировки, записанные раньше, остаются со своими старыми цветами: для них — прежние 6.
@@ -2020,7 +2067,7 @@
     if (Object.prototype.hasOwnProperty.call(m, id)) return m[id];
     const { pal, i } = gemBase(id); return pal[i];
   }
-  const gemOf = (id, style) => `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"${style ? ` style="${style}"` : ''}><use href="#gem${gemColor(id)}"/></svg>`;
+  const gemOf = (id, style) => `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"${style ? ` style="${style}"` : ''}><use href="#${jewelId(gemColor(id))}"/></svg>`;
   const bearSvg = () => '<svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg>';
   const emptyBear = txt => `<div class="empty">${bearSvg()}<div>${txt}</div></div>`;
   const EX_NAMES = ['Приседания', 'Приседания со штангой', 'Гоблет-приседания', 'Жим ногами', 'Выпады', 'Болгарские выпады', 'Ягодичный мост', 'Ягодичный мост со штангой',
@@ -2044,7 +2091,7 @@
   }
   function wkSummary(w, d) {
     const n = (w.ex || []).length; const k = wkKcal(w, d);
-    return [fmtMin(w.min), w.int ? INT_NAME[w.int] : '', n ? n + ' ' + plural(n, 'упражнение', 'упражнения', 'упражнений') : '', k ? '≈ ' + k + ' ккал' : ''].filter(Boolean).join(' · ') || 'Тренировка отмечена';
+    return [fmtMin(w.min), w.int ? INT_NAME[w.int] : '', n ? n + ' ' + plural(n, 'упражнение', 'упражнения', 'упражнений') : '', k ? '≈ ' + k + ' ккал' : ''].filter(Boolean).join('  ') || 'Тренировка отмечена';
   }
   const setsTxt = sets => sets.map(s => (s.w != null && s.w !== '' ? g1(+s.w) + ' кг' : '') + ((s.w != null && s.w !== '') && s.r ? ' × ' : '') + (s.r ? s.r + (s.w != null && s.w !== '' ? '' : ' раз') : '')).filter(Boolean).join(', ');
   function lastSets(name, beforeDay, exceptId) {
@@ -2068,7 +2115,7 @@
     const parts = [];
     if (a.steps) parts.push(`шаги <b class="num">${nf(a.steps)}</b>${G ? ' / ' + nf(G) : ''}`);
     if (ws.length) parts.push(ws.map(w => (ACT[w.type] || ACT.other).n.toLowerCase()).join(', '));
-    el.innerHTML = `<button class="actmini" data-act="goto-act"><span class="wic">${actIcon(ws.length ? ws[0].type : 'walk')}</span><span>${parts.length ? parts.join(' · ') : '<span class="muted">Добавить шаги или тренировку</span>'}${ws.length ? ' ' + ws.map(w => gemOf(w.id)).join('') : ''}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+    el.innerHTML = `<button class="actmini" data-act="goto-act"><span class="wic">${actIcon(ws.length ? ws[0].type : 'walk')}</span><span>${parts.length ? parts.join('  ') : '<span class="muted">Добавить шаги или тренировку</span>'}${ws.length ? ' ' + ws.map(w => gemOf(w.id)).join('') : ''}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   }
 
   const SCALE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="M12 10l1.5-2"/></svg>';
@@ -2078,8 +2125,8 @@
     if (!last) sub = 'Сделай первый замер — от него считается прогресс';
     else {
       const left = 14 - daysBetween(last.d, today());
-      sub = left <= 0 ? `<span class="due">Пора взвеситься</span> · последний ${g1(last.w)} кг`
-        : `${g1(last.w)} кг, ${fmtLong(last.d)} · следующий через ${left} ${plural(left, 'день', 'дня', 'дней')}`;
+      sub = left <= 0 ? `<span class="due">Пора взвеситься</span>  последний ${g1(last.w)} кг`
+        : `${g1(last.w)} кг, ${fmtLong(last.d)}  следующий через ${left} ${plural(left, 'день', 'дня', 'дней')}`;
     }
     $('#actBody').innerHTML = `<button class="actmini" data-act="goto-body"><span class="wic">${SCALE_IC}</span><span><b class="ttl">Вес и замеры</b><span class="sub">${sub}</span></span>${'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'}</button>`;
   }
@@ -2097,11 +2144,11 @@
       const d = addDays(ws0, i); const a = actDay(d); const n = (a.w || []).length;
       nW += n; mins += (a.w || []).reduce((s, w) => s + (num(w.min) || 0), 0);
       if (a.steps) { stepSum += a.steps; stepN++; }
-      return `<button class="wday ${d === ui.day ? 'sel' : ''}" data-act="act-day" data-day="${d}" ${d > t ? 'disabled' : ''} aria-label="${fmtDay(d)}${n ? ', тренировка' : ''}"><span class="wd">${WD[i]}</span><span class="wg">${n ? gemOf(a.w[a.w.length - 1].id) + (n > 1 ? `<b class="gx">${n}</b>` : '') : '<i></i>'}</span><span class="ws num">${a.steps ? stepsK(a.steps) : '·'}</span></button>`;
+      return `<button class="wday ${d === ui.day ? 'sel' : ''}" style="--steps:${Math.min(100,S.settings.stepGoal?(a.steps||0)*100/S.settings.stepGoal:0)}%" data-act="act-day" data-day="${d}" ${d > t ? 'disabled' : ''} aria-label="${fmtDay(d)}${n ? ', тренировка' : ''}"><span class="wd">${WD[i]}</span><span class="wg">${n ? gemOf(a.w[a.w.length - 1].id) + (n > 1 ? `<b class="gx">${n}</b>` : '') : '<i></i>'}</span><span class="ws num">${a.steps ? stepsK(a.steps) : ''}</span></button>`;
     }).join('');
     const isThis = ws0 === weekStart(t);
     $('#actWeek').innerHTML = `<h2>${isThis ? 'Эта неделя' : 'Неделя с ' + fmtLong(ws0)}</h2><div class="week">${cells}</div>
-      <p class="small" style="margin:12px 0 0">${nW ? `<b>${nW}</b> ${plural(nW, 'тренировка', 'тренировки', 'тренировок')}${mins ? ' · ' + fmtMin(mins) : ''}` : 'Тренировок пока нет'}${stepN ? ` · в среднем <b class="num">${nf(stepSum / stepN)}</b> шагов` : ''}</p>
+      <p class="small" style="margin:12px 0 0">${nW ? `<b>${nW}</b> ${plural(nW, 'тренировка', 'тренировки', 'тренировок')}${mins ? '  ' + fmtMin(mins) : ''}` : 'Тренировок пока нет'}${stepN ? `<br>В среднем <b class="num">${nf(stepSum / stepN)}</b> шагов` : ''}</p>
       <p class="tiny muted" style="margin:4px 0 0">За каждую тренировку — стразик в шкатулку.</p>`;
 
     const a = actDay(ui.day); const G = S.settings.stepGoal; const st = a.steps || 0;
@@ -2110,7 +2157,7 @@
     if (!G && sug) goalBlock = `<div class="helper"><div class="small">В среднем за неделю — <b class="num">${nf(sug.avg)}</b> шагов. Удобно прибавлять по 500 в неделю.</div><button class="btn ghost" data-act="step-goal-apply" data-g="${sug.goal}">Цель: ${nf(sug.goal)} шагов</button></div>`;
     else if (G && sug && sug.avg >= G && ui.day === t) goalBlock = `<div class="helper"><div class="small">Ты стабильно проходишь цель — в среднем <b class="num">${nf(sug.avg)}</b>. Можно прибавить 500.</div><button class="btn ghost" data-act="step-goal-apply" data-g="${G + 500}">Новая цель: ${nf(G + 500)}</button></div>`;
     $('#actSteps').innerHTML = `<h2>Шаги</h2>
-      <div><span class="baseline-big">${a.steps ? nf(a.steps) : '—'}</span>${G ? ` <span class="muted">из ${nf(G)}</span>` : ''}${G && st >= G ? ' ' + GEM : ''}</div>
+      <div><span class="baseline-big">${a.steps ? nf(a.steps) : '—'}</span>${G ? ` <span class="muted">из ${nf(G)}</span>` : ''}${G && st >= G ? ' ' + gemC('') : ''}</div>
       ${G ? `<div class="bar accent" style="margin-top:10px"><i style="width:${Math.min(100, st / G * 100)}%"></i></div>` : ''}
       <div class="setrow" style="margin-top:12px"><label class="field"><span>Шагов за ${ui.day === t ? 'сегодня' : fmtLong(ui.day)}</span><input id="stepsIn" type="text" inputmode="numeric" value="${a.steps || ''}" placeholder="например, 7500"></label><button class="btn" data-act="steps-save">Сохранить</button></div>
       ${a.steps ? '' : '<p class="hint">Число — из приложения «Здоровье» или с часов. Удобно вписывать вечером.</p>'}
@@ -2120,7 +2167,7 @@
       <p class="hint">Можно просто отметить факт. Для силовой — по желанию упражнения и веса.</p>`;
 
     const list = a.w || [];
-    $('#actList').innerHTML = `<h2>Тренировки · ${ui.day === t ? 'сегодня' : fmtLong(ui.day)}</h2>` +
+    $('#actList').innerHTML = `<h2>Тренировки  ${ui.day === t ? 'сегодня' : fmtLong(ui.day)}</h2>` +
       (list.length ? `<div class="wlist">${list.map(w => wcard(w, ui.day)).join('')}</div>` : emptyBear('В этот день тренировок нет. Прогулка тоже считается!'));
 
     const recent = [];
@@ -2179,85 +2226,39 @@
   }
 
 
-  // ---------- Фото → Claude ----------
-  const AI_STORE = 'porcia.ai'; // ключ хранится отдельно и не попадает в резервную копию
-  const AI_MODELS = [['claude-haiku-5-5', 'Быстрее и дешевле'], ['claude-sonnet-5-5', 'Точнее']];
-  function aiCfg() { try { return JSON.parse(localStorage.getItem(AI_STORE)) || {}; } catch (e) { return {}; } }
-  function aiSave(c) { try { localStorage.setItem(AI_STORE, JSON.stringify(c)); return true; } catch (e) { return false; } }
-  const PHOTO_PROMPT = `На фото еда или напиток. Определи каждое отдельное блюдо или продукт, оцени вес порции в граммах (для напитков — в мл) и КБЖУ для всей этой порции.
-Правила:
-- Учитывай масло, соусы, заправки, сыр и сладкие добавки, если их видно или они обычно есть в таком блюде.
-- Если на фото упаковка с этикеткой, бери цифры с неё.
-- Если одинаковых штук много (котлеты, пельмени, конфеты), запиши их одной строкой с общим весом и укажи количество в названии: «Тефтели, ~12 шт».
-- Названия короткие, по-русски, с заглавной буквы: «Гречка отварная», «Куриная котлета».
-- Если еды на фото нет, верни пустой список.
-Запиши результат через инструмент record_food.`;
-  // Ответ в строгой структуре: Claude «вызывает инструмент», и данные приходят готовым объектом, а не текстом
-  const FOOD_TOOL = {
-    name: 'record_food',
-    description: 'Записать еду, распознанную на фото, с оценкой порций и КБЖУ.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        items: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              name: { type: 'string', description: 'Короткое название блюда по-русски' },
-              grams: { type: 'number', description: 'Вес порции в граммах (для напитков — в мл)' },
-              kcal: { type: 'number', description: 'Калории на всю порцию' },
-              protein: { type: 'number', description: 'Белки на всю порцию, г' },
-              fat: { type: 'number', description: 'Жиры на всю порцию, г' },
-              carbs: { type: 'number', description: 'Углеводы на всю порцию, г' },
-            },
-            required: ['name', 'grams', 'kcal', 'protein', 'fat', 'carbs'],
-          },
-        },
-        note: { type: 'string', description: 'Коротко, в чём не уверен; пустая строка, если всё ясно' },
-      },
-      required: ['items'],
-    },
-  };
-
-  async function claudeRequest(cfg, body) {
-    let res;
+  // Фото. В публичной сборке есть только адрес, код устройства не входит в бэкап.
+  const AI_STORE = 'porcia.ai';
+  const PHOTO_API = 'https://porcia-photo-test.maxoctave7.workers.dev/photo';
+  function photoKey() {
+    try { return JSON.parse(localStorage.getItem(AI_STORE))?.photoCode || ''; }
+    catch { return ''; }
+  }
+  async function photoRequest(code, jpeg) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 60000);
     try {
-      res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify(Object.assign({ model: cfg.model || AI_MODELS[0][0] }, body)),
-      });
-    } catch (e) { throw new Error('Нет связи с Claude. Проверь интернет и попробуй ещё раз.'); }
-    let data = null; try { data = await res.json(); } catch (e) { /* пустой ответ */ }
-    if (!res.ok) {
-      const m = (data && data.error && data.error.message) || '';
-      if (res.status === 401) throw new Error('Ключ не подошёл. Проверь его в настройках.');
-      if (res.status === 403) throw new Error('У этого ключа нет доступа к Claude API.' + (m ? ' (' + m + ')' : ''));
-      if (res.status === 429) throw new Error('Слишком много запросов. Попробуй через минуту.');
-      if (/credit|balance/i.test(m)) throw new Error('На балансе Claude API закончились деньги.');
-      if (res.status === 404 || /model/i.test(m)) throw new Error('Эта модель недоступна для ключа. Выбери другую в настройках.');
-      if (res.status >= 500) throw new Error('Claude сейчас перегружен. Попробуй чуть позже.');
-      throw new Error('Claude вернул ошибку' + (m ? ': ' + m : ' ' + res.status));
-    }
-    return data || {};
+      const res = await fetch(PHOTO_API, {method:'POST', redirect:'error', credentials:'omit',
+        referrerPolicy:'no-referrer', signal:ctl.signal, headers:{Authorization:'Bearer ' + code},
+        body:jpeg ? 'data:image/jpeg;base64,' + jpeg : ''});
+      if (res.status === 401) throw Error('Код не подошёл. Проверь его в настройках распознавания.');
+      if (res.status === 429) throw Error('Достигнут лимит запросов. Попробуй позже.');
+      if (res.status === 413) throw Error('Фото слишком большое. Попробуй другой снимок.');
+      const data = await res.json();
+      // После проверки доступа Worker отклоняет пустое тело до вызова модели.
+      if (!jpeg && res.status === 400 && data.error === 'Нужен JPEG') return;
+      if (!res.ok || !jpeg) throw Error(res.status === 502 && data.error ? String(data.error).slice(0,160) : 'Сервис временно недоступен. Попробуй позже.');
+      return data;
+    } catch (e) {
+      if (ctl.signal.aborted) throw Error('Ответ занял больше минуты. Попробуй ещё раз.');
+      if (e instanceof TypeError || e instanceof SyntaxError) throw Error('Не удалось связаться с Cloudflare. Проверь интернет.');
+      throw e;
+    } finally { clearTimeout(timer); }
   }
-  const textOf = data => (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-  async function claudeCall(cfg, content, maxTokens) {
-    return textOf(await claudeRequest(cfg, { max_tokens: maxTokens, messages: [{ role: 'user', content }] }));
+  function clearPhoto() {
+    if (ui.photo?.url) URL.revokeObjectURL(ui.photo.url);
+    ui.photo = null; ui.photoItems = [];
+    $('#photoFile').value = '';
   }
-  async function claudeFood(cfg, b64) {
-    const data = await claudeRequest(cfg, {
-      max_tokens: 4096,
-      tools: [FOOD_TOOL],
-      tool_choice: { type: 'tool', name: 'record_food' },
-      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } }, { type: 'text', text: PHOTO_PROMPT }] }],
-    });
-    const use = (data.content || []).find(b => b.type === 'tool_use' && b.input);
-    if (use) return { obj: use.input, raw: JSON.stringify(use.input), stop: data.stop_reason };
-    return { obj: null, raw: textOf(data), stop: data.stop_reason };
-  }
-
   function downscale(file, max, q) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
@@ -2266,58 +2267,47 @@
         const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
         const cv = document.createElement('canvas');
         cv.width = Math.max(1, Math.round(img.naturalWidth * s)); cv.height = Math.max(1, Math.round(img.naturalHeight * s));
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        URL.revokeObjectURL(url);
-        resolve(cv.toDataURL('image/jpeg', q).split(',')[1]);
+        try {
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          resolve(cv.toDataURL('image/jpeg', q).split(',')[1]);
+        } catch { reject(Error('Не удалось уменьшить фото. Попробуй другое.')); }
+        finally { URL.revokeObjectURL(url); }
       };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Не получилось открыть фото. Попробуй другое.')); };
       img.src = url;
     });
   }
 
-  const r1 = n => Math.round(n * 10) / 10;
-  class FormatError extends Error {}
-  // Запасной разбор, если вместо структуры пришёл текст: блок ```json, затем любой кусок от «{» до «}»
-  function jsonFromText(txt) {
-    const tries = [];
-    const fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    if (fence) tries.push(fence[1]);
-    const b = txt.lastIndexOf('}');
-    for (let a = txt.indexOf('{'); a >= 0 && a < b; a = txt.indexOf('{', a + 1)) tries.push(txt.slice(a, b + 1));
-    for (const t of tries) {
-      for (const v of [t, t.replace(/,\s*([}\]])/g, '$1')]) {
-        try { const o = JSON.parse(v); if (o && (Array.isArray(o.items) || Array.isArray(o))) return Array.isArray(o) ? { items: o } : o; } catch (e) { /* дальше */ }
-      }
-    }
-    return null;
-  }
-  const numOf = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; };
-  function parseAi(res) {
-    let o = res.obj;
-    if (o && !Array.isArray(o.items) && typeof o.items === 'string') { try { o = Object.assign({}, o, { items: JSON.parse(o.items) }); } catch (e) { /* ниже */ } }
-    if (!o || !Array.isArray(o.items)) o = jsonFromText(res.raw || '');
-    if (!o) {
-      const err = new FormatError(res.stop === 'max_tokens' ? 'На фото слишком много всего — ответ не поместился. Сними поближе одну тарелку.'
-        : !/[{]/.test(res.raw || '') ? 'Claude не смог разобрать это фото. Попробуй снять ближе и при хорошем свете.' : 'Claude ответил не в том формате. Попробуй ещё раз.');
-      err.raw = res.raw; throw err;
-    }
-    const items = o.items.map(x => {
-      const g = Math.max(1, Math.round(numOf(x.grams || x.weight) || 100));
-      const k = Math.max(0, numOf(x.kcal || x.calories)), P = Math.max(0, numOf(x.protein)), F = Math.max(0, numOf(x.fat)), Cc = Math.max(0, numOf(x.carbs || x.carbohydrates));
-      const name = String(x.name || 'Блюдо').trim().slice(0, 60);
-      return { fid: null, ai: true, ph: { k: k / g * 100, p: P / g * 100, f: F / g * 100, c: Cc / g * 100 },
-        name: name.charAt(0).toUpperCase() + name.slice(1), grams: g, kcal: Math.round(k), p: r1(P), f: r1(F), c: r1(Cc), label: g + ' г · по фото', src: 'фото' };
+  function parseAi(data) {
+    const bad = () => { throw Error('Не удалось определить состав. Попробуй снять блюдо поближе.'); };
+    if (!Array.isArray(data?.items)) bad();
+    const amount = v => {
+      if (typeof v === 'string' && /^\d+(?:[.,]\d+)?$/.test(v.trim())) v = Number(v.trim().replace(',', '.'));
+      if (!Number.isFinite(v) || v < 0 || v > 100000) bad();
+      return v;
+    };
+    const items = data.items.map(x => {
+      if (typeof x?.name !== 'string' || !x.name.trim()) bad();
+      const grams = Math.round(amount(x.grams));
+      if (!grams || grams > 10000) bad();
+      const per100 = v => amount(v) * 100 / grams;
+      const ph = {k:per100(x.kcal), p:per100(x.protein), f:per100(x.fat), c:per100(x.carbs),
+        fiber:x.fiber == null ? null : per100(x.fiber)};
+      return {fid:null, ai:true, ph, name:x.name.trim().slice(0,80), grams,
+        ...C.nutrientsFor(phFood(ph),grams), label:grams+' г (по фото)', src:'фото'};
     });
-    return { items, note: String(o.note || '').trim().slice(0, 200) };
+    return {items,note:String(data.note || '').trim().slice(0,220)};
   }
 
   async function analyzePhoto() {
     const ph = ui.photo; if (!ph) return;
-    const cfg = aiCfg();
-    ph.state = 'loading'; ph.msg = ''; ph.raw = ''; renderPreview();
+    const key = photoKey();
+    ph.state = 'loading'; ph.msg = ''; renderPreview();
     try {
       if (!ph.b64) ph.b64 = await downscale(ph.file, 1024, 0.82);
-      const res = await claudeFood(cfg, ph.b64);
+      if (ui.photo !== ph) return;
+      if (!key) throw Error('Добавь код в настройках распознавания.');
+      const res = await photoRequest(key, ph.b64);
       if (ui.photo !== ph) return; // фото уже убрали
       const r = parseAi(res);
       ph.state = 'done'; ph.note = r.note;
@@ -2325,38 +2315,34 @@
       if (!r.items.length) { ph.state = 'error'; ph.msg = 'Еды на фото не нашлось.'; }
     } catch (e) {
       if (ui.photo !== ph) return;
-      ph.state = 'error'; ph.msg = e.message || 'Что-то пошло не так.'; ph.raw = e.raw || '';
+      ph.state = 'error'; ph.msg = e.message || 'Что-то пошло не так.'; 
     }
     reparse();
   }
 
   function photoRow() {
     const ph = ui.photo; if (!ph) return '';
-    const body = ph.state === 'loading' ? '<span class="spin" aria-hidden="true"></span> Claude смотрит на фото…'
-      : ph.state === 'error' ? `<span style="color:var(--warn)">${esc(ph.msg)}</span> <button class="linkbtn small" data-act="photo-retry">Ещё раз</button>${ph.raw ? `<details class="tiny muted" style="margin-top:4px"><summary>Подробнее</summary><div style="overflow-wrap:anywhere;margin-top:4px">Ответ Claude: ${esc(String(ph.raw).slice(0, 400))}</div></details>` : ''}`
-      : `Распознано по фото${ph.note ? ': ' + esc(ph.note) : ''}. Проверь граммы перед записью.`;
+    const body = ph.state === 'loading' ? '<span class="spin" aria-hidden="true"></span> Мишка изучает тарелку…'
+      : ph.state === 'error' ? `<span style="color:var(--warn)">${esc(ph.msg)}</span> <button class="linkbtn small" data-act="photo-retry">Ещё раз</button>`
+      : 'Оценка по фото. Проверь вес и состав.' + (ph.note ? ' ' + esc(ph.note) : '');
     return `<div class="phrow"><img src="${ph.url}" alt="Фото еды"><div class="small" style="min-width:0">${body}</div><button class="xbtn" data-act="photo-del" aria-label="Убрать фото">${IC.x}</button></div>`;
   }
 
   function aiCard() {
-    const cfg = aiCfg();
-    const model = cfg.model || AI_MODELS[0][0];
+    const active = !!photoKey();
     return `<h2>Распознавание по фото</h2>
-      <p class="small muted" style="margin:0 0 12px">Фото еды отправляется в Claude, он оценивает граммы и КБЖУ. Нужен ключ Claude API — он хранится только на этом телефоне и не попадает в резервную копию.</p>
-      <label class="field"><span>${cfg.key ? 'Ключ сохранён: ' + esc(cfg.key.slice(0, 10)) + '…' + esc(cfg.key.slice(-4)) + '. Чтобы заменить — вставь новый' : 'Ключ Claude API'}</span><input id="aiKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-ant-…"></label>
-      <div class="field" style="margin-top:10px"><span>Модель</span><div class="chips">${AI_MODELS.map(([id, n]) => `<button class="seg" data-act="ai-model" data-m="${id}" aria-pressed="${model === id}">${n}</button>`).join('')}</div></div>
-      <div class="row-btns" style="margin-top:12px"><button class="btn" data-act="ai-save">Сохранить ключ</button>${cfg.key ? '<button class="btn plain" data-act="ai-test">Проверить</button><button class="btn danger" data-act="ai-clear">Удалить</button>' : ''}</div>
-      <p class="hint" id="aiRes"></p>
-      <p class="tiny muted" style="margin:8px 0 0">Каждое фото — платный запрос к Claude API, обычно меньше цента. Оценка по фото примерная.</p>`;
+      <p class="small muted">После выбора фото его уменьшенная копия отправляется в Cloudflare Workers AI. Вес и состав примерные. В дневник попадут только данные после подтверждения.</p>
+      <label class="field"><span>${active ? 'Код сохранён на этом устройстве. Чтобы заменить, введи новый' : 'Код доступа к распознаванию'}</span><input id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь код"></label>
+      <div class="row-btns" style="margin-top:12px"><button class="btn" data-act="ai-save">Сохранить</button>${active ? '<button class="btn plain" data-act="ai-test">Проверить</button><button class="btn plain" data-act="ai-clear">Удалить</button>' : ''}</div>
+      <p class="hint" id="aiRes" role="status"></p>`;
   }
-
 
   // ---------- Шкатулка со стразиками ----------
   // в шкатулке — стразики за тренировки и за привычки
   // и за угаданную конфетку мишки (S.bgem[день])
   const bearGems = (from, to) => Object.keys(S.bgem && typeof S.bgem === 'object' ? S.bgem : {}).filter(d => (!from || d >= from) && (!to || d <= to)).length;
-  function gemsTotal() { return Object.values(S.act).reduce((s, a) => s + ((a && a.w) || []).length, 0) + habitGems() + bearGems(); }
-  function gemsWeek(d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) n += actDay(addDays(ws, i)).w.length; return n + habitGems(ws, addDays(ws, 6)) + bearGems(ws, addDays(ws, 6)); }
+  function gemsTotal() { return Object.values(S.act).reduce((s, a) => s + ((a && a.w) || []).length, 0) + habitGems() + bearGems() + Number(!!S.gift124); }
+  function gemsWeek(d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) n += actDay(addDays(ws, i)).w.length; return n + Number(!!S.gift124 && ws===weekStart(S.gift124)) + habitGems(ws, addDays(ws, 6)) + bearGems(ws, addDays(ws, 6)); }
   const gemWord = n => plural(n, 'стразик', 'стразика', 'стразиков');
   let previousTreeTotal;
   function treeGemColors() {
@@ -2376,6 +2362,7 @@
         if (count === habit.sched.n) records.push([day,color]);
       }
     }
+    if (S.gift124) records.push([S.gift124,'-present']);
     return records.sort((a,b) => a[0].localeCompare(b[0])).slice(-10).map(record => record[1]);
   }
   function renderGems() {
@@ -2384,9 +2371,10 @@
     for (let i = 0; i < 7; i++) actDay(addDays(ws0, i)).w.forEach(w => gemsHtml.push(gemOf(w.id)));
     habitGemColors(ws0, addDays(ws0, 6)).forEach(c => gemsHtml.push(gemC(c)));
     for (let i = bearGems(ws0, addDays(ws0, 6)); i > 0; i--) gemsHtml.push(gemC('-candy'));
+    if (S.gift124 && weekStart(S.gift124)===ws0) gemsHtml.unshift(gemC('-present'));
     const shown = Math.min(gemsHtml.length, 14);
     const card = $('#actGems');
-    card.innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#gem"/></svg>
+    card.innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#${jewelId()}"/></svg>
       <div><div><span class="baseline-big">${total}</span> <span class="muted">${gemWord(total)} в шкатулке</span></div>
       <div class="small muted">${wk ? `На этой неделе: +${wk}` : 'За тренировки, привычки и мишкину конфетку'}</div></div></div>
       ${shown ? `<div class="gemrow" aria-hidden="true">${gemsHtml.slice(0, shown).join('')}${gemsHtml.length > shown ? `<span class="small muted">+${gemsHtml.length - shown}</span>` : ''}</div>` : ''}`;
@@ -2401,7 +2389,7 @@
       previousTreeTotal = total;
     }
   }
-  function gemToast(id) { const n = gemsTotal(); toast(`+1 стразик · всего ${n}`, null, id || true); }
+  function gemToast(id) { const n = gemsTotal(); toast(`+1 стразик  всего ${n}`, null, id || true); }
 
   // ---------- Привычки ----------
   // S.habits — список привычек; S.hlog[id][день] — отметка (true или число: раза / минуты); S.htime[id][день] — час отметки.
@@ -2413,7 +2401,7 @@
   const HB_WDL = ['понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу', 'воскресенье'];
   const HB_MON = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
   const HB_MONL = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-  const gemC = (c, style) => `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"${style ? ` style="${style}"` : ''}><use href="#gem${c || ''}"/></svg>`;
+  const gemC = (c, style) => `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"${style ? ` style="${style}"` : ''}><use href="#${jewelId(c || '')}"/></svg>`;
   const hbChev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   function hbStore() { if (!Array.isArray(S.habits)) S.habits = []; if (!S.hlog || typeof S.hlog !== 'object') S.hlog = {}; if (!S.htime || typeof S.htime !== 'object') S.htime = {}; }
   function hbList() { hbStore(); return S.habits.filter(h => !h.archived); }
@@ -2510,8 +2498,8 @@
     else { L[d] = v; if (!S.htime[h.id]) S.htime[h.id] = {}; if (S.htime[h.id][d] == null) S.htime[h.id][d] = d === today() ? new Date().getHours() : ({ morning: 9, day: 14, evening: 20, any: 13 })[h.tod] || 13; }
     save();
     const now = hbDone(h, d);
-    if (!was && now) { hbFly(from, h.c); toast(`+1 стразик · ${h.name}`, null, { c: h.c }); }
-    if (h.sched.k === 'weekly' && !wasWeek && hbWeekCount(h, we) >= h.sched.n) setTimeout(() => toast(`Бонус за план недели · ${h.name}`, null, { c: '-gold' }), 1100);
+    if (!was && now) { hbFly(from, h.c); if(calm() || !from) toast(`+1 стразик  ${h.name}`, null, { c: h.c }); }
+    if (h.sched.k === 'weekly' && !wasWeek && hbWeekCount(h, we) >= h.sched.n) setTimeout(() => toast(`Бонус за план недели  ${h.name}`, null, { c: '-gold' }), 1100);
     render();
   }
 
@@ -2561,11 +2549,11 @@
     else if (h.type === 'auto') right = `<span class="v num">${done ? '✓' : h.src === 'steps' ? nf(v) : nf(v) + ' мл'}</span>`;
     const parts = [];
     if (h.type === 'quit') parts.push(done ? 'держалась' : 'держалась сегодня?');
-    else if (h.type === 'auto') { const g = hbAutoGoal(h); parts.push(done ? 'цель выполнена' : g ? `из ${nf(g)} ${h.src === 'steps' ? 'шагов' : 'мл'} · отметится сама` : 'задай цель в настройках'); }
+    else if (h.type === 'auto') { const g = hbAutoGoal(h); parts.push(done ? 'цель выполнена' : g ? `из ${nf(g)} ${h.src === 'steps' ? 'шагов' : 'мл'}  отметится сама` : 'задай цель в настройках'); }
     else if (hbTypeText(h)) parts.push(hbTypeText(h));
     parts.push(h.sched.k === 'weekly' ? `${hbWeekCount(h, d)} из ${h.sched.n} на неделе` : hbSchedText(h));
     if (d === t) { const st = hbStreak(h); if (st >= 2) parts.push(`${st} ${hbUnit(h)} подряд`); }
-    return `<div class="hab-row${done ? ' done' : ''}" style="--hc:${HB_COL[h.c] || HB_COL['']};--f:${f.toFixed(3)}" data-act="hb-tap" data-id="${h.id}" role="button" tabindex="0" aria-label="${esc(h.name)}: ${done ? 'сделано' : 'отметить'}"><span class="ico">${h.emo}</span><span><div class="nm">${esc(h.name)}</div><div class="sub">${parts.join(' · ')}</div></span>${right}<button class="more" data-act="hb-detail" data-id="${h.id}" aria-label="Статистика: ${esc(h.name)}">${hbChev('M9 5l7 7-7 7')}</button></div>`;
+    return `<div class="hab-row${done ? ' done' : ''}" style="--hc:${HB_COL[h.c] || HB_COL['']};--f:${f.toFixed(3)}" data-act="hb-tap" data-id="${h.id}" role="button" tabindex="0" aria-label="${esc(h.name)}: ${done ? 'сделано' : 'отметить'}"><span class="ico">${h.type==='count' && (/стр|страниц/i.test(h.unit||'') || h.emo==='📖') ? readingBook(f) : h.emo}</span><span><div class="nm">${esc(h.name)}</div><div class="sub">${parts.join('  ')}</div></span>${right}<button class="more" data-act="hb-detail" data-id="${h.id}" aria-label="Статистика: ${esc(h.name)}">${hbChev('M9 5l7 7-7 7')}</button></div>`;
   }
   function hbDayHTML() {
     const d = ui.hbDay, t = today(), due = hbDueOn(d), done = due.filter(h => hbDone(h, d)).length;
@@ -2619,14 +2607,14 @@
     const t = today(), y0 = t.slice(0, 4) + '-01-01', list = hbList();
     const total = list.reduce((s, h) => s + hbDoneDays(h).filter(d => d >= y0).length, 0);
     return `<div class="card"><div class="hab-yhead"><b class="num">${t.slice(0, 4)}</b><span>в квадратиках</span></div><div class="small muted" style="margin-top:4px">${nf(total)} ${plural(total, 'отметка', 'отметки', 'отметок')} за год — каждая клеточка твоя 💜</div></div>
-      ${list.map(h => `<button class="card hab-yh" data-act="hb-detail" data-id="${h.id}"><span class="t">${h.emo} ${esc(h.name)}<small>${hbDoneDays(h).filter(d => d >= y0).length} за год · сила ${hbStrength(h)}%</small></span>${hbHeat(h, 48)}</button>`).join('')}`;
+      ${list.map(h => `<button class="card hab-yh" data-act="hb-detail" data-id="${h.id}"><span class="t">${h.emo} ${esc(h.name)}<small>${hbDoneDays(h).filter(d => d >= y0).length} за год  сила ${hbStrength(h)}%</small></span>${hbHeat(h, 48)}</button>`).join('')}`;
   }
   function renderHabMini() {
     const el = $('#habMini'); if (!el) return;
     const list = hbList();
     if (!list.length || ui.day !== today()) { el.innerHTML = ''; return; }
     const due = hbDueOn(today()), done = due.filter(h => hbDone(h, today())).length;
-    el.innerHTML = `<button class="actmini" data-act="hb-open"><span class="wic" style="font-size:17px">${due.slice(0, 1).map(h => h.emo).join('') || '✨'}</span><span>${due.length ? `Привычки: <b>${done} из ${due.length}</b>${done === due.length ? ' · всё сделано 🎉' : ''}` : 'Привычки: сегодня отдыхаем'}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+    el.innerHTML = `<button class="actmini" data-act="hb-open"><span class="wic" style="font-size:17px">${due.slice(0, 1).map(h => h.emo).join('') || '✨'}</span><span>${due.length ? `Привычки: <b>${done} из ${due.length}</b>${done === due.length ? '  всё сделано 🎉' : ''}` : 'Привычки: сегодня отдыхаем'}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   }
 
   // ---------- Карточка привычки ----------
@@ -2647,14 +2635,14 @@
     const tt = tb.reduce((a, b) => a + b, 0);
     const prevOk = m0 > h.start.slice(0, 8) + '01', nextOk = m0 < t.slice(0, 8) + '01';
     openSheet(`<div class="hab-d" style="--hc:${col}">
-      <div class="hab-dh"><span class="ico">${h.emo}</span><div><h2>${esc(h.name)}</h2><div class="sub">${[hbTypeText(h), hbSchedText(h), ((HB_TOD.find(x => x[0] === h.tod) || [])[1] || '').toLowerCase()].filter(Boolean).join(' · ')}${h.paused ? ' · на паузе' : ''}</div></div><button class="iconbtn" data-act="hb-edit" data-id="${h.id}" aria-label="Изменить привычку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+      <div class="hab-dh"><span class="ico">${h.type==='count' && (/стр|страниц/i.test(h.unit||'') || h.emo==='📖') ? readingBook(hbFrac(h,ui.hbDay||today())) : h.emo}</span><div><h2>${esc(h.name)}</h2><div class="sub">${[hbTypeText(h), hbSchedText(h), ((HB_TOD.find(x => x[0] === h.tod) || [])[1] || '').toLowerCase()].filter(Boolean).join('  ')}${h.paused ? '  на паузе' : ''}</div></div><button class="iconbtn" data-act="hb-edit" data-id="${h.id}" aria-label="Изменить привычку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
       <div class="hab-tiles">
         <div class="hab-tile"><div class="tt"><b class="num">${hbStrength(h)}<small>%</small></b><i>💪</i></div><span>сила привычки</span></div>
         <div class="hab-tile"><div class="tt"><b class="num">${doneDays.length}</b><i>✅</i></div><span>всего выполнений</span></div>
         <div class="hab-tile"><div class="tt"><b class="num">${hbStreak(h)}<small> ${hbUnit(h)}</small></b><i>🔥</i></div><span>текущая серия</span></div>
         <div class="hab-tile"><div class="tt"><b class="num">${hbBest(h)}<small> ${hbUnit(h)}</small></b><i>👑</i></div><span>лучшая серия</span></div>
       </div>
-      <div class="hab-box2"><div class="hab-nav"><button data-act="hb-month" data-id="${h.id}" data-d="-1" ${prevOk ? '' : 'disabled'} aria-label="Предыдущий месяц">${hbChev('M15 5l-7 7 7 7')}</button><b>${HB_MONL[m].charAt(0).toUpperCase() + HB_MONL[m].slice(1)} ${y} · ${mDone} ${plural(mDone, 'раз', 'раза', 'раз')}</b><button data-act="hb-month" data-id="${h.id}" data-d="1" ${nextOk ? '' : 'disabled'} aria-label="Следующий месяц">${hbChev('M9 5l7 7-7 7')}</button></div><div class="hab-cal">${cal}</div>${h.type === 'auto' ? '' : '<p class="hint" style="margin-top:8px">Нажми на день, чтобы отметить или снять отметку.</p>'}</div>
+      <div class="hab-box2"><div class="hab-nav"><button data-act="hb-month" data-id="${h.id}" data-d="-1" ${prevOk ? '' : 'disabled'} aria-label="Предыдущий месяц">${hbChev('M15 5l-7 7 7 7')}</button><b>${HB_MONL[m].charAt(0).toUpperCase() + HB_MONL[m].slice(1)} ${y}  ${mDone} ${plural(mDone, 'раз', 'раза', 'раз')}</b><button data-act="hb-month" data-id="${h.id}" data-d="1" ${nextOk ? '' : 'disabled'} aria-label="Следующий месяц">${hbChev('M9 5l7 7-7 7')}</button></div><div class="hab-cal">${cal}</div>${h.type === 'auto' ? '' : '<p class="hint" style="margin-top:8px">Нажми на день, чтобы отметить или снять отметку.</p>'}</div>
       <div class="hab-box2"><h3>Год</h3><div style="margin-top:10px">${hbHeat(h, 48)}</div></div>
       <div class="hab-box2"><h3>Выполнений по месяцам</h3><div class="hab-bars">${mc.map((n, i) => `<div><i style="height:${Math.max(3, Math.round(n / mx * 88))}px" title="${n}"></i><span>${HB_MON[+months[i].slice(5, 7) - 1]}</span></div>`).join('')}</div></div>
       ${tt ? `<div class="hab-box2"><h3>Когда отмечаешь</h3><div class="hab-tod">${[['Утро', tb[0]], ['День', tb[1]], ['Вечер', tb[2]], ['Ночь', tb[3]]].map(([n, v]) => `<div><span>${n}</span><span class="b"><i style="width:${Math.round(v / tt * 100)}%"></i></span><b>${Math.round(v / tt * 100)}%</b></div>`).join('')}</div></div>` : ''}
@@ -2864,7 +2852,8 @@
   }
   function sdkStatsHtml() {
     const st = sdkStats();
-    const rows = SDK_DIFF.map(([k, n]) => `<div class="li"><span>${n}</span><span class="small muted num">решено ${st.solved[k] || 0}${st.best[k] ? ' · лучшее ' + fmtTime(st.best[k]) : ''}</span></div>`).join('');
+    if (!Object.values(st.solved).some(Boolean)) return '<div class="firstgame">'+gemC('-lilac')+'<div><b>Давай начнём вместе?</b><div class="small muted">Первый рекорд появится здесь, когда решишь судоку.</div></div></div>';
+    const rows = SDK_DIFF.map(([k, n]) => `<div class="li"><span>${n}</span><span class="small muted num">решено ${st.solved[k] || 0}${st.best[k] ? '  лучшее ' + fmtTime(st.best[k]) : ''}</span></div>`).join('');
     return `<h2>Статистика</h2><div class="list">${rows}</div>`;
   }
   function sdkPlace(d) {
@@ -2893,7 +2882,7 @@
     save(); sdkTimerSync();
     setTimeout(() => openSheet(`<div class="hero">${bearSvg()}<h2>Судоку решено!</h2></div>
       <p class="small" style="margin:0">${SDK_NAME[g.diff]} уровень за <b class="num">${fmtTime(g.elapsed)}</b>${g.hints ? `, подсказок: ${g.hints}` : ''}.${record ? ' Это новый рекорд!' : ''}</p>
-      <div class="stack">${SDK_DIFF.map(([k, n]) => `<button class="btn ${k === g.diff ? '' : 'ghost'} block" data-act="sdk-new" data-d="${k}">Ещё одну · ${n}</button>`).join('')}<button class="btn plain block" data-act="sheet-close">Полюбоваться</button></div>`), 250);
+      <div class="stack">${SDK_DIFF.map(([k, n]) => `<button class="btn ${k === g.diff ? '' : 'ghost'} block" data-act="sdk-new" data-d="${k}">Ещё одну  ${n}</button>`).join('')}<button class="btn plain block" data-act="sheet-close">Полюбоваться</button></div>`), 250);
   }
 
   // ---------- Тост ----------
@@ -2949,6 +2938,12 @@
     if (parseTimer != null) reparse();
     const ok = ui.draft.filter(i => !i.unknown);
     if (!ok.length) return;
+    if (ui.photo?.state === 'loading') { toast('Дождись результата или убери фото'); return; }
+    for (const input of document.querySelectorAll('.ph-item .gram input')) {
+      if (!/^\d+$/.test(input.value.trim()) || +input.value < 1 || +input.value > 10000) {
+        toast('Проверь вес порции в граммах'); input.focus(); return;
+      }
+    }
     const records = ok.map(i => {
       const manual = readFiber(i.fiberText || '');
       return { n: i.name, g: i.grams, k: i.kcal, p: i.p, f: i.f, c: i.c, fiber: manual ?? i.fiber,
@@ -2957,7 +2952,7 @@
     if (records.some(record => Number.isNaN(record.fiber))) { toast('Проверь клетчатку — укажи граммы или оставь поле пустым'); return; }
     const added = addEntries(records, ui.meal);
     const left = ui.draft.filter(i => i.unknown);
-    ui.photo = null; ui.photoItems = []; ui.dismissed.clear();
+    clearPhoto(); ui.dismissed.clear();
     $('#food').value = left.map(u => u.src).join(', ');
     ui.draft = left;
     ui.mealTouched = false;
@@ -2973,7 +2968,7 @@
     'day-next'() { if (ui.day < today()) { ui.day = addDays(ui.day, 1); ui.followToday = ui.day === today(); render(); } },
     'day-today'() { ui.day = today(); ui.followToday = true; render(); },
     meal(b) { ui.meal = b.dataset.m; ui.mealTouched = true; renderMeals(); renderPreview(); renderQuick(); },
-    'draft-del'(b) { const it = ui.draft[+b.dataset.idx]; if (it && !it.ai) ui.dismissed.add(draftKey(it)); ui.photoItems = ui.photoItems.filter(x => x !== it); ui.draft.splice(+b.dataset.idx, 1); if (!ui.draft.filter(x => !x.ai).length) $('#food').value = ''; renderPreview(); },
+    'draft-del'(b) { const it = ui.draft[+b.dataset.idx]; if (it && !it.ai) ui.dismissed.add(draftKey(it)); ui.photoItems = ui.photoItems.filter(x => x !== it); ui.draft.splice(+b.dataset.idx, 1); if (it?.ai && !ui.photoItems.length) clearPhoto(); else if (it?.ai && ui.photo) ui.photo.note = ''; if (!ui.draft.filter(x => !x.ai).length) $('#food').value = ''; renderPreview(); },
     commit() { commitDraft(); },
     quick(b) {
       const list = $('#quickWrap')._list || [];
@@ -3000,7 +2995,7 @@
         const g = Math.max(1, Math.round(num($('#esG').value) || e.g));
         const n = C.nutrientsFor(food, g);
         estimate = entryFiberEstimate(e, g, n.fiber);
-        Object.assign(e, { g, k: n.kcal, p: n.p, f: n.f, c: n.c, l: labelFor(food, g) + (e.ph ? ' · по фото' : '') });
+        Object.assign(e, { g, k: n.kcal, p: n.p, f: n.f, c: n.c, l: labelFor(food, g) + (e.ph ? ' (по фото)' : '') });
       } else {
         const k = num($('#esK').value); if (k != null) { const r = e.k ? k / e.k : 0; e.k = Math.round(k); e.p = Math.round(e.p * r * 10) / 10; e.f = Math.round(e.f * r * 10) / 10; e.c = Math.round(e.c * r * 10) / 10; e.l = Math.round(k) + ' ккал'; }
       }
@@ -3165,7 +3160,7 @@
     import() { $('#importFile').value = ''; $('#importFile').click(); },
     wipe() { ui.delArm = 'all'; renderMore(); },
     'wipe-cancel'() { ui.delArm = null; renderMore(); },
-    'wipe-confirm'() { try { localStorage.removeItem(AI_STORE); } catch (e) { /* нет доступа */ } ui.photo = null; ui.photoItems = []; S = blank(); S.settings.onboarded = true; ui.delArm = null; save(); ui.draft = []; $('#food').value = ''; bearApply(); render(); toast('Все данные удалены'); },
+    'wipe-confirm'() { try { localStorage.removeItem(AI_STORE); } catch (e) { /* нет доступа */ } clearPhoto(); S = blank(); S.settings.onboarded = true; ui.delArm = null; save(); ui.draft = []; $('#food').value = ''; bearApply(); render(); toast('Все данные удалены'); },
     'import-confirm'() { const d = $('#sheet')._import; if (!d) return; S = Object.assign(blank(), d, { settings: Object.assign(blank().settings, d.settings || {}) }); save(); closeSheet(); bearApply(); render(); toast('Данные восстановлены'); },
   };
 
@@ -3225,9 +3220,9 @@
 
   Object.assign(actions, {
     photo() {
-      if (!aiCfg().key) {
+      if (!photoKey()) {
         openSheet(`<div class="hero">${bearSvg()}<h2>Фото еды</h2></div>
-          <p class="small">Чтобы считать КБЖУ по фото, нужен ключ Claude API. Его вставляют один раз в настройках, и он хранится только на этом телефоне.</p>
+          <p class="small">Введи код доступа один раз в настройках. Выбранные снимки будут отправляться в Cloudflare Workers AI для оценки КБЖУ и клетчатки.</p>
           <div class="stack"><button class="btn block" data-act="goto-ai">Открыть настройки</button><button class="btn plain block" data-act="sheet-close">Позже</button></div>`);
         return;
       }
@@ -3235,29 +3230,35 @@
     },
     'goto-ai'() { closeSheet(); ui.view = 'more'; render(); setUnfold('setAi'); setTimeout(() => { const c = $('#setAi'); c && c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); },
     'photo-retry'() { analyzePhoto(); },
-    'photo-del'() { if (ui.photo && ui.photo.url) URL.revokeObjectURL(ui.photo.url); ui.photo = null; ui.photoItems = []; reparse(); },
-    'ai-model'(b) { const c = aiCfg(); c.model = b.dataset.m; aiSave(c); $('#setAi').innerHTML = aiCard(); },
-    'ai-save'() {
-      const v = ($('#aiKey').value || '').trim();
-      if (!v) { toast('Вставь ключ в поле'); return; }
-      if (!/^sk-ant-/.test(v)) { toast('Ключ должен начинаться с sk-ant-'); return; }
-      const c = aiCfg(); c.key = v; if (!aiSave(c)) { toast('Не получилось сохранить ключ'); return; }
-      $('#setAi').innerHTML = aiCard(); toast('Ключ сохранён');
+    'photo-del'() { clearPhoto(); reparse(); },
+    async 'ai-save'(b) {
+      const input = $('#aiKey'), code = input.value.trim(), result = $('#aiRes');
+      if (!/^[a-f0-9]{48}$/.test(code)) { result.textContent = 'Вставь код распознавания целиком.'; return; }
+      b.disabled = true; result.textContent = 'Проверяю доступ…';
+      try {
+        await photoRequest(code);
+        if (!input.isConnected || input.value.trim() !== code) return;
+        try { localStorage.setItem(AI_STORE, JSON.stringify({photoCode:code})); }
+        catch { result.textContent = 'Не получилось сохранить код.'; return; }
+        $('#setAi').innerHTML = aiCard(); setFolds();
+        $('#aiRes').textContent = 'Доступ подключён. Теперь можно выбрать фото на экране «Сегодня».';
+      } catch(e) { result.textContent = e.message; }
+      finally { b.disabled = false; }
     },
     async 'ai-test'() {
-      const res = $('#aiRes'); res.textContent = 'Проверяю…';
-      try { await claudeCall(aiCfg(), [{ type: 'text', text: 'Ответь одним словом: ок' }], 5); res.innerHTML = '<span style="color:var(--protein)">Ключ работает. Можно фотографировать еду.</span>'; }
-      catch (e) { res.innerHTML = `<span style="color:var(--warn)">${esc(e.message)}</span>`; }
+      const result = $('#aiRes'); result.textContent = 'Проверяю…';
+      try { await photoRequest(photoKey()); result.textContent = 'Доступ работает.'; }
+      catch(e) { result.textContent = e.message; }
     },
     'ai-clear'(b) {
       if (ui.delArm !== 'ai') { ui.delArm = 'ai'; b.textContent = 'Точно удалить?'; return; }
-      ui.delArm = null; const c = aiCfg(); delete c.key; aiSave(c); $('#setAi').innerHTML = aiCard(); toast('Ключ удалён');
+      ui.delArm = null; localStorage.removeItem(AI_STORE); $('#setAi').innerHTML = aiCard(); setFolds(); toast('Код удалён');
     },
   });
 
   $('#photoFile').addEventListener('change', ev => {
     const file = ev.target.files && ev.target.files[0]; if (!file) return;
-    if (ui.photo && ui.photo.url) URL.revokeObjectURL(ui.photo.url);
+    clearPhoto();
     ui.photo = { file, url: URL.createObjectURL(file), state: 'loading' };
     ui.photoItems = [];
     if (ui.view !== 'today') { ui.view = 'today'; render(); }
@@ -3349,6 +3350,10 @@
 
   Object.assign(actions, {
     'strip-day'(b) { ui.day = b.dataset.day; ui.followToday = ui.day === today(); render(); },
+    'quick-entry'() {
+      $('#food').focus({preventScroll:true});
+      $('.composer').scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});
+    },
     'meal-add'(b) {
       ui.meal = b.dataset.m; ui.mealTouched = true; renderMeals(); renderPreview(); renderQuick();
       $('#food').focus({ preventScroll: true });
@@ -3474,22 +3479,31 @@
     if (ev.target.matches('[data-fiber-idx]')) {
       const item = ui.draft[+ev.target.dataset.fiberIdx];
       if (item) item.fiberText = ev.target.value;
+      refreshPhotoValues();
       ev.target.setAttribute('aria-invalid', String(Number.isNaN(readFiber(ev.target.value))));
       return;
     }
     const inp = ev.target.closest('.gram input'); if (!inp) return;
     const idx = +inp.dataset.idx; const it = ui.draft[idx]; if (!it || !(it.fid || it.ph)) return;
+    if (it.ai && (!/^\d+$/.test(inp.value.trim()) || +inp.value < 1 || +inp.value > 10000)) return;
     const food = itemFood(it); const g = Math.max(1, Math.round(num(inp.value) || 0));
     if (!food || !num(inp.value)) return;
+    if (it.ai && ui.photo) {
+      ui.photo.note = 'Пересчитано по указанному весу.';
+      const note = $('#preview .phrow .small');
+      if (note) note.textContent = 'Оценка по фото. Проверь вес и состав. ' + ui.photo.note;
+    }
     const n = C.nutrientsFor(food, g);
-    Object.assign(it, { grams: g, ...n, label: labelFor(food, g) + (it.ai ? ' · по фото' : '') });
+    Object.assign(it, { grams: g, ...n, label: labelFor(food, g) + (it.ai ? ' (по фото)' : '') });
     const fiber = document.querySelector(`[data-fiber-idx="${idx}"]`);
     if (fiber) fiber.placeholder = fiberInput(it.fiber) || '—';
     const sub = document.querySelector(`[data-sub="${idx}"]`);
-    if (sub) sub.innerHTML = `<span class="num">${nf(it.kcal)}</span> ккал · <span class="pr">белок ${g1(it.p)} г</span>`;
+    if (sub && it.ai) sub.textContent = nf(it.kcal)+' ккал';
+    else if (sub) sub.innerHTML = `<span class="num">${nf(it.kcal)}</span> ккал  <span class="pr">белок ${g1(it.p)} г</span>`;
     const t = previewTotals();
     if ($('#ptK')) $('#ptK').textContent = nf(t.kcal);
     if ($('#ptP')) $('#ptP').textContent = g1(t.p);
+    refreshPhotoValues();
   });
 
   document.addEventListener('input', ev => {
@@ -3592,8 +3606,77 @@
     }
   });
 
+  function readingBook(f) {
+    return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#9475ca" d="M1 7Q8 4 16 8Q24 4 31 7V27Q23 24 16 28Q9 24 1 27Z"/><path fill="#fff1df" d="M3 5Q10 3 16 7Q23 3 29 5V24Q22 22 16 26Q9 22 3 24Z"/><path d="M16 7V26M6 10l7 1m-7 3 7 1m-7 3 7 1m6-8 7-1m-7 5 7-1m-7 5 7-1" stroke="#cda9ad" fill="none"/><path fill="#ed7c9d" d="M21 4h5v${6+14*f}l-2.5-2-2.5 2Z"/></svg>`
+  }
+  const forms=['love','drop','leaf','cut','wing','kite','moon','orb'];
+  const names=['Сердечко','Капля','Лепесток','Бриллиант','Бабочка','Ромб','Месяц','Кружочек'];
+  const cuts=['classic','heart','mix'], labels=['Кружочки','Сердечки','Микс'];
+  const stone=(id,cl='')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}" width="24" height="24"/></svg>`;
+  function gemShape(){return cuts.includes(S.settings.gemShape)?S.settings.gemShape:'heart'}
+  function jewelId(c='',i=GEM_COLORS.indexOf(c)){
+    return c==='-present'?'gem-present':(gemShape()==='heart'?'love':gemShape()==='classic'?'orb':forms[Math.max(0,i)%forms.length])+c;
+  }
+  window.PorciaJewel={id:jewelId,label:(c,i)=>c==='-present'?'Подарок от мишки':names[forms.indexOf(jewelId('',i))]};
+  function gemPrefs(){
+    const shape=gemShape();
+    let card=$('#setGems');
+    if(!card){
+      card=document.createElement('div');card.className='card';card.id='setGems';$('#setWater').after(card);
+      card.innerHTML='<h2>Стразики <span class="setting-value"></span></h2><p class="small muted">Выбери огранку для шкатулки и ёлочки. Цвета и количество сохранятся.</p><div class="cuts">'+cuts.map((key,i)=>`<button data-cut="${key}">${stone(['orb-mint','love','moon-gold'][i])}${labels[i]}</button>`).join('')+'</div><div class="samples"></div><p class="tiny muted" style="margin:10px 0 0">Подарок от мишки всегда остаётся сердечком.</p>';
+      card.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.settings.gemShape=b.dataset.cut;save();gemPrefs()});
+    }
+    const label=labels[cuts.indexOf(shape)];
+    if(card.dataset.current===shape)return;
+    card.dataset.current=shape;card.querySelector('.setting-value').textContent=label;
+    card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cut===shape)));
+    card.querySelector('.samples').innerHTML=forms.map((form,i)=>stone((shape==='mix'?form:shape==='heart'?'love':'orb')+['-ruby','-aqua','-peach','-lilac','-candy','-peri','-gold','-mint'][i])).join('');
+  }
+  function gift(){
+    if(S.gift124 || !S.settings.onboarded)return;
+    if(document.hidden || document.querySelector('.pg,.pg-hold') || !$('#backdrop').hidden || document.body.classList.contains('kb')){
+      setTimeout(gift,800);return;
+    }
+    S.gift124=today();save();render();
+    const modal=document.createElement('dialog');modal.id='present';
+    modal.setAttribute('aria-labelledby','loveTitle');
+    modal.innerHTML=`<div class="party"><div class="partyDust"></div><div class="giftGlow"></div>
+      <div class="showHeart">${stone('love','jewel')}<i>✦</i><i>✦</i></div>
+      <div class="giftText"><div class="signed">ПОДАРОК ОТ МИШКИ</div>
+      <h2 id="loveTitle">Соня, держи!</h2><p>Это просто тебе за то,<br>что ты есть.</p>
+      <button class="btn block" autofocus>Спасибо, мишка</button>
+      <div class="receipt">Сердечко уже в шкатулке</div></div></div>`;
+    document.body.append(modal);modal.showModal();
+    modal.onclose=()=>modal.remove();
+    modal.querySelector('button').onclick=()=>{
+      if(calm()){modal.close();return}
+      const q=modal.querySelector('.showHeart');
+      q.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.23},{transform:'translate(70px,185px) scale(.05)',opacity:0}],{duration:540,easing:'ease-in',fill:'forwards'});
+      modal.querySelector('.giftText').animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'});
+      setTimeout(()=>{if(modal.open)modal.close()},550);
+    };
+    if(calm())return;
+    const fire=(x,y,n,delay,r)=>{
+      for(let i=0;i<n;i++){
+        const a=i*6.283/n+.2,el=document.createElement('i'),l=r*(.65+(i%3)*.17);
+        el.className='sparkBit';el.style.left=x+'%';el.style.top=y+'%';
+        el.style.background=['#ffcdda','#ffe1a2','#cfbaff','#affff2'][i%4];
+        modal.querySelector('.partyDust').append(el);
+        const dx=Math.cos(a)*l,dy=Math.sin(a)*l;
+        el.animate([{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.12},{opacity:.9,transform:`translate(${dx*.85}px,${dy*.85}px) rotate(${i*74}deg)`,offset:.56},{transform:`translate(${dx}px,${dy+34}px) rotate(${i*90}deg) scale(.25)`,opacity:0}],{delay:delay+i%3*29,duration:1080+i%5*60,easing:'ease-out',fill:'both'});
+      }
+    };
+    fire(19,23,21,130,68);fire(81,19,24,420,72);fire(48,34,32,710,154);
+  }
+  function settingValues(){
+    for(const [id,value] of Object.entries({setLimit:limitFor(today())?nf(limitFor(today()))+' ккал':'Без лимита',setProtein:S.settings.fiberGoal?nf(S.settings.fiberGoal)+' г клетчатки':'БЖУ',setWater:S.settings.water?nf(S.settings.water)+' мл':'Нет цели',setAct:S.settings.stepGoal?nf(S.settings.stepGoal)+' шагов':'Нет цели',setXmas:xmasCfg().on?'Включено':'Выключено',setLook:themeGet()==='dark'?'Тёмная':themeGet()==='light'?'Светлая':'Авто',setAi:photoKey()?'Код сохранён':'Нет кода',setBear:'Гардероб'})){
+      const h=document.querySelector('#'+id+' > h2'); if(!h)continue;
+      let v=h.querySelector('.setting-value');if(!v){v=document.createElement('span');v.className='setting-value';h.append(v)}
+      if(v.textContent!==value)v.textContent=value;
+    }
+  }
   // ---------- Запуск ----------
-  { const v = $('#appVer'); if (v) v.textContent = 'Порция · версия ' + APP_VER; }
+  { const v = $('#appVer'); if (v) v.textContent = 'Порция  версия ' + APP_VER; }
   if (!S.settings.gemV2) { S.settings.gemV2 = Date.now(); save(); } // с этого момента у новых стразиков 14 расцветок
   bearApply();
   if (!window.PorciaDemo && window.PorciaVisual) {
