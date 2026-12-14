@@ -785,7 +785,7 @@ html.sw-fb .swrow input[switch]:checked:active::before { transform: translateX(1
 .hab-sum .s { font-size: 13px; color: var(--muted); }
 .hab-grp { display: grid; gap: 8px; }
 .hab-grp > span { font: 600 12px/1 var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 6px 0 0 4px; }
-.hab-row { position: relative; overflow: hidden; border-radius: 18px; min-height: 58px; padding: 0 8px 0 10px; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; background: color-mix(in srgb, var(--hc) 14%, var(--surface)); cursor: pointer; -webkit-user-select: none; user-select: none; }
+.hab-row { position: relative; touch-action: manipulation; overflow: hidden; border-radius: 18px; min-height: 58px; padding: 0 8px 0 10px; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; background: color-mix(in srgb, var(--hc) 14%, var(--surface)); cursor: pointer; -webkit-user-select: none; user-select: none; }
 .hab-row::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--f, 0) * 100%); background: color-mix(in srgb, var(--hc) 55%, var(--surface)); transition: width .4s cubic-bezier(.3, .9, .3, 1); border-radius: inherit; }
 .hab-row > * { position: relative; }
 .hab-row .ico { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; background: color-mix(in srgb, var(--surface) 70%, transparent); }

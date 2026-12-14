@@ -4,9 +4,27 @@
     <linearGradient id="${prefix}story-hat" x2=".3" y2="1"><stop stop-color="var(--bh1,#ffb0bd)"/><stop offset="1" stop-color="color-mix(in srgb,var(--bh1,#d96b91) 76%,#9a6189)"/></linearGradient>`;
   const bearArt = (prefix = '') => `<g class="story-bear" stroke-linejoin="round" stroke-linecap="round">
     <ellipse cx="400" cy="286" rx="76" ry="10" fill="#885983" opacity=".35"/>
-    <path d="M344 268q7-48 57-47 46 0 59 44l-7 18H345Z" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="3.3"/>
-    <g class="story-coat"><path d="M345 266q9-42 55-42t58 42l-6 15H349Z" fill="var(--bc1,#d4b8ec)" stroke="var(--bc2,#9b7fb6)" stroke-width="2.5"/><path d="M349 264q44 9 104 0m-102 10q45 8 100-1m-51-36v43" stroke="var(--bc3,#9a80b8)" fill="none" stroke-width="1.5"/></g>
+    <path class="story-torso" d="M345 267Q352 221 400 221Q448 221 455 267Q456 283 440 283H360Q344 283 345 267Z" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="3.3"/>
+    <g class="story-coat"><path d="M349 264q44 9 104 0m-102 10q45 8 100-1m-51-36v43" stroke="var(--bc3,#9a80b8)" fill="none" stroke-width="1.5"/></g>
     <g data-layer="heart"></g>
+    <g data-layer="balloon"></g>
+    <g class="story-prop story-umbrella" transform="rotate(9 477 246)">
+      <path d="M477 76v183q0 12-10 12-9 0-9-8" fill="none" stroke="#594363" stroke-width="4.3"/>
+      <path d="M476 79v178" fill="none" stroke="#d7bbcf" stroke-width="1.6"/>
+      <g transform="translate(2 -10)">
+      <path d="M432 120q5-35 43-34 40 1 46 36-8-7-17-1-12-9-24-1-11-8-24-1-12-6-24 1Z" fill="var(--bi1,#ee8ca9)" stroke="var(--bi3,#9e627f)" stroke-width="2.25"/>
+      <path d="M457 118q6-23 18-31m7 32q0-22-7-32m28 33q-7-22-28-33" stroke="#fce4ec" stroke-opacity=".67" fill="none" stroke-width="1.45"/>
+      <path d="M475 86v-5" stroke="#775979" stroke-width="2.5"/>
+      <g fill="#fff1ed" style="opacity:var(--bi-pat-dots,0)">
+        <circle cx="446" cy="111" r="2"/><circle cx="462" cy="106" r="2.3"/><circle cx="471" cy="113" r="2"/>
+        <circle cx="489" cy="110" r="2.4"/><circle cx="504" cy="112" r="2.1"/>
+      </g>
+      <path d="M447 114q4-15 15-21m28 3q7 8 9 19" style="opacity:var(--bi-pat-stripes,0)" fill="none" stroke="#f7e6fb" stroke-width="3"/>
+      <g style="opacity:var(--bi-pat-hearts,0)" fill="#f3c7dd">
+        <path d="M461 113q-8-6-4-7 2-1 4 2 2-3 4-2 4 1-4 7Zm28-1q-8-6-4-7 2-1 4 2 2-3 4-2 4 1-4 7Z"/>
+      </g>
+      </g>
+    </g>
     <circle cx="350" cy="163" r="21" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="3"/>
     <circle cx="350" cy="163" r="12" class="story-inner-ear"/>
     <circle cx="448" cy="161" r="20" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="3"/>
@@ -27,11 +45,20 @@
     <g data-layer="bow"></g>
     <g data-layer="flower"></g>
 
+    <g class="story-wear story-nightcap">
+      <path d="M346 163C351 132 377 111 405 112Q438 112 460 140Q469 149 479 148Q471 162 449 151L453 165Q400 145 346 163Z" fill="#97a5eb" stroke="#675f9c" stroke-width="2.6"/>
+      <path d="M360 139Q380 114 410 117M442 139Q447 145 450 154" fill="none" stroke="#c9d4ff" stroke-width="2.6"/>
+      <path d="M346 156Q399 135 454 156Q460 163 454 173Q399 154 346 173Q340 166 346 156Z" fill="#fff5ed" stroke="#8c81af" stroke-width="2.4"/>
+      <path d="M350 159Q399 141 450 159" fill="none" stroke="#fff" stroke-width="3"/>
+      <circle cx="479" cy="151" r="11.5" fill="#fff5ed" stroke="#8c81af" stroke-width="2.5"/>
+      <path d="M473 149q1-5 7-5" fill="none" stroke="#fff" stroke-width="3"/>
+      <g fill="#fffbea"><path d="m385 129 1.8 4 4.5.5-3.3 3 .9 4.4-3.9-2.2-4 2.2.9-4.4-3.2-3 4.5-.5Z M423 125l1.5 3.6 4 .5-3 2.6.9 4-3.4-2-3.5 2 .8-4-3-2.6 4.2-.5Z"/><circle cx="369" cy="143" r="2"/><circle cx="404" cy="128" r="2.3"/><circle cx="437" cy="141" r="2"/></g>
+    </g>
     <g class="story-wear story-cap">
       <path d="M347 162q8-30 32-42 31-15 58-4 19 8 35 29l11 12q-11 5-24-.5-9-5-17-13 6 11 10 22Q399 141 347 162Z" fill="url(#${prefix}story-hat)" stroke="#a66092" stroke-width="2.8"/>
       <path d="M368 134q21-20 46-18m27 28-6-10" stroke="#ffd0d0" stroke-width="2.3" fill="none" opacity=".74"/>
-      <path d="M348 158q48-23 103 0 6 5 4 14-1 4-6 4-48-20-99 0-4 1-5-4-2-7 3-14Z" fill="#ffe4d8" stroke="#bc82a6" stroke-width="2.1"/>
-      <circle cx="482" cy="157" r="12.5" fill="#ffe4d8" stroke="#c282a5" stroke-width="2.5"/>
+      <path d="M348 158q48-23 103 0 6 5 4 14-1 4-6 4-48-20-99 0-4 1-5-4-2-7 3-14Z" fill="color-mix(in srgb,var(--bh2,#fff) 60%,#ffbca8)" stroke="#bc82a6" stroke-width="2.1"/>
+      <circle cx="482" cy="157" r="12.5" fill="color-mix(in srgb,var(--bh2,#fff) 60%,#ffbca8)" stroke="#c282a5" stroke-width="2.5"/>
       <path d="M476 154q2-4 6-4" fill="none" stroke="#fff3e5" stroke-width="2"/>
     </g>
     <g class="story-wear story-beanie">
@@ -47,15 +74,23 @@
       <path d="M354 157q48-14 92 0 15 5 15 11-2 7-14 5-49-12-95 0-13 3-15-4 0-7 17-12Z" fill="var(--bh2,#e3c9c4)" stroke="#a77f9d" stroke-width="2.4"/>
       <path d="M347 166q50-15 101-1" fill="none" stroke="#fff0df" stroke-opacity=".68" stroke-width="1.8"/>
     </g>
-    <g class="story-wear story-scarf">
-      <path d="M350 231q50 15 92-1l6 13q-43 22-100 2Z" fill="#f4cea8" stroke="#ae7894" stroke-width="2.5"/>
-      <path d="m360 235-2 10m12-8-2 11m12-8-1 11m12-10v11m12-12 1 12m11-13 2 11m10-13 3 11m9-14 3 10" stroke="#ffebce" stroke-width="2.7"/>
+    <g class="story-wear story-scarf" stroke-linecap="round">
+      <path d="M359 227Q400 246 441 227C448 226 450 241 443 245Q400 262 357 245C350 241 352 226 359 227Z" fill="#efb58f" stroke="#99617e" stroke-width="2.3"/>
+      <path d="M358 231Q400 249 442 231L444 239Q400 257 356 239Z" fill="#ffdab1"/>
+      <path d="M361 232l-2 9m11-6-2 9m12-7-2 10m12-8-1 10m11-10v11m10-11 1 10m9-12 2 10m8-12 2 9m7-12 2 9" fill="none" stroke="#fff0d6" stroke-width="3"/>
+    </g>
+    <g class="story-wear story-bandana" stroke-linejoin="round">
+      <path d="M359 233Q346 224 341 231Q344 240 357 239Q346 242 347 252Q359 250 363 238Z" fill="#81afe8" stroke="#64689c" stroke-width="2"/>
+      <path d="M361 233Q400 246 439 233Q422 250 405 263Q400 267 395 263Q378 250 361 233Z" fill="#89bdf7" stroke="#606ba3" stroke-width="2"/>
+      <path d="M359 227Q400 246 441 227Q447 229 443 237Q400 256 357 237Q353 230 359 227Z" fill="#72a9eb" stroke="#636da7" stroke-width="2"/>
+      <path d="M362 231Q400 248 438 231" fill="none" stroke="#cce9ff" stroke-width="2"/>
+      <g fill="#f3fbff"><circle cx="370" cy="238" r="1.7"/><circle cx="384" cy="242" r="1.7"/><circle cx="400" cy="244" r="1.7"/><circle cx="416" cy="242" r="1.7"/><circle cx="430" cy="238" r="1.7"/><circle cx="391" cy="251" r="2"/><circle cx="409" cy="251" r="2"/><circle cx="400" cy="258" r="2"/></g>
     </g>
     <g data-layer="scarf"></g>
     <g data-layer="neck"></g>
     <g class="story-prop story-skis" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="505" cy="285" rx="25" ry="5" fill="#624767" opacity=".27"/>
-      <path d="M512 281v-85m-4 3h8m-8 71h8M482 281v-78m-4 3h8m-8 67h8" fill="none" stroke="var(--bi3,#786484)" stroke-width="2.2"/>
+      <path d="M483 284v-87m-4 3h8m-8 74h8M471 284v-82m-4 3h8m-8 69h8" fill="none" stroke="color-mix(in srgb,var(--bi3,#786484) 60%,#dfbbee)" stroke-width="2.5"/>
       <path d="M492 282v-104q0-12 5-18 5 6 5 18v104q-5 5-10 0Z" fill="var(--bi1,#ce9be3)" stroke="#785c81" stroke-width="2"/>
       <path d="M506 282v-99q0-12 5-18 5 7 5 18v99q-5 5-10 0Z" fill="var(--bi1,#ce9be3)" stroke="#785c81" stroke-width="2"/>
       <path d="M497 177v98m14-93v93" fill="none" stroke="var(--bi2,#f4cfc5)" stroke-width="2"/>
@@ -70,25 +105,7 @@
       <path d="M500 212q-12-8-7-11 4-2 7 2 4-4 7-2 5 4-7 11Z" fill="#fff3e9" style="opacity:var(--bi-pat-hearts,0)"/>
       <path d="M489 205q6-5 11 0t11 0m-21 58q5-5 10 0t10 0" fill="none" stroke="#fff3e9" stroke-width="2" style="opacity:var(--bi-pat-wave,0)"/>
     </g>
-    <g data-layer="item"></g>
-    <path class="story-item-join story-balloon-join" d="M448 191q8 24 3 44-5 17-11 30" fill="none" stroke="#ae91ae" stroke-width="1.6"/>
-    <g class="story-prop story-umbrella">
-      <path d="M482 76v183q0 12-10 12-9 0-9-8" fill="none" stroke="#594363" stroke-width="4.3"/>
-      <path d="M481 79v178" fill="none" stroke="#d7bbcf" stroke-width="1.6"/>
-      <g transform="translate(7 -10)">
-      <path d="M432 120q5-35 43-34 40 1 46 36-8-7-17-1-12-9-24-1-11-8-24-1-12-6-24 1Z" fill="var(--bi1,#ee8ca9)" stroke="var(--bi3,#9e627f)" stroke-width="2.25"/>
-      <path d="M457 118q6-23 18-31m7 32q0-22-7-32m28 33q-7-22-28-33" stroke="#fce4ec" stroke-opacity=".67" fill="none" stroke-width="1.45"/>
-      <path d="M475 86v-5" stroke="#775979" stroke-width="2.5"/>
-      <g fill="#fff1ed" style="opacity:var(--bi-pat-dots,0)">
-        <circle cx="446" cy="111" r="2"/><circle cx="462" cy="106" r="2.3"/><circle cx="471" cy="113" r="2"/>
-        <circle cx="489" cy="110" r="2.4"/><circle cx="504" cy="112" r="2.1"/>
-      </g>
-      <path d="M447 114q4-15 15-21m28 3q7 8 9 19" style="opacity:var(--bi-pat-stripes,0)" fill="none" stroke="#f7e6fb" stroke-width="3"/>
-      <g style="opacity:var(--bi-pat-hearts,0)" fill="#f3c7dd">
-        <path d="M461 113q-8-6-4-7 2-1 4 2 2-3 4-2 4 1-4 7Zm28-1q-8-6-4-7 2-1 4 2 2-3 4-2 4 1-4 7Z"/>
-      </g>
-      </g>
-    </g>
+
     <g class="story-prop story-suitcase">
       <ellipse cx="489" cy="286" rx="33" ry="5" fill="#684766" opacity=".3"/>
       <path d="M470 244v-13q0-5 5-5h19q5 0 5 5v13" stroke="#675576" stroke-width="3.8" fill="none"/>
@@ -100,17 +117,17 @@
     </g>
 
     <g class="story-prop story-cocoa">
-      <path d="M413 257q19-5 19 8-1 10-18 11" fill="none" stroke="#425675" stroke-width="6.8"/>
-      <path d="M413 257q19-5 19 8-1 10-18 11" fill="none" stroke="#9bc7ce" stroke-width="3.5"/>
-      <path d="M381.6 252.9h35.8l-3.1 24q-1 6-7.3 7h-16q-6-1-7-6Z" fill="var(--bi1,#74aebc)" stroke="#4d617e" stroke-width="2.5"/>
+      <path d="M413 257q19-5 19 8-1 10-18 11" fill="none" stroke="color-mix(in srgb,var(--bi2,#9bc7ce) 45%,#443058)" stroke-width="6.8"/>
+      <path d="M413 257q19-5 19 8-1 10-18 11" fill="none" stroke="var(--bi2,#9bc7ce)" stroke-width="3.5"/>
+      <path d="M381.6 252.9h35.8l-3.1 24q-1 6-7.3 7h-16q-6-1-7-6Z" fill="var(--bi1,#74aebc)" stroke="color-mix(in srgb,var(--bi2,#91c5cd) 45%,#443058)" stroke-width="2.5"/>
       <path d="m385.8 259 2.2 14" stroke="#c1ebdf" stroke-width="2.4" opacity=".72"/>
-      <ellipse cx="399.5" cy="253.2" rx="17.6" ry="4.9" fill="#b48b7d" stroke="#91c5cd" stroke-width="2.3"/>
+      <ellipse cx="399.5" cy="253.2" rx="17.6" ry="4.9" fill="#b48b7d" stroke="var(--bi2,#91c5cd)" stroke-width="2.3"/>
       <path d="M394 252q7-3 13 0-7 2-13 0Z" fill="#f3c7ac" opacity=".9"/>
       <path d="M398 276c-15-10-6-15 0-9 7-6 14-1 0 9Z" fill="#b5e3d3"/>
-      <path class="story-steam" d="M397 251q-4-4-.7-8m5.4 7q-2-3 0-6" fill="none" stroke="#ffeff0" stroke-opacity=".75" stroke-width="1.45"/>
+      <path class="story-steam" d="M408 251q-3-4 0-9m4 8q-2-3 0-6" fill="none" stroke="#ffeff0" stroke-opacity=".75" stroke-width="1.45"/>
     </g>
     <g class="story-prop story-mandarin">
-      <path d="M398 245q0-5 2-7 8-2 10 2-4 5-11 3" fill="#9bc38f" stroke="#5d876d" stroke-width="1.7"/>
+      <path d="M390 248q-5-3-7-8 9-2 13 5l1 2Z" fill="#9bc38f" stroke="#5d876d" stroke-width="1.7"/>
       <path d="M401 246q9-2 15 3 8 7 7 17-2 15-20 17-15 1-21-10-4-9 1-18 5-9 18-9Z" fill="#ffa95d" stroke="#ad653f" stroke-width="2.5"/>
       <path d="M389 258q3-5 9-6m-2 25q8 3 14-1" fill="none" stroke="#ffda99" stroke-width="2.4"/>
       <g fill="#e88a4e"><circle cx="410" cy="270" r="1"/><circle cx="404" cy="273" r="1"/><circle cx="411" cy="260" r=".9"/><circle cx="394" cy="265" r=".9"/></g>
@@ -124,8 +141,9 @@
       <path d="m417 248-1 8-2-1.6-2 2 1-8Z" fill="#e795b3"/>
     </g>
     <path class="story-paw story-paw-left" d="M352 251c5-3 12 .2 15 4.7 3 4.1 4 6.6 9 8.4 7.5 2.7 12.2 7.1 10.1 13.8-2 6.5-9.2 10.1-20.1 10.1-14.9 0-21.4-6.2-22.1-15.5-.8-8.7 1.6-17.5 8.1-21.5Z" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="2.6"/>
-    <path class="story-paw story-paw-right" d="M449 251c-5-3-12 .2-15 4.7-3 4.1-4 6.6-9 8.4-7.5 2.7-12.2 7.1-10.1 13.8 2 6.5 9.2 10.1 20.1 10.1 14.9 0 21.4-6.2 22.1-15.5.8-8.7-1.6-17.5-8.1-21.5Z" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="2.6"/>
-    <path class="story-paw-grasp story-paw-umbrella" d="M438 247c10-3 14-7 18-13 6-7 13-9 20-6 7 3 10 8 8 15-2 8-8 13-17 16-9 4-22 8-29 3-6-4-6-11 0-15Z" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="2.6"/>
+    <path class="story-item-join story-balloon-join" d="M496.5 169.5C490 201 470 206 461 247Q453 266 471 272Q478 275 471 281" fill="none" stroke="#f0c4e7" stroke-width="2.2"/>
+    <g data-layer="item"></g>
+    <path class="story-paw story-paw-right" fill="url(#${prefix}story-bear-fur)" stroke="var(--story-fur-edge)" stroke-width="2.6"/>
   </g>`;
   const scene = `
 <svg viewBox="0 0 640 325" role="img" aria-label="Рыжий котик и сиреневый мишка на подоконнике">
@@ -280,44 +298,106 @@
   }
 
   const layerTransforms = {
-    hat:'translate(307 114) scale(1.55 1.27)', eyes:'translate(308 125) scale(1.52 1.24)',
+    hat:'translate(307 114) scale(1.55 1.27)', eyes:'translate(294.5 124) scale(1.75 1.3)',
     scarf:'translate(307 144) scale(1.55 1.14)', neck:'translate(307 143) scale(1.55 1.15)',
-    bow:'translate(307 116) scale(1.55 1.25)', flower:'translate(307 116) scale(1.55 1.25)',
+    bow:'translate(307 123) scale(1.55 1.25)', flower:'translate(309 127) scale(1.55 1.25)',
     heart:'translate(316 145) scale(1.4 1.15)'
   };
+  // The lens centres on the source sprite are 46 and 74. On the window bear they are 375 and 424.
+  const frameFit = {
+    round:'translate(294.5 103) scale(1.75)',
+    star:'translate(294.5 128) scale(1.75 1.24)',
+    classic:'translate(294.5 121) scale(1.75 1.34)',
+    cat:'translate(294.5 121) scale(1.75 1.36)'
+  };
+  const hatFit = {
+    muffs:'translate(295.5 122) scale(1.73 1.38)',
+
+    sunhat:'translate(300 119) scale(1.66 1.42)',
+    beret:'translate(306 117) scale(1.55 1.31)'
+  };
+  // The paw is one silhouette. The handle sits behind it, never behind the torso.
+  const pawPose = {
+    rest:'M449 251c-5-3-12 .2-15 4.7-3 4.1-4 6.6-9 8.4-7.5 2.7-12.2 7.1-10.1 13.8 2 6.5 9.2 10.1 20.1 10.1 14.9 0 21.4-6.2 22.1-15.5.8-8.7-1.6-17.5-8.1-21.5Z',
+    umbrella:'M438 247c10-3 14-7 18-13 6-7 13-9 20-6 7 3 10 8 8 15-2 8-8 13-17 16-9 4-22 8-29 3-6-4-6-11 0-15Z',
+    balloon:'M433 246C445 246 448 234 460 234C473 234 479 247 470 258C459 271 437 275 427 266C420 260 423 248 433 246Z',
+  };
   const itemTransforms = {
-    balloon:'translate(336 105) scale(1.22 1.03)', candycane:'translate(342 154) scale(1.06 1.02)'
+    balloon:'translate(385 83) scale(1.22 1.03)', candycane:'rotate(23 429 265) translate(291.39 92) scale(1.65)'
   };
   function setLayer(container, part, key, transform) {
     const layer = container.querySelector('[data-layer="' + part + '"]');
     const current = key || '';
-    if (layer.dataset.wearing === current) return;
+    if (layer.dataset.wearing === current && layer.getAttribute('transform') === (transform || layerTransforms[part] || '')) return;
     layer.dataset.wearing = current;
     layer.setAttribute('transform',transform || layerTransforms[part] || '');
     layer.replaceChildren();
     if (!key) return;
     const prefix = 'var(--b-' + key + ',';
     const sprite = document.getElementById('bear');
-    const original = [...sprite.children].find(el => el.style?.opacity.includes(prefix));
+    const original = [...sprite.children].find(el => el.style?.opacity.replace(/^calc\(/,'').startsWith(prefix));
     if (!original) return;
     const piece = original.cloneNode(true);
     piece.style.opacity = '1';
     piece.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    if (key === 'item-candycane') {
+      piece.querySelector('[stroke-dasharray]').setAttribute('stroke-linecap','butt');
+      piece.querySelectorAll('path[d^="M83.4"]').forEach(p=>p.setAttribute('d','M83.4 112V85a5.6 5.6 0 0 1 11.2 0v2.8'));
+    }
+    if (key === 'glasses') {
+      piece.setAttribute('stroke-width','1.55');
+      piece.querySelectorAll('circle').forEach(lens => lens.setAttribute('r','7.25'));
+    }
+    if (part === 'balloon') {
+      const thread = piece.querySelector('path');
+      thread.setAttribute('stroke','#ceb6d3');
+      thread.setAttribute('stroke-width','1.55');
+    }
     if (part === 'item') piece.querySelectorAll('ellipse[cx="82"],path[d^="M79.4 102.8"]').forEach(el => el.remove());
     layer.append(piece);
+  }
+  // The chain follows the collar. The charm always keeps its own aspect ratio.
+  const charms = {
+    gold:'<path d="M0 8C-13 -1 -7 -10 0 -4C7 -10 13 -1 0 8Z" fill="url(#bwGold)" stroke="#ad731e" stroke-width="1.2"/><circle cx="-3.6" cy="-2" r="1.35" fill="white"/>',
+    silver:'<path d="M0 -8L2.6 -3L8 -2L4 2L5 8L0 5L-5 8L-4 2L-8 -2L-2.6 -3Z" fill="#cbd5ea" stroke="#747c9b" stroke-width="1.2"/><path d="M-4 -1L-1 -2L0 -5" fill="none" stroke="white" stroke-width="1.2"/>',
+    rose:'<path d="M-9 -2L-5 -7H5L9 -2L0 8Z" fill="#ec91c8" stroke="#fff4fa" stroke-width="1.3"/><path d="M-9 -2H9M-2 -7L-4 -2L0 8L4 -2L2 -7" fill="none" stroke="#fff4fa" stroke-width="1"/>'
+  };
+  function fitNeck(container,neck,item) {
+    const near=['book','mandarin','cocoa'].includes(item);
+    const jewel=charms[neck];
+    const layer=container.querySelector('[data-layer="neck"]');
+    if(!jewel) {
+      setLayer(container,'neck',neck==='none'?null:'neck-'+neck,near?'translate(316 153) scale(1.4 1.02)':layerTransforms.neck);
+    } else {
+      const metal={gold:'#eeb445',silver:'#bac8dd',rose:'#eba08d'}[neck];
+      const y=near?242:248;
+      layer.dataset.wearing='charm-'+neck;
+      layer.removeAttribute('transform');
+      layer.innerHTML=`<path d="M369 232Q400 ${2*y-232} 431 232" fill="none" stroke="${metal}" stroke-width="4"/><path d="M369 231Q400 ${2*y-233} 431 231" fill="none" stroke="#fff9ee" stroke-width="1.15" stroke-dasharray="2 4"/><g transform="translate(400 ${y+5}) scale(${near ? .82 : 1})">${jewel}</g>`;
+    }
+    for(const [id,k] of [['cocoa',.81],['mandarin',.76],['book',.83]]) {
+      const prop=container.querySelector('.story-'+id);
+      if(jewel && near) prop.setAttribute('transform',`translate(400 288) scale(${k}) translate(-400 -286)`);
+      else prop.removeAttribute('transform');
+    }
   }
   function apply(container = node, config = outfit) {
     if (!container || !config) return;
     const {hat,coat,scarf,eyes,neck,item,a} = config;
-    Object.assign(container.dataset,{hat,coat,scarf,eyes,neck,item});
-    setLayer(container, 'hat',!['none','santa','beanie','panama'].includes(hat) ? 'hat-' + hat : null);
-    setLayer(container, 'eyes',eyes === 'round' ? 'glasses' : eyes !== 'none' ? 'eyes-' + eyes : null);
-    setLayer(container, 'scarf',scarf !== 'none' && scarf !== 'snood' ? 'scarf-' + scarf : null);
-    setLayer(container, 'neck',neck !== 'none' ? 'neck-' + neck : null);
-    setLayer(container, 'item',itemTransforms[item] ? 'item-' + item : null,itemTransforms[item]);
+    Object.assign(container.dataset,{hat,coat,scarf,eyes,neck,item,fit:'244'});
+    container.querySelector('.story-paw-right').setAttribute('d',pawPose[item] || pawPose.rest);
+    setLayer(container, 'hat',!['none','santa','beanie','panama','nightcap'].includes(hat) ? 'hat-' + hat : null,hatFit[hat]);
+    setLayer(container, 'eyes',eyes === 'round' ? 'glasses' : eyes !== 'none' ? 'eyes-' + eyes : null,frameFit[eyes]);
+    setLayer(container, 'scarf',!['none','snood','bandana'].includes(scarf) ? 'scarf-' + scarf : null);
+    fitNeck(container,neck,item);
+    setLayer(container, 'balloon',item === 'balloon' ? 'item-balloon' : null,itemTransforms.balloon);
+    setLayer(container, 'item',item === 'candycane' ? 'item-candycane' : null,itemTransforms.candycane);
     setLayer(container, 'bow',hat === 'none' && a.bow ? 'bow' : null);
     setLayer(container, 'flower',hat === 'none' && a.flower ? 'flower' : null);
-    setLayer(container, 'heart',coat === 'none' && a.heart && item === 'none' && scarf !== 'bandana' ? 'heart' : null);
+    const patch = coat !== 'none' || neck !== 'none' || scarf === 'snood';
+    const visibleHeart = a.heart && !['book','mandarin','cocoa'].includes(item) && scarf !== 'bandana';
+    setLayer(container, 'heart',visibleHeart ? 'heart' : null,
+      patch ? 'translate(358 194) scale(.7 .77)' : layerTransforms.heart);
   }
 
   let portraitNumber = 0;
@@ -325,7 +405,7 @@
     const prefix = 'wardrobe-' + (++portraitNumber) + '-';
     const tall = ['umbrella', 'balloon'].includes(config.item);
     const wide = ['suitcase', 'skis', 'snowboard'].includes(config.item);
-    const viewBox = tall ? '300 59 241 242' : wide ? '319 97 208 205' : '304 97 192 205';
+    const viewBox = tall ? '303 53 254 254' : wide ? '319 97 208 205' : '304 97 192 205';
     const template = document.createElement('template');
     template.innerHTML = `<svg class="bear story-portrait" viewBox="${viewBox}" aria-hidden="true"
       data-portrait-light="${night ? 'night' : 'day'}" style="${style}"><defs>${bearDefs(prefix)}</defs>${bearArt(prefix)}</svg>`;
