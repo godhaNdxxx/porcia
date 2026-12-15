@@ -1,6 +1,6 @@
 /* Порция — офлайн-кэш. При обновлении файлов на сайте поменяй VERSION. */
-const VERSION = 'porcia-v46';
-const ASSETS = ['./', './index.html', './greet.js', './core.js', './app.js', './story-window.js', './story-window.css', './visual-style.js', './visual-style.css', './manifest.webmanifest',
+const VERSION = 'porcia-v47';
+const ASSETS = ['./jewels.js','./winter-trees.png','./crystals.png','./tree-1.mp4','./tree-2.mp4','./tree-3.mp4','./tree-4.mp4','./tree-5.mp4','./tree-6.mp4', './', './index.html', './greet.js', './core.js', './app.js', './story-window.js', './story-window.css', './visual-style.js', './visual-style.css', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

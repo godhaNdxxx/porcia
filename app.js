@@ -174,7 +174,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.25.0';
+  const APP_VER = '1.26.0';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -1033,11 +1033,16 @@ function offerPause(st,t){
   // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
   function cardJewel(id){return '<svg viewBox="0 0 24 24" width="28" height="28"><use href="#'+id+'"/></svg>'}
   const WHATS_NEW_BY = [
+    ['1.26.0', [
+      [cardJewel('moon-lilac'), 'Шесть ёлочек', 'Загляни в «Активность» и нажми на ёлочку. Можно выбрать любимую, поменять сердечки и добавить снежок.'],
+      [cardJewel('love-ruby'), 'Все цвета в шкатулке', 'В настройках открой «Стразики». Попробуй разные оттенки и выбери сердечки, кружочки или микс форм.'],
+      [cardJewel('moon-lilac'), 'Пять вкладок', 'Я убрал судоку и лишние блики со значков. Теперь внизу чуть просторнее.'],
+    ]],
     ['1.25.0', [
       [cardJewel('moon-lilac'), 'Минутка для тебя', 'Иногда я предложу подышать, потянуться или посидеть вместе в тишине.'],
       [cardJewel('love-ruby'), 'Маленькие победы', 'Лишнее нажатие больше не сбросит счётчик привычки. За успехи мы с котом порадуемся вместе с тобой!'],
       [cardJewel('moon-lilac'), 'Уют у окошка', 'На стекле появился иней. Я поправил облачко для фраз и навёл порядок в гардеробе.'],
-      [cardJewel('love-ruby'), 'Всё под лапкой', 'Сводка и тренировки стали компактнее, а для судоку я уже наточил карандаш.'],
+      [cardJewel('love-ruby'), 'Всё под лапкой', 'Сводка и тренировки стали компактнее.'],
     ]],
     ['1.24.5', [
       [cardJewel('love-ruby'), 'Две пушистые лапки', 'Теперь лапки с леденцом одинаковые. А сам леденец я берегу для тебя!'],
@@ -1142,7 +1147,7 @@ function offerPause(st,t){
     ]],
   ];
   const verNum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0);
-  const WN_NOTE = 'Соня, пусть день будет добрым. Мы с котиком уже греем для тебя плед 💜';
+  const WN_NOTE = 'Сонечка, я развесил сердечки, а котик проверил каждое лапкой. Пусть у тебя сегодня будет много поводов улыбнуться! 💜';
   // ---------- День рождения Сони: только 20 ноября 2026 (дата и возраст — BDAY в greet.js) ----------
   const BDAY_SEEN = 'porcia.bdaycard';
   const bdayToday = () => { const g = G(); return !!(g && g.bdayToday && g.bdayToday()); };
@@ -1294,7 +1299,7 @@ function offerPause(st,t){
   }
 
   // ---------- Анимация переходов ----------
-  const TAB_ORDER = ['today', 'act', 'body', 'habits', 'diary', 'sudoku', 'more'];
+  const TAB_ORDER = ['today', 'act', 'body', 'habits', 'diary', 'more'];
   // «Вес и замеры» открывается из «Активности», поэтому подсвечивается её вкладка
   const TAB_OF = { body: 'act' };
   const ANIM = ['from-r', 'from-l', 'day-r', 'day-l'];
@@ -1321,7 +1326,6 @@ function offerPause(st,t){
     if (ui.view === 'today') renderToday();
     else if (ui.view === 'diary') renderDiary();
     else if (ui.view === 'act') renderAct();
-    else if (ui.view === 'sudoku') renderSudoku();
     else if (ui.view === 'body') renderBody();
     else if (ui.view === 'habits') renderHabits();
     else renderMore();
@@ -1816,7 +1820,7 @@ function offerPause(st,t){
 
   // ---------- Настройки ----------
   function renderMore() {
-    gemPrefs();
+    gemPrefs();winterJewels?.updateJewelSettings();
     const L = currentLimitEntry();
     const b = baseline();
     $('#setLimit').innerHTML = `<h2>Лимит калорий</h2>
@@ -2465,6 +2469,10 @@ function offerPause(st,t){
     habitGemColors(ws0, addDays(ws0, 6)).forEach(c => gemsHtml.push(gemC(c)));
     for (let i = bearGems(ws0, addDays(ws0, 6)); i > 0; i--) gemsHtml.push(gemC('-candy'));
     if (S.gift124 && weekStart(S.gift124)===ws0) gemsHtml.unshift(gemC('-present'));
+    if(winterJewels?.ready){
+      let slot=0;
+      for(let i=0;i<gemsHtml.length;i++)if(!gemsHtml[i].includes('#gem-present'))gemsHtml[i]=stone(winterJewels.paletteStone(slot++),'gem');
+    }
     const shown = Math.min(gemsHtml.length, 14);
     const card = $('#actGems');
     card.innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#${jewelId()}"/></svg>
@@ -2476,7 +2484,8 @@ function offerPause(st,t){
       card.classList.toggle('has-winter-tree',show);
       if (show) {
         const colors = treeGemColors();
-        window.PorciaVisual.updateTree(card,colors,previousTreeTotal != null && total > previousTreeTotal,
+        if(winterJewels?.ready)winterJewels.mountPine(card,colors);
+        else window.PorciaVisual.updateTree(card,colors,previousTreeTotal != null && total > previousTreeTotal,
           () => window.PorciaVisual.showTree(colors,openSheet));
       }
       previousTreeTotal = total;
@@ -2849,147 +2858,6 @@ function offerPause(st,t){
     draw();
   }
 
-  // ---------- Судоку ----------
-  const SDK_DIFF = [['easy', 'Лёгкий', 38], ['medium', 'Средний', 31], ['hard', 'Сложный', 26]];
-  const SDK_NAME = { easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный' };
-  const RW = i => (i / 9) | 0, CL = i => i % 9, BX = i => ((RW(i) / 3) | 0) * 3 + ((CL(i) / 3) | 0);
-  const PEERS = [];
-  for (let i = 0; i < 81; i++) { const p = []; for (let j = 0; j < 81; j++) if (j !== i && (RW(j) === RW(i) || CL(j) === CL(i) || BX(j) === BX(i))) p.push(j); PEERS.push(p); }
-  const bitCount = m => { let c = 0; while (m) { m &= m - 1; c++; } return c; };
-  function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  // Решатель с битовыми масками: считает решения до limit, запоминает первое
-  function sdkSolve(grid, limit, random) {
-    const g = grid.slice(); const rows = Array(9).fill(0), cols = Array(9).fill(0), boxes = Array(9).fill(0);
-    for (let i = 0; i < 81; i++) if (g[i]) { const b = 1 << g[i]; if ((rows[RW(i)] | cols[CL(i)] | boxes[BX(i)]) & b) return { count: 0 }; rows[RW(i)] |= b; cols[CL(i)] |= b; boxes[BX(i)] |= b; }
-    let count = 0, first = null;
-    (function rec() {
-      let best = -1, mask = 0, cnt = 10;
-      for (let i = 0; i < 81; i++) if (!g[i]) {
-        const m = ~(rows[RW(i)] | cols[CL(i)] | boxes[BX(i)]) & 0x3FE; const c = bitCount(m);
-        if (c < cnt) { cnt = c; best = i; mask = m; if (c <= 1) break; }
-      }
-      if (best < 0) { count++; if (!first) first = g.slice(); return; }
-      if (!mask) return;
-      const ds = []; for (let d = 1; d <= 9; d++) if (mask & (1 << d)) ds.push(d);
-      if (random) shuffleArr(ds);
-      const r = RW(best), c = CL(best), x = BX(best);
-      for (const d of ds) {
-        const b = 1 << d; g[best] = d; rows[r] |= b; cols[c] |= b; boxes[x] |= b;
-        rec();
-        g[best] = 0; rows[r] &= ~b; cols[c] &= ~b; boxes[x] &= ~b;
-        if (count >= limit) return;
-      }
-    })();
-    return { count, first };
-  }
-  function sdkGenerate(diff) {
-    const target = (SDK_DIFF.find(d => d[0] === diff) || SDK_DIFF[0])[2];
-    const sol = sdkSolve(Array(81).fill(0), 1, true).first;
-    const pz = sol.slice(); let clues = 81;
-    for (const i of shuffleArr([...Array(41).keys()])) {
-      if (clues <= target) break;
-      const j = 80 - i; const a = pz[i], b = pz[j];
-      pz[i] = 0; pz[j] = 0;
-      if (sdkSolve(pz, 2, false).count !== 1) { pz[i] = a; pz[j] = b; } else clues -= i === j ? 1 : 2;
-    }
-    // Добиваем до нужного числа подсказок по одной клетке
-    for (const i of shuffleArr([...Array(81).keys()])) {
-      if (clues <= target) break;
-      if (!pz[i]) continue;
-      const a = pz[i]; pz[i] = 0;
-      if (sdkSolve(pz, 2, false).count !== 1) pz[i] = a; else clues--;
-    }
-    return { diff, puzzle: pz.join(''), solution: sol.join(''), vals: pz.join(''), notes: Array(81).fill(0), elapsed: 0, hints: 0, done: false, check: S.sudoku ? S.sudoku.check !== false : true };
-  }
-  const sdkUndo = [];
-  let sdkSel = -1, sdkNotes = false, sdkTimer = null, sdkSaveTick = 0;
-  const fmtTime = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  function sdkSetVal(i, v) { const g = S.sudoku; g.vals = g.vals.slice(0, i) + v + g.vals.slice(i + 1); }
-  function sdkStats() { if (!S.sudokuStats) S.sudokuStats = { solved: {}, best: {} }; return S.sudokuStats; }
-
-  function sdkTimerSync() {
-    const run = ui.view === 'sudoku' && S.sudoku && !S.sudoku.done && document.visibilityState === 'visible';
-    if (run && !sdkTimer) sdkTimer = setInterval(() => {
-      if (!S.sudoku || S.sudoku.done) return;
-      S.sudoku.elapsed++; const t = $('#sdkTime'); if (t) t.textContent = fmtTime(S.sudoku.elapsed);
-      if (++sdkSaveTick % 10 === 0) save();
-    }, 1000);
-    if (!run && sdkTimer) { clearInterval(sdkTimer); sdkTimer = null; save(); }
-  }
-
-  function renderSudoku() {
-    const g = S.sudoku;
-    if (!g) {
-      $('#sdkBoard').innerHTML = `${'<div class="school">'+wardrobePortrait({...bearCfg(),eyes:'round',hat:'beret',item:'book',neck:'none',scarf:'none'})+'</div><div style="text-align:center">Выбери сложность — и поехали.</div>'}<div class="chips" style="justify-content:center;margin-top:12px">${SDK_DIFF.map(([k, n]) => `<button class="btn ghost" data-act="sdk-new" data-d="${k}">${n}</button>`).join('')}</div>`;
-      $('#sdkStats').innerHTML = sdkStatsHtml(); return;
-    }
-    const sel = sdkSel, selV = sel >= 0 ? +g.vals[sel] : 0;
-    const cells = [];
-    for (let i = 0; i < 81; i++) {
-      const v = +g.vals[i], given = g.puzzle[i] !== '0';
-      const cls = ['sc'];
-      if (given) cls.push('given'); else if (v) cls.push('mine');
-      if (i === sel) cls.push('sel');
-      else if (sel >= 0 && (RW(i) === RW(sel) || CL(i) === CL(sel) || BX(i) === BX(sel))) cls.push('peer');
-      if (v && selV && v === selV && i !== sel) cls.push('same');
-      if (v && !given) {
-        const wrong = g.check !== false ? v !== +g.solution[i] : PEERS[i].some(j => +g.vals[j] === v);
-        if (wrong) cls.push('bad');
-      }
-      let inner = '';
-      if (v) inner = v;
-      else if (g.notes[i]) { inner = '<span class="nt">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<i>${g.notes[i] & (1 << d) ? d : ''}</i>`).join('') + '</span>'; }
-      cells[i] = (`<button class="${cls.join(' ')}" data-act="sdk-cell" data-i="${i}" aria-label="Ряд ${RW(i) + 1}, столбец ${CL(i) + 1}${v ? ', ' + v : ', пусто'}">${inner}</button>`);
-    }
-    const counts = Array(10).fill(0); for (const ch of g.vals) counts[+ch]++;
-    $('#sdkBoard').innerHTML = `<div class="sdkhead"><span class="chip-state">${SDK_NAME[g.diff]}</span><span class="num sdktime" id="sdkTime">${fmtTime(g.elapsed)}</span><button class="linkbtn" data-act="sdk-newmenu">Новая игра</button></div>
-      <div class="sdkgrid" role="grid" aria-label="Поле судоку">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(bx => `<div class="sbox">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => cells[(((bx / 3) | 0) * 3 + ((k / 3) | 0)) * 9 + (bx % 3) * 3 + (k % 3)]).join('')}</div>`).join('')}</div>
-      <div class="sdktools">
-        <button class="tool" data-act="sdk-undo" ${sdkUndo.length ? '' : 'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Отменить</button>
-        <button class="tool" data-act="sdk-erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H9l-5-5 10-10 7 7-6 6"/><path d="M7 12l6 6"/></svg>Стереть</button>
-        <button class="tool ${sdkNotes ? 'on' : ''}" data-act="sdk-notes" aria-pressed="${sdkNotes}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Заметки</button>
-        <button class="tool" data-act="sdk-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Подсказка</button>
-      </div>
-      <div class="numpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="nk" data-act="sdk-num" data-d="${d}" ${counts[d] >= 9 ? 'disabled' : ''}><b>${d}</b><small>${9 - counts[d] > 0 ? 9 - counts[d] : ''}</small></button>`).join('')}</div>
-      <div class="chips" style="margin-top:12px"><button class="seg" data-act="sdk-check" aria-pressed="${g.check !== false}">Подсвечивать ошибки</button>${g.hints ? `<span class="tiny muted">Подсказок: ${g.hints}</span>` : ''}</div>`;
-    $('#sdkStats').innerHTML = sdkStatsHtml();
-    sdkTimerSync();
-  }
-  function sdkStatsHtml() {
-    const st = sdkStats();
-    if (!Object.values(st.solved).some(Boolean)) return '<div class="firstgame">'+gemC('-lilac')+'<div><b>Давай начнём вместе?</b><div class="small muted">Первый рекорд появится здесь, когда решишь судоку.</div></div></div>';
-    const rows = SDK_DIFF.map(([k, n]) => `<div class="li"><span>${n}</span><span class="small muted num">решено ${st.solved[k] || 0}${st.best[k] ? '  лучшее ' + fmtTime(st.best[k]) : ''}</span></div>`).join('');
-    return `<h2>Статистика</h2><div class="list">${rows}</div>`;
-  }
-  function sdkPlace(d) {
-    const g = S.sudoku; const i = sdkSel;
-    if (!g || g.done || i < 0 || g.puzzle[i] !== '0') return;
-    sdkUndo.push({ vals: g.vals, notes: g.notes.slice() });
-    if (sdkNotes) {
-      if (+g.vals[i]) return;
-      g.notes[i] ^= 1 << d;
-    } else {
-      sdkSetVal(i, +g.vals[i] === d ? 0 : d);
-      g.notes[i] = 0;
-      if (+g.vals[i]) PEERS[i].forEach(j => { g.notes[j] &= ~(1 << d); });
-    }
-    if (sdkUndo.length > 200) sdkUndo.shift();
-    save(); sdkCheckWin(); renderSudoku();
-  }
-  function sdkCheckWin() {
-    const g = S.sudoku;
-    if (g.vals !== g.solution || g.done) return;
-    g.done = true;
-    const st = sdkStats();
-    st.solved[g.diff] = (st.solved[g.diff] || 0) + 1;
-    const best = st.best[g.diff]; const record = !g.hints && (!best || g.elapsed < best);
-    if (record) st.best[g.diff] = g.elapsed;
-    save(); sdkTimerSync();
-    if(!calm())setTimeout(()=>{if($('#sheet .hero')) party('')},350);setTimeout(() => openSheet(`<div class="hero">${bearSvg()}<h2>Судоку решено!</h2></div>
-      <p class="small" style="margin:0">${SDK_NAME[g.diff]} уровень за <b class="num">${fmtTime(g.elapsed)}</b>${g.hints ? `, подсказок: ${g.hints}` : ''}.${record ? ' Это новый рекорд!' : ''}</p>
-      <div class="stack">${SDK_DIFF.map(([k, n]) => `<button class="btn ${k === g.diff ? '' : 'ghost'} block" data-act="sdk-new" data-d="${k}">Ещё одну  ${n}</button>`).join('')}<button class="btn plain block" data-act="sheet-close">Полюбоваться</button></div>`), 250);
-  }
-
   // ---------- Тост ----------
   let toastTimer = null;
   function toast(msg, undo, shiny) {
@@ -3270,8 +3138,8 @@ function offerPause(st,t){
     import() { $('#importFile').value = ''; $('#importFile').click(); },
     wipe() { ui.delArm = 'all'; renderMore(); },
     'wipe-cancel'() { ui.delArm = null; renderMore(); },
-    'wipe-confirm'() { try { localStorage.removeItem(AI_STORE); } catch (e) { /* нет доступа */ } clearPhoto(); S = blank(); S.settings.onboarded = true; ui.delArm = null; save(); ui.draft = []; $('#food').value = ''; bearApply(); render(); toast('Все данные удалены'); },
-    'import-confirm'() { const d = $('#sheet')._import; if (!d) return; S = Object.assign(blank(), d, { settings: Object.assign(blank().settings, d.settings || {}) }); save(); closeSheet(); bearApply(); render(); toast('Данные восстановлены'); },
+    'wipe-confirm'() { try { localStorage.removeItem(AI_STORE); } catch (e) { /* нет доступа */ } clearPhoto(); S = blank(); S.settings.onboarded = true; winterJewels?.restore(); ui.delArm = null; save(); ui.draft = []; $('#food').value = ''; bearApply(); render(); toast('Все данные удалены'); },
+    'import-confirm'() { const d = $('#sheet')._import; if (!d) return; S = Object.assign(blank(), d, { settings: Object.assign(blank().settings, d.settings || {}) }); winterJewels?.restore(); save(); closeSheet(); bearApply(); render(); toast('Данные восстановлены'); },
   };
 
 
@@ -3377,49 +3245,6 @@ function offerPause(st,t){
     analyzePhoto();
   });
 
-
-  Object.assign(actions, {
-    'sdk-new'(b) {
-      closeSheet();
-      $('#sdkBoard').innerHTML = '<div class="empty"><span class="spin"></span> Собираю поле…</div>';
-      setTimeout(() => { S.sudoku = sdkGenerate(b.dataset.d); sdkUndo.length = 0; sdkSel = -1; sdkNotes = false; save(); renderSudoku(); }, 30);
-    },
-    'sdk-newmenu'() {
-      openSheet(`<h2>Новая игра</h2><p class="small muted" style="margin:0">Текущая партия${S.sudoku && !S.sudoku.done ? ' не решена и' : ''} будет заменена.</p>
-        <div class="stack">${SDK_DIFF.map(([k, n]) => `<button class="btn ghost block" data-act="sdk-new" data-d="${k}">${n}</button>`).join('')}<button class="btn plain block" data-act="sheet-close">Отмена</button></div>`);
-    },
-    'sdk-cell'(b) { sdkSel = +b.dataset.i; renderSudoku(); },
-    'sdk-num'(b) { sdkPlace(+b.dataset.d); },
-    'sdk-erase'() {
-      const g = S.sudoku; const i = sdkSel; if (!g || g.done || i < 0 || g.puzzle[i] !== '0') return;
-      sdkUndo.push({ vals: g.vals, notes: g.notes.slice() }); sdkSetVal(i, 0); g.notes[i] = 0; save(); renderSudoku();
-    },
-    'sdk-undo'() { const g = S.sudoku; const u = sdkUndo.pop(); if (!g || !u || g.done) return; g.vals = u.vals; g.notes = u.notes; save(); renderSudoku(); },
-    'sdk-notes'() { sdkNotes = !sdkNotes; renderSudoku(); },
-    'sdk-check'() { const g = S.sudoku; if (!g) return; g.check = g.check === false; save(); renderSudoku(); },
-    'sdk-hint'() {
-      const g = S.sudoku; if (!g || g.done) return;
-      let i = sdkSel;
-      if (i < 0 || g.puzzle[i] !== '0' || g.vals[i] === g.solution[i]) {
-        const empty = []; for (let k = 0; k < 81; k++) if (g.vals[k] !== g.solution[k]) empty.push(k);
-        if (!empty.length) return; i = empty[Math.random() * empty.length | 0];
-      }
-      sdkUndo.push({ vals: g.vals, notes: g.notes.slice() });
-      const d = +g.solution[i]; sdkSetVal(i, d); g.notes[i] = 0; PEERS[i].forEach(j => { g.notes[j] &= ~(1 << d); });
-      g.hints++; sdkSel = i; save(); sdkCheckWin(); renderSudoku();
-    },
-  });
-  document.addEventListener('keydown', ev => {
-    if (ui.view !== 'sudoku' || !S.sudoku || !$('#backdrop').hidden || ev.target.matches('input, textarea')) return;
-    if (/^[1-9]$/.test(ev.key)) { sdkPlace(+ev.key); ev.preventDefault(); }
-    else if (ev.key === 'Backspace' || ev.key === 'Delete' || ev.key === '0') { actions['sdk-erase'](); ev.preventDefault(); }
-    else if (ev.key.startsWith('Arrow') && sdkSel >= 0) {
-      const r = RW(sdkSel), c = CL(sdkSel);
-      const nr = ev.key === 'ArrowUp' ? (r + 8) % 9 : ev.key === 'ArrowDown' ? (r + 1) % 9 : r;
-      const nc = ev.key === 'ArrowLeft' ? (c + 8) % 9 : ev.key === 'ArrowRight' ? (c + 1) % 9 : c;
-      sdkSel = nr * 9 + nc; renderSudoku(); ev.preventDefault();
-    }
-  });
 
   async function exportData() {
     const json = JSON.stringify({ app: 'porcia', v: 1, exported: new Date().toISOString(), data: S });
@@ -3563,7 +3388,7 @@ function offerPause(st,t){
   document.addEventListener('click', ev => {
     const tab = ev.target.closest('.tab');
     if (tab && tab.dataset.tab === 'today' && ui.view !== 'today') setTimeout(() => bearMaybe(false), 450);
-    if (tab) { ui.view = tab.dataset.tab; setTimeout(sdkTimerSync, 0); ui.delArm = null; if ((ui.view === 'today' || ui.view === 'act') && ui.followToday) ui.day = today(); render(); window.scrollTo(0, 0); return; }
+    if (tab) { ui.view = tab.dataset.tab; ui.delArm = null; if ((ui.view === 'today' || ui.view === 'act') && ui.followToday) ui.day = today(); render(); window.scrollTo(0, 0); return; }
     if (sheetClosing() && ev.target.closest('#backdrop')) return;
     if (ev.target === $('#backdrop')) { closeSheet(); return; }
     const b = ev.target.closest('[data-act]');
@@ -3706,7 +3531,7 @@ function offerPause(st,t){
   // После полуночи «Сегодня» переключается на новый день
   let bearHiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
-    sdkTimerSync();
+
     if (document.visibilityState === 'hidden') bearHiddenAt = Date.now();
     if (document.visibilityState === 'visible') {
       const away = bearHiddenAt ? Date.now() - bearHiddenAt : 0;
@@ -3725,9 +3550,10 @@ function offerPause(st,t){
   const stone=(id,cl='')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}" width="24" height="24"/></svg>`;
   function gemShape(){return cuts.includes(S.settings.gemShape)?S.settings.gemShape:'heart'}
   function jewelId(c='',i=GEM_COLORS.indexOf(c)){
+    if(winterJewels?.ready&&c!=='-present')return winterJewels.paletteStone(i);
     return c==='-present'?'gem-present':(gemShape()==='heart'?'love':gemShape()==='classic'?'orb':forms[Math.max(0,i)%forms.length])+c;
   }
-  window.PorciaJewel={id:jewelId,label:(c,i)=>c==='-present'?'Подарок от мишки':names[forms.indexOf(jewelId('',i))]};
+  window.PorciaJewel={id:jewelId,label:(c,i)=>c==='-present'?'Подарок от мишки':names[gemShape()==='heart'?0:gemShape()==='classic'?7:i%8]};
   function gemPrefs(){
     const shape=gemShape();
     let card=$('#setGems');
@@ -3739,7 +3565,7 @@ function offerPause(st,t){
     const label=labels[cuts.indexOf(shape)];
     if(card.dataset.current===shape)return;
     card.dataset.current=shape;card.querySelector('.setting-value').textContent=label;
-    card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cut===shape)));
+    card.querySelectorAll('[data-cut]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cut===shape)));
     card.querySelector('.samples').innerHTML=forms.map((form,i)=>stone((shape==='mix'?form:shape==='heart'?'love':'orb')+['-ruby','-aqua','-peach','-lilac','-candy','-peri','-gold','-mint'][i])).join('');
   }
   function gift(){
@@ -3823,9 +3649,7 @@ one('#setBear .look .story-portrait',pic=>{
  if(pic.dataset.item==='umbrella')q('.story-umbrella',pic).setAttribute('transform','translate(477 246) rotate(5) scale(.9) translate(-477 -246)')
 })
 one('#setBear .look:first-child',el=>{el.parentNode.insertAdjacentHTML('beforebegin','<div class="tiny muted" style="margin:8px 0">'+(q('.look[data-match=true]')?'Выбран образ «'+q('.look[data-match=true] .look-name').textContent+'»':'Свой образ')+'</div>')})
-one('.firstgame > div',e=>{e.innerHTML='<b>Твоё лучшее время</b><div class="small muted">Сыграй без подсказок, чтобы установить рекорд.</div>'})
 one('#v-more>.card>h2:first-child',h=>{let k=h.parentElement.id,paths={setLimit:'M20 12a8 8 0 1 1-8-8v8z M15 3v6h6q-1-5-6-6',setProtein:'M3 19V9h4v10zM10 19V4h4v15zM17 19v-7h4v7z',setWater:'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13Z',setAct:'M2 12h5l3-7 4 14 3-7h5',setXmas:'M12 2 5 11h3l-5 7h18l-5-7h3zM12 18v4',setBear:'M5 9Q0 3 6 3l3 2h6l3-2q6 0 1 6a8 8 0 1 1-14 0M9 12h.1M15 12h.1M11 15h2',setLook:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',setBackup:'M4 13v6h16v-6M12 3v12m-5-5 5 5 5-5',setFoods:'M6 3v18M3 3v6h6V3M18 21V3q-7 7 0 10'};h.insertAdjacentHTML('afterbegin','<svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+(paths[k]||'M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2Z')+'"/></svg>')})
-one('.tab svg',e=>svg(e,'<path d="M6 9Q9 5 14 6" fill="none" stroke="#fff" opacity=".82" stroke-width="1.6" stroke-linecap="round"/>'))
 if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setTimeout(smile,260);happyDay=''}
 }
 
@@ -3837,7 +3661,7 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
     const observer = new MutationObserver(records => {
       if(records.some(r => r.type==='attributes' || [...r.addedNodes].some(n => n.nodeType===1))) scheduleRefresh();
     });
-    for(const node of document.querySelectorAll('#v-today,#v-act,#v-more,#v-habits,#v-diary,#sdkBoard,#sdkStats,#sheet,.tabbar')){
+    for(const node of document.querySelectorAll('#v-today,#v-act,#v-more,#v-habits,#v-diary,#sheet,.tabbar')){
       observer.observe(node,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
     }
     document.addEventListener('click',e=>{
@@ -3847,6 +3671,7 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
     return scheduleRefresh;
   })();
 
+  const winterJewels=window.initJewels?.({getSettings:()=>S.settings,view:()=>ui.view,save,openSheet,renderGems,treeGemColors,gemsTotal,gemPrefs,stone,jewelId,names,gemShape});
   // ---------- Запуск ----------
   { const v = $('#appVer'); if (v) v.textContent = 'Порция  версия ' + APP_VER; }
   if (!S.settings.gemV2) { S.settings.gemV2 = Date.now(); save(); } // с этого момента у новых стразиков 14 расцветок
