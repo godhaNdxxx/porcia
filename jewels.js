@@ -88,7 +88,7 @@ function snowBank(n){
  }
  return [ground.canvas,front.canvas]
 }
-const banks=trees.map((_,n)=>snowBank(n))
+const banks=[]
 // Feather the original video into the bank above the old oval shadow.
 // The base of each trunk disappears behind the white ridge.
 function trunkMask(n){
@@ -108,10 +108,12 @@ function trunkMask(n){
  mask.putImageData(pixels,0,0)
  return mask.canvas
 }
-const masks=trees.map((_,n)=>trunkMask(n)),layer=canvas(512)
+const masks=[],layer=canvas(512)
 function groundTree(ctx,n,tree,size){
  ctx.clearRect(0,0,size,size)
  if(!state.snow){ctx.drawImage(tree,0,0,size,size);return}
+ masks[n]??=trunkMask(n)
+ banks[n]??=snowBank(n)
  layer.globalCompositeOperation='copy'
  layer.drawImage(tree,0,0)
  layer.globalCompositeOperation='destination-in'
@@ -138,20 +140,42 @@ function tonePreview(n,i){
 
 
 function canvas(w,h=w){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})}
+// A decoded MP4 and the PNG fallback can have different RGB backgrounds.
+// Both top corners are empty in all six 512px trees, even during sparkles.
+function treeMatte(a){
+ const samples=[[],[],[]]
+ for(let row=8;row<144;row+=12){
+  for(let col=8;col<72;col+=8){
+   for(const x of [col,511-col]){
+    const i=(row*512+x)*4
+    for(let c=0;c<3;c++)samples[c].push(a[i+c])
+   }
+  }
+ }
+ return samples.map(channel=>channel.sort((a,b)=>a-b)[channel.length>>1])
+}
 function unmatte(im,gem=false){
  let a=im.data
+ const [br,bg,bb]=gem?[46,29,59]:treeMatte(a)
  for(let i=0;i<a.length;i+=4){
-  let r=a[i],g=a[i+1],b=a[i+2],x=r-46,y=g-29,z=b-59,k=Math.max(Math.abs(x),Math.abs(y),Math.abs(z))
-  let t=Math.min(1,Math.max(0,(k-(gem?18:8))/(gem?60:41)))
+  let x=a[i]-br,y=a[i+1]-bg,z=a[i+2]-bb,k=Math.max(Math.abs(x),Math.abs(y),Math.abs(z))
+  if(k<=(gem?18:10)){a[i+3]=0;continue}
+  let t=Math.min(1,(k-(gem?18:10))/(gem?60:39))
   if(!gem){
    const line=i>>11
    if(line>483)t*=Math.max(0,(495-line)/12)
-   const alpha=Math.max(x/209,y/226,z/196,-x/46,-y/29,-z/59)
+   const alpha=Math.max(x/(255-br),y/(255-bg),z/(255-bb),-x/br,-y/bg,-z/bb)
    const lum=Math.max(0, Math.min(1,(k-8)/165))
    const protect=Math.max(0,Math.min(1,(line-72)/44))*Math.max(0,Math.min(1,(line*.47-Math.abs(((i>>2)&511)-256))/28))
    t=Math.min(t,Math.max(lum,alpha*(.8+protect*.24),protect*Math.min(1,(k-8)/70)))
   }else if(k<95)t=Math.min(t,Math.max(0,(k-18)/104))
-  if(t>0&&t<1){a[i]=46+x/t;a[i+1]=29+y/t;a[i+2]=59+z/t}
+  if(t>0&&t<1){a[i]=br+x/t;a[i+1]=bg+y/t;a[i+2]=bb+z/t}
+  if(!gem){
+   // Fade only the outer margin, after colour recovery so it cannot brighten.
+   const col=(i>>2)&511,row=i>>11
+   const rim=Math.min(1,col/16,(511-col)/16,row/(k>150?3:24))
+   t*=rim*rim*(3-2*rim)*Math.min(1,(k-10)/10)
+  }
   a[i+3]*=t
  }
  return im
@@ -162,7 +186,7 @@ function sprite(i){
  return g
 }
 function key(g){g.putImageData(unmatte(g.getImageData(0,0,512,512)),0,0);return g.canvas}
-function loadAssets(){
+async function loadAssets(){
  for(let row=0;row<6;row++){
   let set=[]
   for(let col=0;col<8;col++){
@@ -175,6 +199,8 @@ function loadAssets(){
   let g=sprite(row),s=canvas(152)
   groundTree(s,row,key(g),152)
   thumbs.push(s.canvas.toDataURL())
+  // Give taps and the entrance animation a chance to paint between sprite rows.
+  await new Promise(resolve=>setTimeout(resolve,0))
  }
 }
 function heartPath(c,x,y,w,h){
@@ -221,19 +247,18 @@ function release(){
  movieUrl='';selected=-1
 }
 function paint(){
- const dest=[...document.querySelectorAll('canvas.pine')].filter(el=>el.offsetWidth)
- if(!dest.length||!ready)return
+ if(!current?.isConnected||!current.offsetWidth||!ready)return
  const n=state.tree
  g.clearRect(0,0,512,512)
  if(selected===n&&movie?.readyState>=2)g.drawImage(movie,0,0,512,512)
  else g.drawImage(sprite(n).canvas,0,0)
  styleTree(g,n,state.tint);key(g)
- dest.forEach(el=>groundTree(el.getContext('2d'),n,g.canvas,512))
+ groundTree(current.getContext('2d'),n,g.canvas,512)
 }
 function tick(t){
  frame=0
  if(!visible||!animates()||document.hidden||!movie||movie.paused)return
- if(t-beat>=45){beat=t;paint()}
+ if(t-beat>=40){beat=t;paint()}
  frame=requestAnimationFrame(tick)
 }
 async function playback(){
@@ -264,7 +289,7 @@ const watch=new IntersectionObserver(entries=>{
 })
 let current=null
 function observe(){
- let next=document.querySelector('.pine-sheet canvas')||document.querySelector('#actGems canvas.pine')
+ const next=$('#backdrop:not(.closing) .pine-sheet canvas')||$('#actGems canvas.pine')
  if(next!==current){
   watch.disconnect();current=next;visible=false
   if(next)watch.observe(next)
@@ -272,7 +297,10 @@ function observe(){
  }
  paint()
 }
-motion.addEventListener?.('change',playback)
+motion.addEventListener?.('change',()=>{
+ document.querySelectorAll('.pine-switches [data-prop=paused]').forEach(b=>b.hidden=motion.matches)
+ playback()
+})
 document.addEventListener('visibilitychange',playback)
 window.addEventListener('pagehide',release)
 window.addEventListener('pageshow',playback)
@@ -295,17 +323,27 @@ function select(k,i){
  settings.jewels={tree,tint,pal,batch,snow,paused}
  settings.gemShape=state.cut
  save()
- if(k!=='snow'&&k!=='paused')installJewels()
- if(document.querySelector('.pine-sheet'))pineSheet(treeGemColors())
- else if(view()==='more'){gemPrefs();updateJewelSettings()}
- if(view()==='act')renderGems()
+ if(k==='cut'||k==='pal'||k==='batch'||((k==='tree'||k==='tint')&&state.pal===6))installJewels()
+ const wrap=$('.pine-sheet')
+ if(wrap){
+  wrap.querySelector('h2').textContent=trees[state.tree]
+  $('#sheet').setAttribute('aria-label',trees[state.tree])
+  $('#actGems .new-pine')?.setAttribute('aria-label',pineLabel())
+  wrap.querySelector('.tone-name').textContent=tintNames[state.tint+1]
+  refreshControls(wrap)
+  paint()
+ }else if(view()==='more'){
+  gemPrefs()
+  if(k==='snow'||k==='paused')refreshControls($('.jewel-colors'))
+  else updateJewelSettings()
+ }else if(view()==='act')renderGems()
  playback()
 }
 function photo(src){return '<img alt="" src="'+src+'">'}
 function buttons(key,labels,html){return labels.map((n,i)=>'<button data-prop="'+key+'" data-v="'+i+'" title="'+n+'" aria-label="'+n+'">'+html(n,i)+'</button>').join('')}
 function switches(){
  const button=(k,label,on)=>'<button type="button" data-prop="'+k+'" aria-pressed="'+on+'">'+label+'</button>'
- return '<div class="pine-switches">'+button('snow','Снег',state.snow)+(motion.matches?'':button('paused','Анимация',!state.paused))+'</div>'
+ return '<div class="pine-switches">'+button('snow','Снег',state.snow)+button('paused','Анимация',!state.paused)+'</div>'
 }
 
 
@@ -329,16 +367,21 @@ function installJewels(){
  }
  pool.innerHTML=content
 }
+function pineLabel(){return 'Настроить ёлочку «'+trees[state.tree]+'» и рассмотреть стразики'}
 function mountPine(card,colors){
  const b=document.createElement('button')
- b.type='button';b.className='tree-button new-pine';b.setAttribute('aria-label','Рассмотреть ёлочку')
+ b.type='button';b.className='tree-button new-pine';b.setAttribute('aria-label',pineLabel())
  b.innerHTML='<canvas class="pine" width="512" height="512"></canvas>'
  b.onclick=()=>pineSheet(colors)
  card.append(b);requestAnimationFrame(observe)
 }
 function pineSheet(colors){
  const earned=colors.map((c,i)=>'<button type="button" data-examine="'+i+'" aria-label="Рассмотреть стразик '+(i+1)+'">'+stone(c==='-present'?'gem-present':jewelId(c,i),'collected')+'</button>').join('')
- openSheet('<div class="pine-sheet"><div class="pine-title"><button aria-label="Предыдущая ёлка" data-step="-1">‹</button><h2>'+trees[state.tree]+'</h2><button aria-label="Следующая ёлка" data-step="1">›</button></div><canvas class="pine" width="512" height="512"></canvas><div class="mini-trees">'+buttons('tree',trees,(n,i)=>photo(thumbs[i]))+'</div><div class="stone-head">Сердечки на ёлке<span>'+(tintNames[state.tint+1])+'</span></div>'+toneStrip()+switches()+'<div class="stone-head"><span class="detail">Из шкатулки</span><span>Всего '+gemsTotal()+'</span></div><div class="pouch">'+earned+'</div><button class="btn block" data-act="sheet-close">Готово</button></div>',()=>requestAnimationFrame(observe))
+ openSheet('<div class="pine-sheet"><div class="pine-title" aria-live="polite"><button aria-label="Предыдущая ёлка" data-step="-1">‹</button><h2>'+trees[state.tree]+'</h2><button aria-label="Следующая ёлка" data-step="1">›</button></div><canvas class="pine" width="512" height="512"></canvas><div class="mini-trees">'+buttons('tree',trees,(n,i)=>photo(thumbs[i]))+'</div><div class="stone-head">Сердечки на ёлке<span class="tone-name">'+(tintNames[state.tint+1])+'</span></div>'+toneStrip()+switches()+'<div class="stone-head"><span class="detail" aria-live="polite">Из шкатулки</span><span>Всего '+gemsTotal()+'</span></div><div class="pouch">'+(earned||'<span class="small muted">Первый стразик можно получить за тренировку.</span>')+'</div><button class="btn block" data-act="sheet-close">Готово</button></div>',()=>{
+   // The closing sheet stays in the DOM during its exit transition.
+   // Return the observer to the small tree rather than its detached canvas.
+   requestAnimationFrame(observe)
+ })
  let wrap=$('.pine-sheet')
  controlsOn(wrap)
  wrap.querySelectorAll('[data-examine]').forEach((el,i)=>el.onclick=()=>{
@@ -349,11 +392,19 @@ function pineSheet(colors){
  requestAnimationFrame(observe)
 }
 function toneStrip(){return '<div class="tones">'+buttons('tint',tintNames,tonePreview)+'</div>'}
-function controlsOn(wrap){
+function refreshControls(wrap){
  wrap.querySelectorAll('[data-prop]').forEach(b=>{
    const k=b.dataset.prop,i=Number(b.dataset.v)
-   if(k!=='snow'&&k!=='paused')b.setAttribute('aria-pressed',String((k==='tint'?i-1:i)===state[k]))
-   b.onclick=()=>select(k,i)
+   const on=k==='snow'?state.snow:k==='paused'?!state.paused:(k==='tint'?i-1:i)===state[k]
+   b.setAttribute('aria-pressed',String(on))
+   if(k==='paused')b.hidden=motion.matches
+   if(k==='tree'&&b.firstElementChild.getAttribute('src')!==thumbs[i])b.firstElementChild.src=thumbs[i]
+ })
+}
+function controlsOn(wrap){
+ refreshControls(wrap)
+ wrap.querySelectorAll('[data-prop]').forEach(b=>{
+   b.onclick=()=>select(b.dataset.prop,Number(b.dataset.v))
  })
 }
 function updateJewelSettings(){
@@ -364,15 +415,18 @@ function updateJewelSettings(){
    host=document.createElement('div');host.className='jewel-colors';card.append(host)
 
    {
-     card.querySelector('.small').textContent='Нажми на камень, чтобы рассмотреть его.'
+     card.querySelector('.small').textContent='Выбери форму и палитру. Нажми на камень, чтобы рассмотреть его.'
      card.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>select('cut',cuts.indexOf(b.dataset.cut)))
      card.querySelector('.samples').hidden=true
    }
  }
- const list=[7,0,1,2,3,4,5,6].map(i=>'<button data-prop="pal" data-v="'+i+'"><span>'+pals[i]+'</span><span>'+Array.from({length:8},(_,j)=>photo(gemArt(i,i===6?0:j,j))).join('')+'</span></button>').join('')
+ const focus=host.contains(document.activeElement)?document.activeElement:null
+ const same=focus?.classList.contains('shuffle')?'.shuffle':focus?.dataset.prop?'[data-prop="'+focus.dataset.prop+'"][data-v="'+focus.dataset.v+'"]':null
+ const list=[7,0,1,2,3,4,5,6].map(i=>'<button data-prop="pal" data-v="'+i+'"><span>'+pals[i]+'</span><span>'+Array.from({length:8},(_,j)=>photo(gemArt(i,state.cut==='heart'?0:state.cut==='classic'?7:j,j))).join('')+'</span></button>').join('')
  const sample=Array.from({length:8},(_,i)=>'<button data-sample="'+i+'" aria-label="Рассмотреть камень '+(i+1)+'">'+stone(paletteStone(i))+'</button>').join('')
- host.innerHTML=('<div class="enlarge"></div><div class="pick-gem">'+sample+'</div><div class="stone-head">Палитра шкатулки'+(state.pal===7?'<button type="button" class="shuffle">Другие оттенки</button>':'')+'</div><div class="sets">'+list+'</div>' )+('<div class="stone-head">Ёлочка<span>'+trees[state.tree]+'</span></div><div class="mini-trees">'+buttons('tree',trees,(n,i)=>photo(thumbs[i]))+'</div><div class="stone-head">Сердечки на ёлке</div>'+toneStrip()+switches())
+ host.innerHTML=('<div class="enlarge" aria-live="polite"></div><div class="pick-gem">'+sample+'</div><div class="stone-head">Палитра шкатулки'+(state.pal===7?'<button type="button" class="shuffle">Другие оттенки</button>':'')+'</div><div class="sets">'+list+'</div>' )+('<div class="stone-head">Ёлочка<span>'+trees[state.tree]+'</span></div><div class="mini-trees">'+buttons('tree',trees,(n,i)=>photo(thumbs[i]))+'</div><div class="stone-head">Сердечки на ёлке<span>'+tintNames[state.tint+1]+'</span></div>'+toneStrip()+switches())
  controlsOn(host)
+ if(same)host.querySelector(same)?.focus({preventScroll:true})
  const shuffle=host.querySelector('.shuffle')
  if(shuffle)shuffle.onclick=()=>select('batch',0)
  {
@@ -391,7 +445,9 @@ async function prepare(){
    const img=new Image();img.src=url;await img.decode();return img
   }))
   pics.push(...images)
-  loadAssets();makeHearts();installJewels()
+  await loadAssets()
+  Object.assign(state,preferences())
+  makeHearts();installJewels()
  }catch(err){console.warn('Не загрузились зимние украшения',err);return}
  ready=true
  if(view()==='act')renderGems()

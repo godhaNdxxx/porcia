@@ -1,0 +1,118 @@
+/* Активность и замеры */
+:is(#v-act,#v-body) .daynav { flex:1; min-width:0; gap:9px; }
+:is(#v-act,#v-body) .daynav .iconbtn { width:44px; height:44px; flex:none; }
+:is(#v-act,#v-body) .daynav h1 { font-size:clamp(21px,6.25vw,24px); min-width:0; }
+#v-act .daynav h1 { text-align:center; min-width:min(39vw,174px); }
+#actTitle small { font-size:13px; margin-top:3px; letter-spacing:0; }
+#v-act #actGems { display:grid; align-content:center; gap:9px; }
+#actGems.has-winter-tree { min-height:108px; }
+#v-act #actGems .gembox { gap:10px; }
+#actGems .gembox .baseline-big { display:inline-block; font-variant-numeric:tabular-nums; }
+#actGems .gembox .muted { font-size:14px; }
+#actGems .gembox .small { color:var(--accent); font-size:13px; font-weight:550; }
+#v-act #actGems .gemrow { margin-top:0; gap:clamp(1px,1vw,5px); align-items:center; flex-wrap:wrap; overflow:visible; }
+#actGems .gemrow .gem { width:clamp(19px,calc(10vw - 13px),26px); height:auto; aspect-ratio:1; }
+#actGems .gemrow span { font-size:12px; font-variant-numeric:tabular-nums; }
+#v-act .act-heading { display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+#v-act .act-heading h2 { margin:0; }
+#v-act .act-period { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+#actWeek .week { margin-top:12px; gap:clamp(3px,1.3vw,6px); }
+#actWeek .wday { padding-block:8px; border-radius:14px; grid-template-rows:auto 21px 16px; }
+#actWeek .wday .ws { font-size:clamp(10.5px,3.05vw,12px); letter-spacing:-.02em; }
+#actWeek .wday .wg { width:100%; align-self:center; }
+#actWeek .gx { right:0; top:-5px; font-size:10px; padding:2px 3px; }
+#actWeek .wday:disabled { background:color-mix(in srgb,var(--surface-2) 45%,transparent); }
+#actWeek .wday.sel { box-shadow:inset 0 0 0 2px var(--accent); }
+#actWeek .wday.sel :is(.wd,.ws) { font-weight:700; color:var(--ink); }
+#actWeek .week-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:13px; }
+.week-stats div { display:grid; gap:2px; padding-right:8px; }
+.week-stats div + div { border-left:1px solid var(--line); padding-inline:14px 0; }
+.week-stats span { color:var(--muted); font-size:13px; }
+.week-stats b { font-size:16px; font-variant-numeric:tabular-nums; }
+#actSteps .act-percent { font-size:13px; font-weight:650; color:var(--accent); font-variant-numeric:tabular-nums; }
+#actSteps .step-value { margin:4px 0 8px; font-variant-numeric:tabular-nums; }
+#actSteps .bar i { background:linear-gradient(95deg,color-mix(in srgb,var(--accent),var(--carb) 40%),var(--accent)); }
+#actSteps .setrow { align-items:stretch; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:14px; }
+#actSteps .setrow input { padding-block:10px; font-variant-numeric:tabular-nums; }
+#actSteps .setrow :is(input,button) { min-height:46px; }
+#v-act .hint { font-size:13px; line-height:1.45; }
+.porcia25 :is(#actAdd,#sheet) .tchip svg { filter:none; }
+.porcia25 #sheet .tchip[aria-pressed=true] { background:var(--accent-soft); }
+#v-act .wcard { min-height:60px; padding-block:12px; grid-template-columns:40px minmax(0,1fr) 12px; }
+#v-act .wcard::after { content:''; width:7px; height:7px; border:solid var(--muted); border-width:1.5px 1.5px 0 0; transform:rotate(45deg); }
+#v-act .wcard .sub { margin-top:3px; line-height:1.4; }
+#sheet:has([data-act=wk-edit]) :is(.list,p,.exview) { overflow-wrap:anywhere; }
+#sheet:has(#wkNote) .chips { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+#sheet:has(#wkNote) .chips :is(button,input) { width:100%; min-height:44px; padding:6px 2px; text-align:center; font-variant-numeric:tabular-nums; }
+#sheet:has(#wkNote) .chips button { font-size:14px; }
+#sheet:has(#wkNote) .exs :is(.xbtn,.linkbtn,input) { min-height:44px; }
+#sheet:has(#wkNote) .exs .xbtn { width:44px; }
+#sheet:has(#wkNote) .set { grid-template-columns:16px minmax(0,1fr) 10px minmax(0,1fr) 44px; }
+#sheet:has(#wkNote) .lasthint:empty { display:none; }
+#sheet:has(#wkNote) .ex { padding-bottom:4px; }
+#sheet:has(#wkNote) .exs input { font-size:16px; line-height:1.3; }
+#bodyNext .wtrio .s { font-size:12px; }
+#bodyChart text:not(.vl) { font-size:12px; }
+#bodyList :is(th,td) { text-align:right; }
+#bodyList :is(th,td):first-child { text-align:left; padding-left:0; }
+#bodyList td { padding-block:0; }
+#bodyList .measure-date { border:0; background:transparent; color:var(--accent); min-height:44px; min-width:44px; text-align:left; padding:0; font:inherit; font-weight:600; }
+#bodyList .wtable .up { color:var(--ink); }
+#bodyForm .fgrid { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+#bodyForm #bDate { padding-inline:6px; font-size:16px; }
+@media (max-width:365px) {
+  #bodyChart text:not(.vl) { font-size:13px; }
+  #bodyChart text.vl { font-size:14px; }
+  #v-act .daynav { gap:5px; }
+  #v-act .daynav .iconbtn { width:44px; }
+  #actGems.has-winter-tree { min-height:96px; }
+  #actGems .gembox .muted { font-size:13px; }
+  #v-act #actGems .gembox { gap:6px; }
+  #actWeek .week-stats b { font-size:14px; }
+  #actWeek .week-stats span { font-size:12px; }
+  #v-act .act-period { font-size:11px; }
+  #bodyList :is(th,td) { font-size:12px; padding-inline:2px; }
+  #bodyNext .wtrio > * { padding-inline:2px; }
+  #bodyForm .fgrid { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:8px; }
+}
+
+/* Шкатулка, ёлочки и огранки */
+#sheet .pine-title { grid-template-columns:44px minmax(0,1fr) 44px; }
+#sheet .pine-title h2 { margin:0; }
+#sheet .pine-title button[data-step] { width:44px; height:44px; }
+#sheet .pine-sheet .pine { width:min(255px,30vh,90%); }
+:is(.jewel-colors,.pine-sheet) .stone-head { gap:5px; min-height:26px; align-items:center; }
+:is(.jewel-colors,.pine-sheet) .stone-head span:last-child { white-space:nowrap; }
+:is(.jewel-colors,.pine-sheet) .pine-switches button[data-prop] { min-height:44px; }
+:is(.jewel-colors,.pine-sheet) .mini-trees button { height:clamp(46px,14vw,60px); }
+:is(.jewel-colors,.pine-sheet) .mini-trees img { max-width:56px; }
+:is(.jewel-colors,.pine-sheet) .tones button[data-prop] { min-height:40px; width:100%; border-radius:14px; padding:2px; aspect-ratio:auto; }
+:is(.jewel-colors,.pine-sheet) .tones :is(img,svg,.rainbow) { max-width:34px; }
+#setGems .pick-gem button { min-height:44px; }
+#setGems .pick-gem svg { max-width:40px; }
+#setGems .sets button[data-prop] { height:auto; min-height:44px; font-size:14px; }
+#setGems .stone-head .shuffle { min-height:40px; font-weight:600; }
+#setGems .sets img { max-width:36px; }
+#setGems .sets { gap:4px; }
+#setGems .enlarge { margin:12px 0; padding:5px 12px; background:radial-gradient(ellipse at 38% 50%,var(--accent-soft),transparent 80%); border-radius:18px; }
+#sheet .pouch { display:flex; flex-wrap:wrap; gap:3px; margin-bottom:12px; }
+#sheet .pouch button { flex:1 0 16%; max-width:calc((100% - 12px)/5); height:44px; border-radius:14px; background:color-mix(in srgb,var(--accent) 6%,transparent); }
+#sheet .pouch button[aria-pressed=true] { background:var(--accent-soft); }
+#sheet .pouch svg { width:33px; height:33px; }
+#sheet .pouch button[aria-pressed=true] svg { transform:scale(1.3); }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.jewel-colors,.pine-sheet) button:not(.btn), .pine-sheet .pouch svg { transition:transform .18s ease-out, background-color .18s ease-out,border-color .18s; }
+  :is(.jewel-colors,.pine-sheet) button:active { transform:scale(.94); }
+  #setGems .enlarge svg { animation:gem-appear .24s cubic-bezier(.15,.8,.25,1); }
+  @keyframes gem-appear { from { opacity:.4; transform:scale(.88) translateY(3px); } }
+}
+@media (max-width:355px) {
+  #setGems .sets button[data-prop] { font-size:13px; }
+  #setGems .stone-head { font-size:13px; }
+  #setGems .stone-head .shuffle { font-size:12px; padding-inline:7px; }
+}
+@media (max-height:730px) {
+  #sheet .pine-sheet .pine { width:min(27vh,194px); }
+  #sheet .pine-sheet .stone-head { margin:8px 0 4px; }
+  #sheet .pine-sheet .pine-switches { margin-top:8px; }
+}

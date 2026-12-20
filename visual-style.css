@@ -81,7 +81,7 @@ html .drow+.drow{border-top:1px solid var(--line)}
 html[data-theme=light] .tab[aria-current] svg{color:#62365e!important}
 html[data-theme=light] #actGems{background:var(--surface)}
 html .tab[aria-current] .paper-icon{stroke-width:1.75px}
-html .wbtn{position:relative}html .wbtn:before,html .wsize:before{content:"";position:absolute;inset:-5px;border-radius:14px}
+
 html .wsize{position:relative}html .wsize:before{inset:-8px 0}
 html .hab-tabs button{min-height:40px}
 html .hab-row .more{height:44px;width:40px;background:transparent}

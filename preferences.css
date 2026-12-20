@@ -1,0 +1,238 @@
+/* Настройки. Смежные строки образуют один список внутри каждой группы. */
+#app > #v-more {
+  --prefs-pad: clamp(12px,4vw,16px);
+  --prefs-rule: color-mix(in srgb,var(--line) 75%,transparent);
+  gap: 0;
+}
+#v-more > .pref-group {
+  margin: 20px 4px 8px;
+  color: var(--muted);
+  font: 600 .875rem/1.35 var(--font-body);
+}
+#v-more > .vhead + .pref-group { margin-top: 12px; }
+#v-more > .card {
+  padding: 0 var(--prefs-pad) 16px;
+  border: 1px solid var(--prefs-rule);
+  border-width: 0 1px;
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+  scroll-margin-block: max(24px,env(safe-area-inset-top)) calc(var(--tabbar-h) + 10px);
+}
+#v-more > .pref-group + .card {
+  border-radius: 22px 22px 0 0;
+  border-top-width: 1px;
+}
+#v-more > .card.pref-last {
+  border-radius: 0 0 22px 22px;
+  border-bottom-width: 1px;
+}
+#v-more > .card.fold { padding-block: 0; }
+#v-more > .card:not(.fold) { background: linear-gradient(165deg,color-mix(in srgb,var(--accent) 6%,transparent),transparent 130px), var(--surface); }
+html.porcia25 #v-more > .card > h2:first-child,
+html.porcia25 #v-more > .card.fold#setXmas > h2:first-child {
+  min-height: 53px;
+  gap: 9px;
+  padding: 9px var(--prefs-pad);
+  margin: 0 calc(-1 * var(--prefs-pad));
+  font: 600 .965rem/1.27 var(--font-body);
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: -.01em;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  outline-offset: -3px;
+  transition: color .16s ease;
+}
+html.porcia25 #v-more > .card > h2:first-child:active { color: var(--accent); }
+#v-more > .card + .card > h2:first-child::before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  bottom: 100%;
+  inset-inline: calc(var(--prefs-pad) + 30px) var(--prefs-pad);
+  background: var(--prefs-rule);
+}
+html.porcia25 #v-more > .card > h2:first-child::after {
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-width: 0 1.8px 1.8px 0;
+}
+html.porcia25 #v-more > .card.fold:has(.setting-value) > h2:first-child::after { margin-left: 1px!important; }
+html.porcia25 #v-more > .card > h2:first-child svg.pin {
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+html.porcia25 #v-more > .card.fold > h2 .setting-value,
+html.porcia25 #v-more .fold#setXmas h2 .setting-value {
+  flex: 0 0 auto;
+  max-width: 40%;
+  color: var(--muted);
+  font: 500 .84rem/1.3 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html.porcia25 #v-more > .card:not(.fold) > h2:first-child {
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+html.porcia25 #v-more > .card#setDanger > h2:first-child svg.pin { color: var(--warn); }
+#v-more > .foot { margin-top: 16px; }
+#v-more .setrow { gap: 8px; grid-template-columns: minmax(0,1fr) auto; }
+#v-more .setrow > .btn { font-size: .9375rem; min-height: 48px; padding-inline: 14px; }
+#v-more .setrow input { min-height: 48px; padding-inline: 12px; }
+#v-more .setrow input::placeholder { color: var(--muted); opacity: .9; }
+#v-more .setrow input[aria-invalid=true] { border-color: var(--warn); }
+#v-more .setrow > .pref-error { grid-column: 1/-1; grid-row: 2; color: var(--ink); font-size: .875rem; }
+#v-more .hint { line-height: 1.45; text-wrap: pretty; }
+#v-more .hint:empty { margin: 0; }
+#v-more .hint button.linkbtn { display: block; min-height: 40px; }
+#v-more .linkbtn { min-height: 40px; }
+#v-more .seg {
+  font-size: .9rem;
+  padding: 7px 12px;
+  min-height: 42px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#v-more .row-btns .btn { flex: 1 1 auto; }
+#v-more #setAi .row-btns .btn:first-child { flex-basis: 100%; }
+#v-more .field > span { font-weight: 500; }
+#v-more .field .chips { align-items: stretch; }
+#v-more #setLook .chips, #v-more #setBear .field .chips {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+}
+#v-more #setBear .bearset .field .chips, #v-more #setBear .field .chips:has([data-act=bear-sample]) {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+#v-more #setLook .chips:has([data-act=season-try]) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+#v-more :is(#setLook,#setBear) .field .chips .seg { padding-inline: 3px; border-radius: 15px; }
+#v-more #setWater .gchips { gap: 6px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+#v-more #setWater .gchips .seg { padding-inline: 4px; font-size: .87rem; }
+#v-more #setWater .gchips .seg:first-child { grid-column: 1/-1; }
+#v-more .swrow { min-height: 50px; }
+#v-more .swrow > span { font-weight: 550; }
+#v-more .swrow small { font-weight: 400; line-height: 1.38; }
+#v-more .swrow input[switch]:not(:checked) { box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--muted) 55%,transparent); }
+#v-more .swrow input[switch]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Гардероб. Все восемь вкладок доступны без горизонтального жеста. */
+#setBear .bearset {
+  grid-template-columns: clamp(86px,26vw,110px) minmax(0,1fr);
+  gap: 12px;
+  background: var(--surface);
+  margin: 0 -3px 8px;
+  padding: 6px 3px 10px;
+  border-bottom: 1px solid var(--line);
+}
+@media(min-height: 600px) {
+  #setBear .bearset { position: sticky; top: max(0px,env(safe-area-inset-top)); z-index: 1; }
+  #setBear .wardrobe :is(.look,.swatch,.seg) { scroll-margin-block: calc(132px + env(safe-area-inset-top)) calc(70px + env(safe-area-inset-bottom)); }
+}
+#setBear .bearprev {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: linear-gradient(164deg,#a4d5ff,#ffe4dd 83%);
+  border-radius: 22px;
+}
+#setBear .bearprev:has([data-portrait-light=night]) {
+  background: radial-gradient(circle at 14% 38%,#fff5b9 1px,transparent 1.5px),
+              radial-gradient(circle at 78% 16%,#fff 1px,transparent 1.5px),
+              radial-gradient(circle at 90% 36%,#fff 1.5px,transparent 2px),
+              linear-gradient(150deg,#30356c,#7067ad);
+}
+#setBear .bearprev .bear { width: 91%; height: auto; max-height: 100%; }
+#setBear .swatches { gap: 0; }
+#setBear .swatch {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+  width: min(46px,14.285%);
+  height: 44px;
+}
+#setBear .swatch::before {
+  content: "";
+  display: block;
+  width: min(78%,34px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 70% 70%,var(--swb) 12%,transparent 14%), var(--sw);
+  box-shadow: inset 0 0 0 1px #20112a1a;
+}
+#setBear .swatch[aria-pressed=true]::before { box-shadow: 0 0 0 2px var(--surface),0 0 0 4px var(--accent); }
+#setBear .swatch i { display: none; }
+#setBear .wtabs {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  mask-image: none;
+  -webkit-mask-image: none;
+  padding: 1px;
+  margin: 0;
+  gap: 6px;
+  overflow: visible;
+}
+#setBear .wtabs .seg {
+  min-width: 0;
+  font-size: .86rem;
+  padding-inline: 2px;
+  border-radius: 14px;
+}
+#setBear .wpanel { gap: 8px; }
+#setBear .look-status { color: var(--muted); font-size: .86rem; }
+#setBear .wpanel .chips .seg { flex: 1 1 auto; }
+#setBear .look { transition: transform .16s ease, box-shadow .2s, background-color .2s; }
+#setBear .look:active { transform: scale(.965); }
+html.porcia25 #setBear .look .story-portrait { max-width: 100%; }
+html.porcia25 #setBear .look[data-match=true]::after { color: var(--accent-ink); }
+
+/* Первый запуск */
+#sheet .intro-prefs .hero { justify-content: center; margin: 3px 0 18px; }
+#sheet .intro-prefs .hero h2 { font: 700 1.5rem/1.17 var(--font-display); }
+#sheet .intro-prefs .hero .bear { width: 84px; height: 84px; }
+#sheet .intro-prefs .howto { gap: 15px; text-wrap: pretty; }
+#sheet .intro-prefs .stack { gap: 8px; margin-top: 20px; }
+#sheet .intro-prefs .stack .btn { min-height: 48px; }
+@media (max-width: 365px) {
+  html.porcia25 #v-more > .card.fold > h2:first-child,
+  html.porcia25 #v-more > .card > h2:first-child,
+  html.porcia25 #v-more > .card.fold#setXmas > h2:first-child {
+    gap: 7px;
+    font-size: .9rem;
+  }
+  html.porcia25 #v-more > .card.fold > h2 .setting-value { font-size: .8rem; }
+  #v-more .setrow > .btn { padding-inline: 11px; }
+  #v-more #setLook .chips:has([data-act=season-try]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #v-more #setBear .field .chips:has([data-act=bear-call]) { grid-template-columns: 1fr; }
+  #setBear .wtabs { gap: 4px; }
+  #setBear .wtabs .seg { font-size: .8rem; }
+  #setBear .bearset { gap: 8px; }
+  #v-more #setBear .bearset .seg { font-size: .84rem; }
+}
+@media (max-height: 640px) {
+  #sheet .intro-prefs .hero .bear { width: 60px; height: 60px; }
+  #sheet .intro-prefs .howto { gap: 9px; font-size: .93rem; }
+  #sheet .intro-prefs .hero, #sheet .intro-prefs .stack { margin-block: 4px 10px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #v-more .pref-open > :not(h2) { animation: pref-unfold .18s ease-out; }
+  #setBear .wpanel { animation: pref-unfold .16s ease-out; }
+  @keyframes pref-unfold { from { opacity: .45; transform: translateY(-4px); } }
+}
+@media(prefers-reduced-motion:reduce) {
+  #v-more :is(.look,.seg,.swatch,.swrow input[switch],h2), #v-more .swrow input[switch]::before,
+  #v-more > .card > h2:first-child::after { transition: none!important; }
+  #setBear .look:active { transform: none; }
+}
