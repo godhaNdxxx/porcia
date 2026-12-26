@@ -1,0 +1,1048 @@
+/* ==========================================================================
+   Порция Vision 2.0 — целостная визуальная система под iPhone 15 Pro (393×852)
+   + Расслабляющая интерактивная обратная сторона кольца калорий
+   ========================================================================== */
+
+:root.porcia-vision {
+  --v-spring: cubic-bezier(.22, 1.24, .36, 1);
+  --v-smooth: cubic-bezier(.22, .85, .28, 1);
+  --r-lg: 28px;
+  --r-md: 18px;
+  --r-sm: 15px;
+  --bg: light-dark(#F6F3FA, #0E0B15);
+  --surface: light-dark(#FFFFFF, #1B1528);
+  --surface-2: light-dark(#F1ECF8, #261E37);
+  --line: light-dark(#E8E0F3, #352B4A);
+  --quiet-line: light-dark(rgba(108, 72, 168, .12), rgba(226, 206, 255, .11));
+  --muted: light-dark(#6C607E, #ABA0BE);
+  --accent: light-dark(#6D42B8, #C9A7FF);
+  --accent-soft: light-dark(#EFE7FB, #32244C);
+  --cap: light-dark(#5A3499, #E5CEFF);
+  --protein: light-dark(#0E8577, #6FE0C6);
+  --fat: light-dark(#B56A0D, #F7C478);
+  --carb: light-dark(#2C63B8, #9AC4FF);
+  --shadow: light-dark(0 2px 6px rgba(42, 22, 74, .04), 0 10px 28px rgba(42, 22, 74, .06));
+}
+
+/* ---------- 1. Общая геометрия, воздух и карточки ---------- */
+html.porcia-vision {
+  background: var(--bg);
+  scrollbar-width: none;
+}
+html.porcia-vision::-webkit-scrollbar,
+html.porcia-vision body::-webkit-scrollbar {
+  display: none;
+}
+html.porcia-vision #app > .view { gap: 14px; }
+
+html.porcia-vision.design-frost .card {
+  border-radius: var(--r-lg);
+  padding: 18px;
+  background:
+    linear-gradient(155deg, light-dark(rgba(130, 86, 210, .035), rgba(214, 186, 255, .07)), transparent 48%),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, .92), rgba(255, 255, 255, .085)),
+    inset 0 0 0 1px var(--quiet-line),
+    light-dark(0 8px 24px rgba(46, 24, 84, .055), 0 10px 28px rgba(0, 0, 0, .28));
+}
+
+html.porcia-vision .card h2 {
+  text-transform: none;
+  letter-spacing: -.018em;
+  font: 700 16.5px/1.25 var(--font-display);
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+html.porcia-vision .btn {
+  border-radius: var(--r-sm);
+  min-height: 44px;
+  font-weight: 650;
+  transition: transform .18s var(--v-smooth), filter .16s ease, box-shadow .18s ease;
+}
+html.porcia-vision .btn:active { transform: scale(.97); }
+
+html.porcia-vision input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.porcia-vision textarea {
+  border-radius: var(--r-sm);
+  border: 1px solid var(--quiet-line);
+  background: var(--surface-2);
+  transition: border-color .18s ease, box-shadow .2s ease;
+}
+
+html.porcia-vision input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+html.porcia-vision textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+html.porcia-vision .iconbtn {
+  border-radius: 50%;
+  border: 1px solid var(--quiet-line);
+  background: light-dark(rgba(255, 255, 255, .86), rgba(38, 30, 55, .78));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform .16s var(--v-smooth), background .16s ease;
+}
+html.porcia-vision .iconbtn:active { transform: scale(.93); }
+
+html.porcia-vision .backdrop {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html.porcia-vision #backdrop .sheet {
+  border-radius: 30px 30px 0 0;
+  border-top: 1px solid light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .12));
+  box-shadow: 0 -16px 56px rgba(10, 6, 22, .42);
+}
+
+/* ---------- 2. Обновлённая нативная нижняя панель и дуотон-иконки ---------- */
+html.porcia-vision.porcia25 .tabbar {
+  background: light-dark(rgba(255, 253, 255, .88), rgba(22, 17, 33, .88));
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-top: 1px solid var(--quiet-line);
+  border-radius: 26px 26px 0 0;
+  box-shadow: light-dark(0 -8px 28px rgba(42, 22, 74, .06), 0 -10px 30px rgba(0, 0, 0, .35));
+}
+
+html.porcia-vision .tabbar .in {
+  padding-inline: 8px;
+}
+
+html.porcia-vision .tabbar .in::before {
+  inset: 7px auto 7px 8px;
+  width: calc((100% - 16px) / 5);
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  transition: transform .32s var(--v-spring);
+}
+
+html.porcia-vision .tabbar .tab { color: var(--muted); transition: color .2s ease; }
+html.porcia-vision .tabbar .tab[aria-current="page"] { color: var(--cap); }
+
+html.porcia-vision.design-stickers .tab .paper-icon {
+  fill: color-mix(in srgb, var(--paper-icon) 28%, transparent);
+  stroke: currentColor;
+  transition: fill .22s ease;
+}
+
+html.porcia-vision.design-stickers .tab[aria-current="page"] .paper-icon {
+  fill: color-mix(in srgb, var(--paper-icon) 78%, var(--surface));
+}
+
+html.porcia-vision.design-stickers .tab[aria-current="page"] svg {
+  color: light-dark(#4e2b85, #f5e6ff) !important;
+  filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--paper-icon) 45%, transparent)) !important;
+}
+
+/* ---------- 3. Сводка и интерактивное расслабляющее кольцо ---------- */
+html.porcia-vision #weekStrip .wsd { border-radius: 18px; transition: transform .16s var(--v-smooth), background .2s ease; }
+html.porcia-vision #weekStrip .wsd:active { transform: scale(.94); }
+html.porcia-vision #weekStrip .wsd.sel { box-shadow: 0 6px 16px rgba(84, 46, 146, .28), inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+html.porcia-vision.design-frost #summary {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 12% -10%, light-dark(rgba(229, 198, 255, .55), rgba(138, 92, 214, .28)), transparent 56%),
+    radial-gradient(ellipse at 105% 15%, light-dark(rgba(250, 212, 232, .42), rgba(214, 128, 172, .16)), transparent 52%),
+    var(--surface);
+}
+
+html.porcia-vision.porcia25 #summary .mtile {
+  border-radius: var(--r-md);
+  padding: 11px 11px 10px;
+  background: color-mix(in srgb, var(--c) 8.5%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--c) 17%, transparent);
+}
+
+html.porcia-vision.porcia25 #summary .bar { height: 5px; border-radius: 999px; }
+
+/* 3D-переворот кольца (лицевая — калории, обратная — антистресс-интерактив внутри круга) */
+.v-ring-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.v-ring-flip {
+  position: relative;
+  perspective: 760px;
+  border-radius: 50%;
+  outline-offset: 4px;
+}
+
+.v-ring-flip:not(.flipped) {
+  cursor: pointer;
+}
+
+.v-ring-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .64s var(--v-spring);
+}
+
+.v-ring-flip.flipped .v-ring-inner {
+  transform: rotateY(180deg);
+}
+
+.v-ring-front,
+.v-ring-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.v-ring-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 38% 26%, light-dark(#ede4fc, #2c2148), light-dark(#dfe8fb, #140f24));
+  border: 2px solid color-mix(in srgb, var(--accent) 44%, transparent);
+  box-shadow:
+    inset 0 0 18px rgba(201, 167, 255, .24),
+    0 6px 20px rgba(32, 16, 64, .28);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Мини-панель управления под кольцом появляется ТОЛЬКО когда кольцо перевёрнуто */
+.v-ring-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--quiet-line);
+  opacity: 0;
+  pointer-events: none;
+  max-height: 0;
+  margin-top: -4px;
+  overflow: hidden;
+  transform: translateY(-4px) scale(.94);
+  transition: opacity .24s ease, transform .24s var(--v-smooth), max-height .26s ease, margin-top .26s ease;
+}
+
+.v-ring-col.is-flipped .v-ring-controls {
+  opacity: 1;
+  pointer-events: auto;
+  max-height: 36px;
+  margin-top: 2px;
+  transform: translateY(0) scale(1);
+}
+
+.v-rc-btn {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--muted);
+  transition: background .16s ease, transform .14s ease, color .16s ease;
+}
+
+.v-rc-btn:active { transform: scale(.88); }
+
+.v-rc-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.v-rc-back {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--cap);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* --- Интерактив 1 & 4 внутри кольца: Canvas (Рябь на воде / Звёздная пыль) --- */
+.v-ring-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.v-ring-over {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: rgba(246, 238, 255, .82);
+  text-shadow: 0 1px 6px rgba(14, 8, 28, .65);
+  padding: 0 12px;
+  line-height: 1.25;
+  transition: opacity .45s ease;
+}
+
+html[data-theme="light"] .v-ring-over {
+  color: #462c72;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, .85);
+}
+
+.v-ring-over.faded {
+  opacity: 0;
+}
+
+/* --- Интерактив 2 внутри кольца: 7 мини-пузырьков в круглой розетке --- */
+.v-rbub-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.v-rbub {
+  position: absolute;
+  width: 31px;
+  height: 31px;
+  margin-left: -15.5px;
+  margin-top: -15.5px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--bc) 62%, rgba(255, 255, 255, .45));
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .72), rgba(255, 255, 255, .1) 30%, transparent 56%),
+    radial-gradient(circle at 68% 76%, color-mix(in srgb, var(--bc) 66%, transparent), color-mix(in srgb, var(--bc) 24%, transparent));
+  box-shadow: inset 0 -4px 8px color-mix(in srgb, var(--bc) 34%, transparent), 0 3px 10px rgba(0, 0, 0, .18);
+  cursor: pointer;
+  padding: 0;
+  transition: transform .22s var(--v-spring), opacity .25s ease;
+}
+
+.v-rbub:active { transform: scale(.84); }
+
+.v-rbub.popped {
+  transform: scale(1.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.v-rbub.regrow {
+  animation: v-bub-grow .72s var(--v-spring) both;
+}
+
+@keyframes v-bub-grow {
+  0% { transform: scale(.2); opacity: 0; }
+  65% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- Интерактив 3 внутри кольца: Дыхательный цветок (2-минутная сессия 4-2-6 + медитативная музыка) --- */
+.v-rbreath {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.v-rbreath-prog {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.v-rbp-arc {
+  transition: stroke-dashoffset .35s linear;
+}
+
+.v-rflower {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: v-flower-idle 5.6s ease-in-out infinite;
+}
+
+@keyframes v-flower-idle {
+  0%, 100% { transform: rotate(0deg) scale(.95); }
+  50% { transform: rotate(10deg) scale(1.06); }
+}
+
+.v-rbreath.active .v-rflower {
+  animation: none;
+}
+
+.v-rpetal {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .58), color-mix(in srgb, var(--pc) 72%, transparent));
+  mix-blend-mode: screen;
+  opacity: .72;
+  transform: rotate(var(--ang)) translateX(8px) scale(.82);
+  transition: transform 5.8s cubic-bezier(.3, .1, .3, 1), opacity 5.8s ease;
+  pointer-events: none;
+}
+
+.v-rcore {
+  position: relative;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #ffffff, #edd8ff 52%, #b58df5);
+  box-shadow: 0 0 22px rgba(215, 185, 255, .75);
+  transition: transform 5.8s cubic-bezier(.3, .1, .3, 1), box-shadow 5.8s ease;
+  pointer-events: none;
+}
+
+.v-rbreath-txt {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 4;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 250, 255, .92);
+  text-shadow: 0 1px 6px rgba(16, 8, 32, .85);
+  pointer-events: none;
+}
+
+html[data-theme="light"] .v-rbreath-txt {
+  color: #3f2668;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, .92);
+}
+
+/* Фаза 1: 4 секунды плавный вдох — раскрытие цветка */
+.v-rbreath.phase-inhale .v-rpetal {
+  transition-duration: 3.9s;
+  transform: rotate(calc(var(--ang) + 42deg)) translateX(25px) scale(1.16);
+  opacity: .95;
+}
+.v-rbreath.phase-inhale .v-rcore {
+  transition-duration: 3.9s;
+  transform: scale(1.42);
+  box-shadow: 0 0 36px rgba(244, 169, 200, .92);
+}
+
+/* Фаза 2: 2 секунды мягкая пауза на полном раскрытии */
+.v-rbreath.phase-hold .v-rpetal {
+  transition-duration: 1.9s;
+  transform: rotate(calc(var(--ang) + 48deg)) translateX(26px) scale(1.18);
+  opacity: .96;
+}
+.v-rbreath.phase-hold .v-rcore {
+  transition-duration: 1.9s;
+  transform: scale(1.46);
+  box-shadow: 0 0 40px rgba(201, 167, 255, .95);
+}
+
+/* Фаза 3: 6 секунд спокойный долгий выдох — плавное складывание */
+.v-rbreath.phase-exhale .v-rpetal {
+  transition-duration: 5.9s;
+  transform: rotate(var(--ang)) translateX(7px) scale(.78);
+  opacity: .68;
+}
+.v-rbreath.phase-exhale .v-rcore {
+  transition-duration: 5.9s;
+  transform: scale(.92);
+  box-shadow: 0 0 18px rgba(201, 167, 255, .6);
+}
+
+/* Полоска баланса энергии БЖУ (чистые 3 колонки, ноль точек-разделителей) */
+.v-macro-bar {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--quiet-line);
+  display: grid;
+  gap: 8px;
+}
+
+.v-macro-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.v-macro-head b { color: var(--ink); font-weight: 650; }
+
+.v-macro-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+  display: flex;
+  gap: 3px;
+}
+
+.v-macro-seg { height: 100%; border-radius: 999px; transition: width .5s var(--v-smooth); }
+.v-macro-seg.p { background: var(--protein); }
+.v-macro-seg.f { background: var(--fat); }
+.v-macro-seg.c { background: var(--carb); }
+
+.v-macro-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+
+.v-macro-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.v-macro-item b { color: var(--ink); font-weight: 700; }
+
+.v-macro-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.v-macro-dot.p { background: var(--protein); }
+.v-macro-dot.f { background: var(--fat); }
+.v-macro-dot.c { background: var(--carb); }
+
+html.porcia-vision #water .wbtn,
+html.porcia-vision #water .wq { transition: transform .16s var(--v-smooth), background .18s ease; }
+html.porcia-vision #water .wbtn:active,
+html.porcia-vision #water .wq:active { transform: scale(.93); }
+
+html.porcia-vision .composer .photobtn {
+  border-radius: 999px;
+  padding-inline: 13px;
+  background: var(--accent-soft);
+  color: var(--cap);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  transition: transform .16s var(--v-smooth);
+}
+html.porcia-vision .composer .photobtn:active { transform: scale(.95); }
+
+html.porcia-vision .composer .meals { border-radius: 17px; padding: 4px; border: 1px solid var(--quiet-line); }
+
+/* Карточки приёмов пищи */
+html.porcia-vision .mcard .mchead .wic {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--meal-c, var(--accent)) 18%, var(--surface-2));
+  color: var(--meal-c, var(--accent));
+  border: 1px solid color-mix(in srgb, var(--meal-c, var(--accent)) 28%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+html.porcia-vision .mcard[data-meal="b"] { --meal-c: light-dark(#C97A12, #F7C478); }
+html.porcia-vision .mcard[data-meal="l"] { --meal-c: light-dark(#0E8577, #6FE0C6); }
+html.porcia-vision .mcard[data-meal="d"] { --meal-c: light-dark(#6D42B8, #C9A7FF); }
+html.porcia-vision .mcard[data-meal="s"] { --meal-c: light-dark(#C24F83, #F4A9C8); }
+
+html.porcia-vision .mcard .madd {
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--quiet-line);
+  transition: transform .16s var(--v-smooth), background .16s ease;
+}
+html.porcia-vision .mcard .madd:active { transform: scale(.9); }
+
+html.porcia-vision #entries .entry { border-radius: 12px; transition: transform .15s ease, background .15s ease; }
+html.porcia-vision #entries .entry:active { transform: scale(.985); }
+
+.v-meal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 9px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.v-mm-kcal { color: var(--ink); font-weight: 650; }
+.v-mm-p { color: var(--protein); font-weight: 600; }
+.v-mm-f { color: var(--fat); font-weight: 600; }
+.v-mm-c { color: var(--carb); font-weight: 600; }
+
+html.porcia-vision .actmini {
+  border-radius: 22px;
+  border: 1px solid var(--quiet-line);
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .07));
+  transition: transform .16s var(--v-smooth), background .16s ease;
+}
+html.porcia-vision .actmini:active { transform: scale(.98); }
+html.porcia-vision .actmini .wic { border-radius: 13px; background: var(--accent-soft); color: var(--cap); }
+
+/* ---------- 4. Самочувствие дня (чисто, без лишних кнопок) ---------- */
+.v-mood-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--m-col, var(--accent)) 20%, transparent), transparent 60%),
+    var(--surface) !important;
+  transition: background .35s ease;
+}
+
+.v-mood-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.v-mood-head h2 { margin: 0 !important; }
+
+.v-mood-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  background: color-mix(in srgb, var(--m-col, var(--accent)) 18%, transparent);
+  color: var(--ink);
+  transition: background .28s ease;
+}
+
+.v-mood-slider {
+  position: relative;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.v-mood-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  z-index: 5;
+  cursor: grab;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.v-mood-slider.dragging .v-mood-range,
+.v-mood-range:active { cursor: grabbing; }
+
+.v-mood-slider:has(.v-mood-range:focus-visible) .v-mood-thumb {
+  outline: 3px solid var(--m-col, var(--accent));
+  outline-offset: 2px;
+}
+
+.v-mood-rail {
+  position: relative;
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(122, 134, 217, .28), rgba(100, 190, 188, .22) 50%, rgba(242, 155, 184, .28));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.v-mood-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--m-col, var(--accent)) 52%, var(--surface-2)), var(--m-col, var(--accent)));
+  transition: width .18s ease, background .28s ease;
+}
+
+.v-mood-slider.dragging .v-mood-fill,
+.v-mood-slider.dragging .v-mood-thumb {
+  transition: border-color .2s ease, background .2s ease !important;
+}
+
+.v-mood-dots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  pointer-events: none;
+}
+.v-mood-dots i { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+
+.v-mood-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2.5px solid var(--m-col, var(--accent));
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--m-col, var(--accent)) 36%, rgba(16, 8, 30, .26));
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  pointer-events: none;
+  transition: left .24s var(--v-spring), border-color .28s ease, transform .2s var(--v-spring);
+}
+.v-mood-slider.dragging .v-mood-thumb { transform: scale(1.12); }
+
+.v-mood-poles {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin: -2px 2px 2px;
+}
+
+/* Ровная 2-колоночная сетка тегов на всю ширину карточки (без пустоты справа) */
+.v-mood-tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.v-mood-tag {
+  border: 1px solid var(--quiet-line);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 13px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 550;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .14s ease;
+}
+.v-mood-tag:active { transform: scale(.96); }
+.v-mood-tag[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--m-col, var(--accent)) 18%, var(--surface));
+  border-color: color-mix(in srgb, var(--m-col, var(--accent)) 55%, transparent);
+  color: var(--ink);
+  font-weight: 650;
+}
+.v-mood-tag-add { border-style: dashed; color: var(--cap); background: transparent; }
+
+.v-mood-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+/* Шторка тегов самочувствия */
+.v-tag-sheet { display: grid; gap: 14px; }
+.v-tag-sheet h2 { margin: 0; font: 700 20px/1.2 var(--font-display); }
+.v-tag-grp { display: grid; gap: 7px; }
+.v-tag-grp-title { font-size: 12px; font-weight: 650; color: var(--muted); }
+.v-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.v-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--quiet-line);
+  background: var(--surface-2);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 550;
+  transition: background .16s ease, border-color .16s ease, transform .14s ease;
+}
+.v-tag-pill:active { transform: scale(.96); }
+.v-tag-pill[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--cap);
+  font-weight: 650;
+}
+.v-tag-del {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -4px;
+  border-radius: 50%;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1;
+}
+.v-tag-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.v-tag-form input { min-height: 44px; padding: 0 13px; }
+
+/* ---------- 5. Дневник ---------- */
+html.porcia-vision #diarySum .kpi {
+  background: var(--surface-2);
+  border: 1px solid var(--quiet-line);
+  border-radius: var(--r-md);
+  padding: 11px 8px;
+}
+
+html.porcia-vision .d-details { gap: 5px; }
+html.porcia-vision .d-details span + span::before { content: none !important; margin: 0 !important; }
+html.porcia-vision .d-details span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--quiet-line);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.v-diary-moods { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--quiet-line); display: grid; gap: 8px; }
+.v-diary-moods-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+.v-diary-moods-head b { color: var(--ink); font-weight: 650; }
+.v-diary-moods-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+
+.v-dm-cell {
+  border: 1px solid var(--quiet-line);
+  background: var(--surface-2);
+  border-radius: 13px;
+  padding: 6px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.v-dm-cell.has {
+  background: color-mix(in srgb, var(--mc, var(--accent)) 14%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--mc, var(--accent)) 35%, transparent);
+  color: var(--ink);
+}
+.v-dm-cell .e { font-size: 16px; line-height: 1.1; }
+
+.v-drow-mood-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; }
+.v-drow-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--mc, var(--accent)) 15%, var(--surface-2));
+  color: var(--ink);
+}
+.v-drow-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 550;
+  background: var(--surface-2);
+  border: 1px solid var(--quiet-line);
+  color: var(--muted);
+}
+
+/* ---------- 6. Активность ---------- */
+html.porcia-vision #actWeek .wday { border-radius: 16px; transition: transform .16s var(--v-smooth), box-shadow .18s ease; }
+html.porcia-vision #actWeek .wday:active { transform: scale(.95); }
+html.porcia-vision #actWeek .wday.sel { box-shadow: inset 0 0 0 1.8px var(--accent), 0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.v-wmins { font-size: 12.5px; font-weight: 550; color: var(--muted); margin-left: 4px; }
+.v-wdate { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+
+html.porcia-vision [data-type="strength"], html.porcia-vision [data-acttype="strength"] { --act-c: #C9A7FF; }
+html.porcia-vision [data-type="walk"], html.porcia-vision [data-acttype="walk"] { --act-c: #6FE0C6; }
+html.porcia-vision [data-type="run"], html.porcia-vision [data-acttype="run"] { --act-c: #F7C478; }
+html.porcia-vision [data-type="yoga"], html.porcia-vision [data-acttype="yoga"],
+html.porcia-vision [data-type="pilates"], html.porcia-vision [data-acttype="pilates"] { --act-c: #9AC4FF; }
+html.porcia-vision [data-type="cardio"], html.porcia-vision [data-acttype="cardio"] { --act-c: #F4A9C8; }
+html.porcia-vision [data-type="swim"], html.porcia-vision [data-acttype="swim"] { --act-c: #7DD8F2; }
+html.porcia-vision [data-type="dance"], html.porcia-vision [data-acttype="dance"] { --act-c: #F29EC8; }
+html.porcia-vision [data-type="bike"], html.porcia-vision [data-acttype="bike"] { --act-c: #9BE0A8; }
+html.porcia-vision [data-type="volley"], html.porcia-vision [data-acttype="volley"] { --act-c: #F5B885; }
+
+html.porcia-vision .tchip {
+  border-radius: var(--r-md);
+  border: 1px solid var(--quiet-line);
+  background: var(--surface-2);
+  transition: transform .16s var(--v-smooth), border-color .16s ease, background .16s ease;
+}
+html.porcia-vision .tchip svg {
+  padding: 7px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--act-c, var(--accent)) 18%, var(--surface));
+  color: var(--act-c, var(--accent));
+}
+html.porcia-vision .tchip:active { transform: scale(.95); }
+
+html.porcia-vision .wcard .wic {
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--act-c, var(--accent)) 18%, var(--surface-2));
+  color: var(--act-c, var(--accent));
+}
+
+/* ---------- 7. Привычки ---------- */
+html.porcia-vision #habTabs { padding: 4px; border-radius: 16px; border: 1px solid var(--quiet-line); }
+.v-hsub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.v-hstreak {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  background: color-mix(in srgb, var(--hc, var(--accent)) 22%, var(--surface));
+  color: var(--ink);
+}
+
+.v-yinfo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.v-ystr { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--cap); font-size: 11.5px; font-weight: 650; }
+
+html.porcia-vision .hab-row {
+  position: relative;
+  overflow: visible;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--hc, var(--accent)) 22%, transparent);
+}
+html.porcia-vision .hab-row .ico { position: relative; }
+
+.v-hold-ring { position: absolute; inset: -4px; pointer-events: none; }
+.v-hold-ring circle {
+  fill: none;
+  stroke: var(--hc, var(--accent));
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  stroke-dasharray: 114;
+  stroke-dashoffset: 114;
+}
+.hab-row.v-holding .v-hold-ring circle { transition: stroke-dashoffset .52s cubic-bezier(.3, .7, .4, 1); stroke-dashoffset: 0; }
+.hab-row.v-holding { transform: scale(.985); transition: transform .2s ease; }
+.hab-row.v-pop .chk { animation: v-chk-pop .58s var(--v-spring); }
+
+@keyframes v-chk-pop {
+  0% { transform: scale(.65); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.v-spark {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 90;
+  will-change: transform, opacity;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.hab-fly.v-arc-fly {
+  position: fixed;
+  z-index: 92;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 12px rgba(244, 169, 200, .55));
+}
+
+/* ---------- 8. Настройки ---------- */
+html.porcia-vision #v-more > .pref-group + .card { border-radius: 24px 24px 0 0; }
+html.porcia-vision #v-more > .card.pref-last { border-radius: 0 0 24px 24px; }
+
+.v-pref-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--pi-c, var(--accent)) 18%, var(--surface-2));
+  color: var(--pi-c, var(--accent));
+}
+.v-pref-ico svg.pin { width: 17px !important; height: 17px !important; }
+
+/* Блок настройки обратной стороны кольца внутри #setLook */
+.v-ring-pref {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--quiet-line);
+  display: grid;
+  gap: 8px;
+}
+
+.v-ring-pref-lbl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.v-ring-pref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.v-ring-pref-grid .seg {
+  min-height: 40px;
+  padding: 6px 4px;
+  border-radius: 13px;
+  font-size: 12.5px;
+}
+
+/* ---------- 9. Плавное появление карточек ---------- */
+@keyframes v-card-enter {
+  from { opacity: .45; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.v-enter { animation: v-card-enter .28s var(--v-smooth) both; }
+.v-spotlight-pulse { animation: v-spot-ring 1.15s ease-out 2; }
+@keyframes v-spot-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 62%, transparent); }
+  70% { box-shadow: 0 0 0 12px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ---------- Reduced Motion ---------- */
+html.vision-reduced-motion *,
+html.vision-reduced-motion *::before,
+html.vision-reduced-motion *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-enter, .v-rflower { animation: none !important; }
+  .v-ring-inner, .v-mood-thumb { transition: none !important; }
+}

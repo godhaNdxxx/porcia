@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru" data-porcia class="nd dz porcia25">
+<html lang="ru" data-porcia class="nd dz porcia25 porcia-vision">
 <head>
 <meta charset="utf-8">
-<title>Порция</title>
+<title>Порция Vision</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Дневник питания: пишешь, что съела, — приложение считает калории и белок.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +17,11 @@
 (function () {
   var r = document.documentElement;
   try {
-    var t = localStorage.getItem('porcia.theme');
+    var isDemo = location.search.indexOf('demo=1') >= 0;
+    var kTheme = isDemo ? 'porcia.vision.demo.theme' : 'porcia.theme';
+    var kState = isDemo ? 'porcia.vision.demo.v1' : 'porcia.v1';
+    var kGreet = isDemo ? 'porcia.vision.demo.greet' : 'porcia.greet';
+    var t = localStorage.getItem(kTheme);
     if (t === 'light' || t === 'dark') {
       r.setAttribute('data-theme', t);
       var c = t === 'dark' ? '#100E14' : '#F5F3F8', m = document.querySelectorAll('meta[name="theme-color"]');
@@ -25,7 +29,7 @@
     }
     // Небо и полоса с часами — сразу, с первого кадра: иначе iPhone успевает покрасить полосу в цвет фона,
     // и до запуска app.js сверху виден тёмный шов. Цвета те же, что SKY_TOP в app.js.
-    if ((localStorage.getItem('porcia.v1') || '').indexOf('"sky":false') < 0) {
+    if ((localStorage.getItem(kState) || '').indexOf('"sky":false') < 0) {
       var hr = new Date().getHours(), ph = hr >= 5 && hr < 10 ? 'morning' : hr >= 10 && hr < 17 ? 'day' : hr >= 17 && hr < 21 ? 'sunset' : 'night';
       var dk = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
       var top = (dk ? { morning: '#4A2F3D', day: '#2A5182', sunset: '#4E2742', night: '#1C2350' } : { morning: '#FFDCCB', day: '#CBE2FA', sunset: '#F8C4D6', night: '#CFC8F2' })[ph];
@@ -36,10 +40,10 @@
       var mm = document.querySelectorAll('meta[name="theme-color"]');
       for (var j = 0; j < mm.length; j++) mm[j].setAttribute('content', top);
     }
-    var g = JSON.parse(localStorage.getItem('porcia.greet') || '{}') || {};
+    var g = JSON.parse(localStorage.getItem(kGreet) || '{}') || {};
     // 20 ноября 2026 — день рождения Сони: праздничная заставка при каждом входе (см. BDAY в greet.js)
     var nd = new Date(), bd = nd.getFullYear() === 2026 && nd.getMonth() === 10 && nd.getDate() === 20;
-    if ((bd && (g.bdayFirst !== '2026-11-20' || Date.now() - (g.last || 0) >= 60e3)) || (g.on !== false && Date.now() - (g.last || 0) >= 3 * 3600e3)) {
+    if (!isDemo && ((bd && (g.bdayFirst !== '2026-11-20' || Date.now() - (g.last || 0) >= 60e3)) || (g.on !== false && Date.now() - (g.last || 0) >= 3 * 3600e3))) {
       r.classList.add('pg-hold');
       setTimeout(function () { r.classList.remove('pg-hold'); }, 1500);
     }
@@ -1099,6 +1103,7 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
 <link rel="stylesheet" href="activity.css">
 <link rel="stylesheet" href="preferences.css">
 <link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="vision.css">
 </head>
 <body>
 <!-- Спрайт: стразики, искорки, плюшевый мишка -->
@@ -1645,5 +1650,6 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
 <script src="visual-style.js"></script>
 <script src="jewels.js"></script>
 <script src="app.js"></script>
+<script src="vision.js"></script>
 </body>
 </html>

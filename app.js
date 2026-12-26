@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   const C = window.PorciaCore;
-  const KEY = 'porcia.v1';
+  const IS_DEMO = location.search.indexOf('demo=1') >= 0;
+  const KEY = IS_DEMO ? 'porcia.vision.demo.v1' : 'porcia.v1';
+  const THEME_KEY = IS_DEMO ? 'porcia.vision.demo.theme' : 'porcia.theme';
   const MEALS = [['b', 'Завтрак'], ['l', 'Обед'], ['d', 'Ужин'], ['s', 'Перекус']];
   const MEAL_NAME = { b: 'Завтрак', l: 'Обед', d: 'Ужин', s: 'Перекус' };
   const MEAL_TO = { b: 'в завтрак', l: 'в обед', d: 'в ужин', s: 'в перекус' };
@@ -203,7 +205,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = '1.28.0';
+  const APP_VER = 'Vision 1.0';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -257,7 +259,10 @@
     el.className = 'mealcards';
     el.innerHTML = MEALS.map(([k, n]) => {
       const arr = items.filter(i => i.m === k), t = totals(arr);
-      return `<div class="card mcard${arr.length ? '' : ' mempty'}"><div class="mchead"><span class="wic">${MEAL_IC[k]}</span><div class="mct"><h3>${n}</h3><span class="small muted num">${arr.length ? nf(t.kcal) + ' ккал  белок ' + g1(t.p) + ' г' : 'пока пусто'}</span></div><button class="madd" data-act="meal-add" data-m="${k}" aria-label="Добавить: ${n.toLowerCase()}">${IC.plus}</button></div>${arr.map(entryBtn).join('')}</div>`;
+      const meta = arr.length
+        ? `<span class="v-meal-meta num"><b class="v-mm-kcal">${nf(t.kcal)} ккал</b><span class="v-mm-p">Б ${g1(t.p)}</span><span class="v-mm-f">Ж ${g1(t.f)}</span><span class="v-mm-c">У ${g1(t.c)}</span></span>`
+        : '<span class="small muted">пока пусто</span>';
+      return `<div class="card mcard${arr.length ? '' : ' mempty'}" data-meal="${k}"><div class="mchead"><span class="wic">${MEAL_IC[k]}</span><div class="mct"><h3>${n}</h3>${meta}</div><button class="madd" data-act="meal-add" data-m="${k}" aria-label="Добавить: ${n.toLowerCase()}">${IC.plus}</button></div>${arr.map(entryBtn).join('')}</div>`;
     }).join('');
   }
   function bodyTrio(w, dueTxt) {
@@ -1084,10 +1089,18 @@ function offerPause(st,t){
   // «Что нового» — один раз после обновления
   const WN_KEY = 'porcia.whatsnew';
   let wnWaiting = false;
-  // Пункты по версиям: показываем всё, что вышло после той версии, которую она видела последней
-  // (если обновление пропустила — увидит пункты сразу за несколько версий). Новые версии — сверху.
+  // Новые записи добавляем сверху. На открытку попадает только запись APP_VER.
   function cardJewel(id){return '<svg viewBox="0 0 24 24" width="28" height="28"><use href="#'+id+'"/></svg>'}
   const WHATS_NEW_BY = [
+    ['Vision 1.0', [
+      [cardJewel('moon-lilac'), 'Секрет на обратной стороне кольца', 'Нажми на кольцо калорий — оно перевернётся. Внутри тебя ждут капли воды с мягким эхом, пузырьки и 2-минутный дыхательный цветок с тихой музыкой.'],
+      [cardJewel('love-ruby'), 'Самочувствие дня', 'Новый блок с плавным ползунком на 7 состояний и понятными тегами, куда можно добавлять и свои. История за 7 дней видна прямо в «Дневнике».'],
+      [cardJewel('cut-aqua'), 'Полные БЖУ и баланс дня', 'В сводке появилась чистая полоска баланса БЖУ, а в заголовке каждого приёма пищи теперь сразу видны белки, жиры и углеводы.'],
+      [cardJewel('wing-lilac'), 'Обновлённый дизайн и плавные анимации', 'Более глубокие цвета, аккуратные скругления, цветные иконки в приёмах пищи и настройках, а в «Привычках» — нежный салют и плавный полёт сердечка по дуге.'],
+    ]],
+    ['1.28.1', [
+      [cardJewel('love-ruby'), 'Только свежие новости', 'Теперь и при входе, и в настройках я показываю только изменения этой версии.'],
+    ]],
     ['1.28.0', [
       [cardJewel('love-ruby'), 'Девять маленьких историй', 'Мы с котиком сняли для тебя мультики! На каждый хватит трёх секунд. А если спешишь, просто коснись экрана.'],
       [cardJewel('moon-lilac'), 'От утра до ночи', 'Утром мы греем какао, а ночью качаемся на облаке. Время сверяем по Москве. Выбрать заставки можно в настройках оформления.'],
@@ -1211,7 +1224,6 @@ function offerPause(st,t){
       ['🎀', 'Всё аккуратнее', 'кнопки, цвета и отступы стали ровнее на любом экране'],
     ]],
   ];
-  const verNum = v => String(v || '0').split('.').reduce((a, x) => a * 1000 + (parseInt(x, 10) || 0), 0);
   const WN_NOTE = 'Соня, а у окошка всё по-прежнему. Котик греет тебе место, а я жду обнимашек! 💜';
   // ---------- День рождения Сони: только 20 ноября 2026 (дата и возраст — BDAY в greet.js) ----------
   const BDAY_SEEN = 'porcia.bdaycard';
@@ -1255,9 +1267,9 @@ function offerPause(st,t){
       wnWaiting = true;
       return;
     }
-    // из настроек — последние две версии; после обновления — всё, что новее увиденной
-    const fresh = WHATS_NEW_BY.filter(([v]) => force ? true : verNum(v) > verNum(seen)).slice(0, force ? 2 : 99);
-    const WHATS_NEW = (fresh.length ? fresh : WHATS_NEW_BY.slice(0, 1)).flatMap(([, list]) => list);
+    // В обоих случаях список должен соответствовать номеру на открытке.
+    const WHATS_NEW = WHATS_NEW_BY.find(([version]) => version === APP_VER)?.[1];
+    if (!WHATS_NEW?.length) { wnWaiting = false; return; }
     const g = G(), name = g && String(g.prefs().name || '').trim();
     openSheet(`<div class="wn"><svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg><span class="ver">версия ${APP_VER}</span>
       <h2>${name ? esc(name) + ', смотри' : 'Соня, смотри'}, что нового!</h2>
@@ -2100,10 +2112,10 @@ function offerPause(st,t){
   document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const h = e.target.closest && e.target.closest('#v-more > .card > h2:first-child'); if (h) { e.preventDefault(); setToggle(h.parentElement); } });
   // ---------- Оформление: тема и приветствие ----------
   const THEMES = [['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Тёмная']];
-  function themeGet() { try { const t = localStorage.getItem('porcia.theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+  function themeGet() { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
   function themeSet(t) {
     const r = document.documentElement;
-    try { if (t === 'auto') localStorage.removeItem('porcia.theme'); else localStorage.setItem('porcia.theme', t); } catch (e) { /* только до перезапуска */ }
+    try { if (t === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (e) { /* только до перезапуска */ }
     if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
       const sysDark = (m.getAttribute('media') || '').includes('dark');
@@ -2444,7 +2456,7 @@ function offerPause(st,t){
   }
   function allExNames() { const set = new Set(EX_NAMES); Object.values(S.act).forEach(a => (a.w || []).forEach(w => (w.ex || []).forEach(e => set.add(e.n)))); return [...set]; }
   function wcard(w, d, withDate) {
-    return `<button class="wcard" data-act="wk-open" data-day="${d}" data-id="${w.id}"><span class="wic">${actIcon(w.type)}</span><span style="min-width:0"><span class="nm">${esc((ACT[w.type] || ACT.other).n)}${withDate ? ` <span class="muted small" style="font-weight:400">· ${fmtDay(d)}</span>` : ''}</span><span class="sub">${esc(wkSummary(w, d))}</span></span></button>`;
+    return `<button class="wcard" data-act="wk-open" data-acttype="${esc(w.type || 'other')}" data-day="${d}" data-id="${w.id}"><span class="wic">${actIcon(w.type)}</span><span style="min-width:0"><span class="nm">${esc((ACT[w.type] || ACT.other).n)}${withDate ? ` <span class="v-wdate">${fmtDay(d)}</span>` : ''}</span><span class="sub">${esc(wkSummary(w, d))}</span></span></button>`;
   }
 
   function renderActMini() {
@@ -2490,7 +2502,7 @@ function offerPause(st,t){
       <div class="week">${cells}</div>
       <div class="week-stats">
         <div><b>${stepN ? nf(stepSum/stepN) : '—'}</b><span>${stepN ? 'Шагов в среднем' : 'Пока нет шагов'}</span></div>
-        <div><b>${nW}${mins ? ' · ' + fmtMin(mins) : ''}</b><span>Тренировки</span></div>
+        <div><b>${nW}${mins ? ` <small class="v-wmins">${fmtMin(mins)}</small>` : ''}</b><span>Тренировки</span></div>
       </div>`;
 
     const a = actDay(ui.day); const G = S.settings.stepGoal; const st = a.steps || 0;
@@ -2852,13 +2864,31 @@ function offerPause(st,t){
 
   function hbFly(from, c) {
     const target = $('#habBox');
-    if (!from || !from.isConnected || !target || calm()) return;
+    if (!from || !from.isConnected || !target || calm() || document.documentElement.classList.contains('vision-reduced-motion')) return;
     const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
-    const el = document.createElement('div'); el.className = 'hab-fly'; el.innerHTML = gemC(c, 'width:22px;height:22px');
-    el.style.left = (a.left + a.width / 2 - 11) + 'px'; el.style.top = (a.top + a.height / 2 - 11) + 'px';
+    const el = document.createElement('div');
+    el.className = 'hab-fly v-arc-fly';
+    el.innerHTML = gemC(c, 'width:26px;height:26px');
+    el.style.left = (a.left + a.width / 2 - 13) + 'px';
+    el.style.top = (a.top + a.height / 2 - 13) + 'px';
+    el.style.transition = 'none';
     document.body.appendChild(el);
-    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.8)`; el.style.opacity = '.4'; }));
-    setTimeout(() => { el.remove(); target.classList.remove('pop'); void target.offsetWidth; target.classList.add('pop'); }, 700);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+    const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    const liftX = dx * 0.36;
+    const liftY = Math.min(dy * 0.35, -52) - 24;
+    const anim = el.animate([
+      { transform: 'translate(0, 0) scale(.65) rotate(-12deg)', opacity: 0.2 },
+      { transform: `translate(${(liftX * 0.45).toFixed(1)}px, ${(liftY * 0.95).toFixed(1)}px) scale(1.28) rotate(8deg)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(${(dx * 0.78).toFixed(1)}px, ${(dy * 0.72 - 16).toFixed(1)}px) scale(1.02) rotate(-4deg)`, opacity: 0.96, offset: 0.74 },
+      { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(.72) rotate(0deg)`, opacity: 0.25 }
+    ], { duration: 1080, easing: 'cubic-bezier(.22, .85, .28, 1)' });
+    anim.onfinish = () => {
+      el.remove();
+      target.classList.remove('pop');
+      void target.offsetWidth;
+      target.classList.add('pop');
+    };
   }
   // отметка за день: стразик за выполнение, бонус за недельный план
   let happyDay = '', praiseTimer;
@@ -2947,13 +2977,14 @@ function offerPause(st,t){
     else if (h.type === 'auto') { const g = hbAutoGoal(h); parts.push(done ? 'цель выполнена' : g ? `цель ${nf(g)} ${h.src === 'steps' ? 'шагов' : 'мл'}` : 'задай цель в настройках'); }
 
     parts.push(h.sched.k === 'weekly' ? `${hbWeekCount(h, d)} из ${h.sched.n} на неделе` : hbSchedText(h));
-    if (d === t) { const st = hbStreak(h); if (st >= 2) parts.push(`${st} ${hbUnit(h)} подряд`); }
+    const streak = d === t ? hbStreak(h) : 0;
+    const subHtml = `<span class="v-hsub">${parts.map(p => `<span>${esc(p)}</span>`).join('')}${streak >= 2 ? `<span class="v-hstreak">🔥 ${streak} ${hbUnit(h)}</span>` : ''}</span>`;
     const check = h.type === 'check' || h.type === 'quit';
     const action = h.type === 'auto' ? 'автоматическая отметка' : h.type === 'count' ? `${v} из ${h.target} ${h.unit || ''}` : h.type === 'timer' && !done && d === t ? 'открыть таймер' : done ? 'сделано' : 'отметить';
     return `<div class="hab-row${done ? ' done' : ''}" style="--hc:${HB_COL[h.c] || HB_COL['']};--f:${f.toFixed(3)}" data-kind="${esc(h.type)}" data-id="${esc(h.id)}" data-day="${d}">
       <button type="button" class="hab-main" data-act="hb-tap" data-id="${esc(h.id)}" ${check ? `aria-pressed="${done}"` : ''} aria-label="${esc(h.name)}, ${esc(action)}">
         <span class="ico" aria-hidden="true">${h.type==='count' && (/стр|страниц/i.test(h.unit||'') || h.emo==='📖') ? readingBook(f) : esc(h.emo)}</span>
-        <span class="hab-copy"><span class="nm">${esc(h.name)}</span><span class="sub">${parts.map(esc).join(' · ')}</span></span>${right}
+        <span class="hab-copy"><span class="nm">${esc(h.name)}</span><span class="sub">${subHtml}</span></span>${right}
       </button>
       <button type="button" class="more" data-act="hb-detail" data-id="${esc(h.id)}" aria-label="Статистика, ${esc(h.name)}">${hbChev('M9 5l7 7-7 7')}</button>
     </div>`;
@@ -3028,7 +3059,7 @@ function offerPause(st,t){
     const counts = list.map(h => hbDoneDays(h).filter(d => d >= y0 && d <= t).length);
     const total = counts.reduce((a,b) => a+b, 0);
     return `<div class="card"><div class="hab-yhead"><b class="num">${t.slice(0, 4)}</b><span>${nf(total)} ${plural(total, 'отметка', 'отметки', 'отметок')}</span></div><div class="small muted" style="margin-top:8px">Каждый квадратик — один день. Чем ярче цвет, тем ближе цель.</div></div>
-      ${list.map((h,i) => `<button type="button" class="card hab-yh" data-act="hb-detail" data-id="${esc(h.id)}"><span class="t">${esc(h.emo)} ${esc(h.name)}${hbChev('M9 5l7 7-7 7')}</span><span class="hab-yinfo">${counts[i]} ${plural(counts[i],'отметка','отметки','отметок')} · сила привычки ${hbStrength(h)}%</span>${hbYearMap(h)}</button>`).join('')}`;
+      ${list.map((h,i) => `<button type="button" class="card hab-yh" data-act="hb-detail" data-id="${esc(h.id)}"><span class="t">${esc(h.emo)} ${esc(h.name)}${hbChev('M9 5l7 7-7 7')}</span><span class="hab-yinfo v-yinfo"><span>${counts[i]} ${plural(counts[i],'отметка','отметки','отметок')}</span><span class="v-ystr">сила ${hbStrength(h)}%</span></span>${hbYearMap(h)}</button>`).join('')}`;
   }
   function renderHabMini() {
     const el = $('#habMini'); if (!el) return;
@@ -3056,7 +3087,7 @@ function offerPause(st,t){
     const tt = tb.reduce((a, b) => a + b, 0);
     const prevOk = m0 > h.start.slice(0, 8) + '01', nextOk = m0 < t.slice(0, 8) + '01';
     openSheet(`<div class="hab-d" style="--hc:${col}">
-      <div class="hab-dh"><span class="ico">${h.type==='count' && (/стр|страниц/i.test(h.unit||'') || h.emo==='📖') ? readingBook(hbFrac(h,ui.hbDay||today())) : h.emo}</span><div><h2>${esc(h.name)}</h2><div class="sub">${[hbTypeText(h), hbSchedText(h), ((HB_TOD.find(x => x[0] === h.tod) || [])[1] || '').toLowerCase()].filter(Boolean).map(esc).join(' · ')}${h.paused ? '  на паузе' : ''}</div></div><button class="iconbtn" data-act="hb-edit" data-id="${h.id}" aria-label="Изменить привычку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+      <div class="hab-dh"><span class="ico">${h.type==='count' && (/стр|страниц/i.test(h.unit||'') || h.emo==='📖') ? readingBook(hbFrac(h,ui.hbDay||today())) : h.emo}</span><div><h2>${esc(h.name)}</h2><div class="sub v-hsub">${[hbTypeText(h), hbSchedText(h), ((HB_TOD.find(x => x[0] === h.tod) || [])[1] || '').toLowerCase()].filter(Boolean).map(p => `<span>${esc(p)}</span>`).join('')}${h.paused ? '<span class="v-hstreak">на паузе</span>' : ''}</div></div><button class="iconbtn" data-act="hb-edit" data-id="${h.id}" aria-label="Изменить привычку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
       <div class="hab-tiles">
         <div class="hab-tile"><div class="tt"><b class="num">${hbStrength(h)}<small>%</small></b><i>💪</i></div><span>сила привычки</span></div>
         <div class="hab-tile"><div class="tt"><b class="num">${doneDays.length}</b><i>✅</i></div><span>всего выполнений</span></div>
@@ -4101,19 +4132,53 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
   }
   if (S.settings.sky === false) document.documentElement.classList.add('dz-nosky');
   syncBearSleep();
+  // Мост для Porcia Vision (чистый доступ к состоянию и методам без хрупкого парсинга DOM)
+  window.PorciaVisionHost = {
+    getState: () => S,
+    getUI: () => ui,
+    save, render, renderSummary, renderWater, renderEntries, renderAct, renderDiary, renderHabits, renderHabMini, renderActMini,
+    today, addDays, fmtShort, fmtDay, fmtLong, nf, g1, plural,
+    dayItems, totals, limitFor, actDay, waterMl, waterPlan, waterAdd, waterUndo,
+    openSheet, closeSheet, toast, bearSay,
+    openWhatsNew: () => whatsNew(true),
+    setTheme: themeSet,
+    getTheme: themeGet,
+    skyApply,
+    hbList, hbDueOn, hbDone, hbFrac, hbStreak, hbToggle: (id) => actions['hb-tap']?.({ dataset: { id } }),
+    switchTab: (tab) => { ui.view = tab; render(); window.scrollTo({ top: 0, behavior: 'instant' }); },
+    selectDay: (d) => { ui.day = d; render(); },
+    openWorkoutNew: (type) => { actions['wk-new']?.({ dataset: { type: type || 'walk' } }); },
+    commitFoodText: (text, mealKey) => {
+      const ta = $('#food');
+      if (!ta) return false;
+      if (mealKey) {
+        const mb = document.querySelector(`#meals [data-m="${mealKey}"]`);
+        if (mb) mb.click();
+      }
+      ta.value = text;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(() => {
+        const btn = document.querySelector('#preview [data-act="commit"]');
+        if (btn) btn.click();
+      }, 60);
+      return true;
+    },
+    isCalm: calm
+  };
   render();
   skyInit();
   wxInit();
-  if (S.settings.onboarded) bearWhenFree(bdayCardMaybe, 300);
+  const isDemoMode = location.search.indexOf('demo=1') >= 0;
+  if (!isDemoMode && S.settings.onboarded) bearWhenFree(bdayCardMaybe, 300);
   // Памятка новичку не должна смениться открыткой прямо во время первого ввода.
-  if (DZ() && S.settings.onboarded) bearWhenFree(() => whatsNew(false), 1400);
-  else if (DZ()) whatsNew(false);
-  if (S.settings.onboarded) bearWhenFree(() => bearMaybe(true), 900);
-  if (S.settings.onboarded) bearWhenFree(() => hugNewMaybe(0), 3200);
+  if (!isDemoMode && DZ() && S.settings.onboarded) bearWhenFree(() => whatsNew(false), 1400);
+  else if (!isDemoMode && DZ()) whatsNew(false);
+  if (!isDemoMode && S.settings.onboarded) bearWhenFree(() => bearMaybe(true), 900);
+  if (!isDemoMode && S.settings.onboarded) bearWhenFree(() => hugNewMaybe(0), 3200);
   xmasApply(true);
-  if (!S.settings.onboarded) howtoSheet(true);
+  if (!isDemoMode && !S.settings.onboarded) howtoSheet(true);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* нет поддержки */ }
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  if (!isDemoMode && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {

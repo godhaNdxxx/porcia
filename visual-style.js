@@ -10,19 +10,19 @@
     '-opal': 'Опаловый', '-candy': 'Лавандовый', '-gold': 'Золотистый'
   };
   const icons = {
-    today: ['#f3bfd9', '<path class="paper-icon" d="M12 20.5c-1.6-1.1-7.9-5-7.9-10A4.2 4.2 0 0 1 12 8.3a4.2 4.2 0 0 1 7.9 2.2c0 5-6.3 8.9-7.9 10Z"/><path d="M7.2 11.2c0-1 .6-1.6 1.4-1.9"/>'],
-    act: ['#f5d2a7', '<path class="paper-icon" d="M5 10 8 6l3.5 3.8 3.3 2 4.1.9c1.4.3 2.1 1.3 2.1 2.9v2H3v-4.3z"/><path d="M3 16h18m-9-5-1.4 1.8m4-1.1-1 1.8"/>'],
-    habits: ['#afe5cc', '<path class="paper-icon" d="M5 3.8h14a1.5 1.5 0 0 1 1.5 1.5V16l-4.2 4.3H5a1.5 1.5 0 0 1-1.5-1.5V5.3A1.5 1.5 0 0 1 5 3.8Z"/><path d="m8 11 2.8 2.8 4.8-5.2m.7 11.7V16h4.2"/>'],
-    diary: ['#d9bdf1', '<path class="paper-icon" d="M5 3.5h12.5c1.1 0 2 .9 2 2v13.8H6a2.5 2.5 0 0 1-2.5-2.5V5A1.5 1.5 0 0 1 5 3.5Z"/><path d="M6.3 16h13.2M8 3.5V16m5-12.5v7l2-1.5 2 1.5v-7"/>'],
-    sudoku: ['#ace0ee', '<rect class="paper-icon" x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9 4v16m6-16v16M4 9h16M4 15h16"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>'],
-    more: ['#edc0b9', '<path class="paper-icon" d="M12 4c1.6-1.5 4.4-.2 4.5 1.9 2-.3 3.6 2 2.5 3.8 1.9.9 1.9 3.9 0 4.8 1.1 1.8-.5 4.1-2.5 3.8-.1 2.1-2.9 3.4-4.5 1.9-1.6 1.5-4.4.2-4.5-1.9-2 .3-3.6-2-2.5-3.8-1.9-.9-1.9-3.9 0-4.8-1.1-1.8.5-4.1 2.5-3.8C7.6 3.8 10.4 2.5 12 4Z"/><circle cx="12" cy="12" r="2.8"/>']
+    today: ['#f5b6d6', '<path class="paper-icon" d="M12 20.2c-1.8-1.2-8-5.1-8-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8 2.5c0 5-6.2 8.9-8 10.1Z"/><path d="M7.5 10.7c0-1 .7-1.7 1.6-2"/>'],
+    act: ['#f7cb94', '<path class="paper-icon" d="M4.8 11.2 8.2 6.8l3.2 3.3 3.4 1.8 3.8.8c1.3.3 2.1 1.3 2.1 2.8v2.2a1.2 1.2 0 0 1-1.2 1.2H4.5a1.2 1.2 0 0 1-1.2-1.2v-4.2c0-.9.5-1.7 1.5-2.3Z"/><path d="M3.5 16h17m-9.2-4.6-1.2 1.6m3.8-.9-.9 1.6"/>'],
+    habits: ['#98e3c7', '<rect class="paper-icon" x="4" y="4" width="16" height="16" rx="5"/><path d="m8.6 12.2 2.4 2.5 4.8-5.2"/>'],
+    diary: ['#d6b5f5', '<path class="paper-icon" d="M5.5 3.8h11.8c1.2 0 2.2 1 2.2 2.2v13.2H6.5a2.5 2.5 0 0 1-2.5-2.5V5.3c0-.8.7-1.5 1.5-1.5Z"/><path d="M6.5 16h12.8M8.4 3.8V16m4.8-12.2v6.6l2-1.4 2 1.4V3.8"/>'],
+    sudoku: ['#9edcf0', '<rect class="paper-icon" x="3.8" y="3.8" width="16.4" height="16.4" rx="4.5"/><path d="M9.2 4.2v15.6m5.6-15.6v15.6M4.2 9.2h15.6M4.2 14.8h15.6"/>'],
+    more: ['#f0b9b5', '<circle class="paper-icon" cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.7"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/>']
   };
   const iconPairs = all('.tab').map(tab => {
     const original = find('svg', tab);
     const [color, drawing] = icons[tab.dataset.tab];
     const fragment = document.createElement('template');
     fragment.innerHTML = svg('0 0 24 24', drawing,
-      'style="--paper-icon:' + color + '" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"');
+      'style="--paper-icon:' + color + '" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"');
     return [original, fragment.content.firstElementChild];
   });
   document.body.insertAdjacentHTML('beforeend', svg('0 0 1 1',
