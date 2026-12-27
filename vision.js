@@ -693,7 +693,7 @@
         <div class="v-tag-sheet">
           <div>
             <h2>Теги самочувствия</h2>
-            <p class="small muted" style="margin:4px 0 0">Отметь до ${MAX_DAY_TAGS} причин, которые повлияли на день (${cur.tags.length} из ${MAX_DAY_TAGS}), или добавь свою.</p>
+            <p class="small muted" style="margin:4px 0 0">Отметь до ${MAX_DAY_TAGS} причин, которые повлияли на день (<span data-vt-count aria-live="polite">${cur.tags.length}</span> из ${MAX_DAY_TAGS}), или добавь свою.</p>
           </div>
           <form class="v-tag-form" id="vTagForm" autocomplete="off">
             <input id="vTagInput" type="text" maxlength="24" placeholder="Например: После массажа">
@@ -729,7 +729,8 @@
         drawSheet();
       });
 
-      sheet.addEventListener('click', ev => {
+      const panel = $('.v-tag-sheet', sheet);
+      panel.addEventListener('click', ev => {
         const del = ev.target.closest('[data-vt-del]');
         if (del) {
           ev.stopPropagation();
@@ -747,8 +748,12 @@
         }
         const pick = ev.target.closest('[data-vt-pick]');
         if (pick) {
-          toggleDayTag(day, pick.dataset.vtPick);
-          drawSheet();
+          if (!toggleDayTag(day, pick.dataset.vtPick)) return;
+          const selected = readMood(H.getState(), day).tags;
+          $('[data-vt-count]', panel).textContent = String(selected.length);
+          for (const button of $$('[data-vt-pick]', panel)) {
+            button.setAttribute('aria-pressed', String(selected.includes(button.dataset.vtPick)));
+          }
         }
       });
     }
@@ -772,8 +777,8 @@
     if (fill) fill.style.width = (clampedRatio * 100).toFixed(2) + '%';
     if (thumb) thumb.style.left = `calc(19px + (100% - 38px) * ${clampedRatio.toFixed(4)})`;
     if (thumbIco && thumbIco.textContent !== m.ico) thumbIco.textContent = m.ico;
-    if (badge) badge.textContent = `${m.ico} ${m.label}`;
-    if (note) note.textContent = m.note;
+    if (badge && badge.textContent !== `${m.ico} ${m.label}`) badge.textContent = `${m.ico} ${m.label}`;
+    if (note && note.textContent !== m.note) note.textContent = m.note;
     if (range) {
       if (syncRange) range.value = String(Math.round(clampedRatio * 100));
       range.setAttribute('aria-valuetext', m.label);
