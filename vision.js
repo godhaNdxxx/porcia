@@ -81,19 +81,96 @@
   let lastPopIdx = -1;
   let waterEchoBus = null;
 
-  function ensureAudio() {
-    if (H.getState()?.settings?.ringSound === false) return null;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      if (!sfxPreloaded) preloadSfx(audioCtx);
-      return audioCtx;
-    } catch (e) {
-      return null;
+  // Request the media route only while somebody is using the ring.
+  let previousRoute = null;
+  let primed = false;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const mediaUrls = new Map();
+  const players = new Set();
+  function soundEnabled() {
+    return H.getState()?.settings?.ringSound !== false;
+  }
+  function prepareMedia() {
+    if (!ios || navigator.audioSession || !soundEnabled()) return;
+    for (const url of [...DROP_URLS, ...POP_URLS, MED_URL]) {
+      if (mediaUrls.has(url)) continue;
+      mediaUrls.set(url, null);
+      fetch(url).then(r => {
+        if (!r.ok) throw Error('audio');
+        return r.blob();
+      }).then(blob => mediaUrls.set(url, URL.createObjectURL(blob)))
+        .catch(() => mediaUrls.delete(url));
     }
   }
+  function nativeClip(url, loop = false, onFailure) {
+    const player = new Audio(mediaUrls.get(url) || url);
+    player.loop = loop;
+    players.add(player);
+    player.onended = () => players.delete(player);
+    player.play().catch(() => {
+      if (!players.delete(player)) return;
+      if (onFailure) onFailure();
+      else H.toast('Коснись кольца ещё раз, чтобы включить звук');
+    });
+    return player;
+  }
+  function releaseRoute() {
+    for (const player of players) player.pause();
+    players.clear();
+    if (previousRoute !== null) {
+      try { navigator.audioSession.type = previousRoute; } catch {}
+      previousRoute = null;
+    }
+  }
+  function ensureAudio(forBreathing = false) {
+    if (!soundEnabled()) return null;
+    try {
+      if (ios && navigator.audioSession) {
+        if (previousRoute === null) previousRoute = navigator.audioSession.type;
+        navigator.audioSession.type = 'playback';
+      }
+      if (ios && navigator.audioSession?.type !== 'playback') return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx || audioCtx.state === 'closed') {
+        audioCtx = new AC();
+        primed = false;
+      }
+      const ac = audioCtx;
+      if (ios && ac.state === 'interrupted') {
+        ac.resume().catch(() => {});
+        return null;
+      }
+      if (ac.state !== 'running') {
+        primed = false;
+        // Дыхание ожидает результат resume() в start(), включая повторную попытку.
+        if (!forBreathing) ac.resume().catch(() => { primed = false; });
+      }
+      if (!primed) {
+        const wake = ac.createBufferSource();
+        wake.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+        wake.connect(ac.destination);
+        wake.start();
+        primed = true;
+      }
+      if (!sfxPreloaded) preloadSfx(ac);
+      return ac;
+    } catch { return null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      primed = false;
+      clearRingInteractive();
+      ringFlipped = false;
+      const ring = $('#summary .ring.flipped');
+      if (ring) {
+        ring.classList.remove('flipped');
+        ring.closest('.v-ring-col')?.classList.remove('is-flipped');
+        $('.v-ring-back', ring)?.setAttribute('aria-hidden', 'true');
+      }
+    }
+  });
 
   /* Тёплое угасающее эхо (2 мягких отвода + lowpass-фильтр, каждый повтор тише и глубже) */
   function getWaterEchoBus(ac) {
@@ -144,13 +221,19 @@
     return input;
   }
 
+  let soundEpoch = 0;
+  const decoding = new Map();
   function loadOneBuffer(ac, group, idx, url) {
     if (sfxCache[group][idx]) return Promise.resolve(sfxCache[group][idx]);
-    return fetch(url)
+    if (decoding.has(url)) return decoding.get(url);
+    const pending = fetch(url)
       .then(r => (r.ok ? r.arrayBuffer() : null))
       .then(buf => (buf ? ac.decodeAudioData(buf.slice(0)) : null))
       .then(decoded => { if (decoded) sfxCache[group][idx] = decoded; return decoded; })
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => decoding.delete(url));
+    decoding.set(url, pending);
+    return pending;
   }
 
   function preloadSfx(ac) {
@@ -180,8 +263,9 @@
   /* 1) Настоящие живые капли воды с плавным угасающим эхом */
   function playWaterDrop(seed) {
     const ac = ensureAudio();
-    if (!ac) return;
+    if (!soundEnabled()) return;
     let idx = Math.abs(Math.round(seed)) % DROP_URLS.length;
+    if (!ac) { nativeClip(DROP_URLS[idx]); return; }
     if (idx === lastDropIdx) idx = (idx + 1 + Math.floor(Math.random() * 5)) % DROP_URLS.length;
     lastDropIdx = idx;
     const rate = 0.96 + Math.random() * 0.1;
@@ -190,15 +274,17 @@
     if (ready) {
       playDecodedBuffer(ac, ready, 0.56, rate, dest);
     } else {
-      loadOneBuffer(ac, 'drop', idx, DROP_URLS[idx]).then(buf => playDecodedBuffer(ac, buf, 0.56, rate, dest));
+      const epoch = soundEpoch;
+      loadOneBuffer(ac, 'drop', idx, DROP_URLS[idx]).then(buf => epoch === soundEpoch && soundEnabled() && playDecodedBuffer(ac, buf, 0.56, rate, dest));
     }
   }
 
   /* 2) Настоящие мягкие хлопки пузырьков */
   function playBubblePop(seed) {
     const ac = ensureAudio();
-    if (!ac) return;
+    if (!soundEnabled()) return;
     let idx = Math.abs(Math.round(seed)) % POP_URLS.length;
+    if (!ac) { nativeClip(POP_URLS[idx]); return; }
     if (idx === lastPopIdx) idx = (idx + 1) % POP_URLS.length;
     lastPopIdx = idx;
     const rate = 0.92 + Math.random() * 0.2;
@@ -206,40 +292,77 @@
     if (ready) {
       playDecodedBuffer(ac, ready, 0.52, rate, ac.destination);
     } else {
-      loadOneBuffer(ac, 'pop', idx, POP_URLS[idx]).then(buf => playDecodedBuffer(ac, buf, 0.52, rate, ac.destination));
+      const epoch = soundEpoch;
+      loadOneBuffer(ac, 'pop', idx, POP_URLS[idx]).then(buf => epoch === soundEpoch && soundEnabled() && playDecodedBuffer(ac, buf, 0.52, rate, ac.destination));
     }
   }
 
   /* 3) Нежная живая медитативная музыка (бесшовный эмбиент-луп meditate.mp3 с плавным fade-in / fade-out и дыханием громкости) */
   function createMeditationMusic() {
-    const ac = ensureAudio();
-    if (!ac) return { stop() {}, onPhase() {} };
+    const ac = ensureAudio(true);
+    if (!soundEnabled()) return { stop() {}, onPhase() {} };
     let stopped = false;
+    let retried = false;
+    let retryTimer = null;
+    let player = null;
     let src = null;
-    const master = ac.createGain();
-    master.gain.setValueAtTime(0.0001, ac.currentTime);
-    master.connect(ac.destination);
+    const master = ac?.createGain();
+    master?.connect(ac.destination);
 
-    const startWithBuffer = (buf) => {
-      if (!buf || stopped) return;
+    function failed(blocked = false) {
+      if (stopped || !soundEnabled()) return;
+      if (retried) {
+        H.toast(blocked
+          ? 'Звук не включился. Таймер идёт. Останови дыхание и запусти снова.'
+          : 'Звук недоступен. Таймер идёт. Проверь интернет и перезапусти дыхание.');
+        return;
+      }
+      retried = true;
+      retryTimer = setTimeout(start, 1000);
+    }
+
+    async function start() {
+      if (stopped || !soundEnabled()) return;
       try {
+        if (!ac) {
+          player = nativeClip(MED_URL, true, failed);
+          return;
+        }
+        if (ac.state !== 'running') {
+          let timeout;
+          try {
+            await Promise.race([
+              ac.resume(),
+              new Promise(resolve => { timeout = setTimeout(resolve, 2000); })
+            ]);
+          } catch {
+            return failed(true);
+          } finally {
+            clearTimeout(timeout);
+          }
+          if (stopped || !soundEnabled()) return;
+          if (ac.state !== 'running') return failed(true);
+        }
+        const buf = await loadOneBuffer(ac, 'med', 0, MED_URL);
+        if (stopped || !soundEnabled()) return;
+        if (!buf) return failed();
+        if (ac.state !== 'running') return failed(true);
         const now = ac.currentTime;
         src = ac.createBufferSource();
         src.buffer = buf;
         src.loop = true;
         src.connect(master);
-        src.start(now);
         master.gain.cancelScheduledValues(now);
         master.gain.setValueAtTime(0.0001, now);
         master.gain.linearRampToValueAtTime(0.38, now + 2.4);
-      } catch (e) {}
-    };
-
-    if (sfxCache.med[0]) {
-      startWithBuffer(sfxCache.med[0]);
-    } else {
-      loadOneBuffer(ac, 'med', 0, MED_URL).then(startWithBuffer);
+        src.start(now);
+      } catch {
+        src?.disconnect();
+        src = null;
+        failed();
+      }
     }
+    start();
 
     return {
       onPhase(phase) {
@@ -252,6 +375,15 @@
       stop() {
         if (stopped) return;
         stopped = true;
+        clearTimeout(retryTimer);
+        if (player) {
+          players.delete(player);
+          player.pause();
+        }
+        if (!src) {
+          master?.disconnect();
+          return;
+        }
         try {
           const t = ac.currentTime;
           master.gain.cancelScheduledValues(t);
@@ -292,6 +424,8 @@
         - breathe : Дыхательный цветок (живая мягкая анимация в покое + раскрытие при удержании)
      ======================================================================== */
   function clearRingInteractive() {
+    releaseRoute();
+    soundEpoch++;
     if (ringCleanup) {
       ringCleanup();
       ringCleanup = null;
@@ -300,6 +434,7 @@
 
   function mountRingBackInteractive(backEl, rawMode) {
     clearRingInteractive();
+    prepareMedia();
     backEl.innerHTML = '';
     const mode = normalizeZenMode(rawMode);
 
@@ -345,7 +480,7 @@
       };
 
       // Только одиночные нажатия — без зажатия и рисования шлейфа
-      canvas.addEventListener('pointerdown', ev => {
+      canvas.addEventListener('click', ev => {
         if (ev.button && ev.button !== 0) return;
         ev.stopPropagation();
         hintEl?.classList.add('faded');
@@ -534,12 +669,9 @@
   function enhanceSummary() {
     const sum = $('#summary');
     if (!sum) return;
+    if (H.getUI().view !== 'today') return;
     const ring = $('.ring', sum);
-    const ui = H.getUI();
-    const items = H.dayItems(ui.day);
-    const t = H.totals(items);
     const S = H.getState();
-    const P = S.settings.protein || 100;
     const ringDisabled = S.settings.ringZenMode === 'off';
 
     if (ring && !ring.dataset.vFlip && !ringDisabled) {
@@ -587,7 +719,6 @@
         col.classList.toggle('is-flipped', next);
         backEl.setAttribute('aria-hidden', String(!next));
         if (next) {
-          ensureAudio();
           mountRingBackInteractive(backEl, S.settings.ringZenMode && S.settings.ringZenMode !== 'off' ? S.settings.ringZenMode : ringZenMode);
         } else {
           clearRingInteractive();
@@ -614,30 +745,6 @@
       if (ringFlipped) mountRingBackInteractive(backEl, curZen);
     }
 
-    const totalMacroKcal = Math.max(1, t.p * 4 + t.f * 9 + t.c * 4);
-    const pW = Math.round((t.p * 4 / totalMacroKcal) * 100);
-    const fW = Math.round((t.f * 9 / totalMacroKcal) * 100);
-    const cW = Math.max(0, 100 - pW - fW);
-    if (t.kcal > 0 && !$('.v-macro-bar', sum)) {
-      const bar = document.createElement('div');
-      bar.className = 'v-macro-bar';
-      bar.innerHTML = `
-        <div class="v-macro-head">
-          <span>Баланс энергии</span>
-          <b>${t.p >= P ? 'Цель по белку выполнена ✨' : 'До цели белка ещё ' + H.g1(P - t.p) + ' г'}</b>
-        </div>
-        <div class="v-macro-track" aria-hidden="true">
-          <div class="v-macro-seg p" style="width:${pW}%"></div>
-          <div class="v-macro-seg f" style="width:${fW}%"></div>
-          <div class="v-macro-seg c" style="width:${cW}%"></div>
-        </div>
-        <div class="v-macro-cols">
-          <span class="v-macro-item"><i class="v-macro-dot p"></i><span>Белок</span><b>${pW}%</b></span>
-          <span class="v-macro-item"><i class="v-macro-dot f"></i><span>Жиры</span><b>${fW}%</b></span>
-          <span class="v-macro-item"><i class="v-macro-dot c"></i><span>Углеводы</span><b>${cW}%</b></span>
-        </div>`;
-      sum.appendChild(bar);
-    }
   }
 
   /* ========================================================================
@@ -787,9 +894,8 @@
 
   function renderMoodCard(forceTagsRebuild) {
     if (moodDragging) return;
-    const todayView = $('#v-today');
-    const waterCard = $('#water');
-    if (!todayView || !waterCard) return;
+    const anchor = $('#v-act #actGems');
+    if (!anchor || H.getUI().view !== 'act') return;
 
     const S = H.getState();
     const ui = H.getUI();
@@ -826,7 +932,7 @@
         </div>
         <div class="v-mood-tags" id="vMoodTags" role="group" aria-label="Что повлияло"></div>
         <p class="v-mood-note"></p>`;
-      waterCard.after(card);
+      anchor.after(card);
 
       const slider = $('#vMoodSlider', card);
       const range = $('#vMoodRange', card);
@@ -859,6 +965,13 @@
         saveLevel(idx, idx !== startIdx);
       };
 
+      const cancelDrag = () => {
+        moodDragging = false;
+        slider.classList.remove('dragging');
+        renderMoodCard(false);
+      };
+      range.addEventListener('pointercancel', cancelDrag);
+      range.addEventListener('touchcancel', cancelDrag);
       range.addEventListener('pointerdown', startDrag);
       range.addEventListener('mousedown', startDrag);
       range.addEventListener('touchstart', startDrag, { passive: true });
@@ -1065,7 +1178,7 @@
           ${opts.map(([k, n]) => `<button type="button" class="seg" data-rpref="${k}" aria-pressed="${curMode === k}">${n}</button>`).join('')}
         </div>
         <label class="swrow" style="border:0;padding:4px 0 0">
-          <span>Тихий звук в кольце<small>Мягкие капли и перезвон при касании</small></span>
+          <span>Тихий звук в кольце<small>Капли воды, пузырьки и музыка для дыхания</small></span>
           <input type="checkbox" switch id="vRingSoundSw" ${soundOn ? 'checked' : ''} aria-label="Тихий звук в кольце">
         </label>`;
       look.appendChild(box);
@@ -1092,7 +1205,7 @@
     const ui = H.getUI();
     if (!ui || ui.view === lastActiveView) return;
     lastActiveView = ui.view;
-    if (ui.view !== 'today') clearRingInteractive();
+    if (ui.view !== 'today') { clearRingInteractive(); ringFlipped = false; }
     if (reducedMotion()) return;
     const sec = document.getElementById('v-' + ui.view);
     if (!sec || sec.hidden) return;
@@ -1151,7 +1264,7 @@
         if (mc) { mc.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'center' }); pulseEl(mc); }
       }, 120);
     } else if (id === 'mood') {
-      H.switchTab('today');
+      H.switchTab('act');
       setTimeout(() => {
         const mc = $('#vMoodCard');
         if (mc) { mc.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'center' }); pulseEl(mc); }

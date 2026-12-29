@@ -1,5 +1,5 @@
 // Порция. Палитры и зимняя ёлочка.
-window.initJewels=function({getSettings,view,save,openSheet,renderGems,treeGemColors,gemsTotal,gemPrefs,stone,jewelId,names,gemShape}){
+window.initJewels=function({getSettings,view,save,openSheet,renderGems,treeGemColors,gemsTotal,gemPrefs,stone,jewelId,names,gemShape,habitStone,habitNames}){
 
 const $=sel=>document.querySelector(sel)
 let ready=false
@@ -41,6 +41,9 @@ function gemSkin(row,shape,i){
  if(!mixed&&row!==6&&(i===shape||shape!==0&&shape!==7))return jewels[n][shape]
  if(row===6&&shape===0)return hearts[i]
  let hex=mixed?mixHex(i):row===6?(state.tint<0?['73dfcb 7ae4dc 9ceade 78e5d3 91e8d4 7ddfca c994ed ffa294','06d8ff b3c1dc d1d7f0 1ed5fa 10cafa 10dff3 30eeff b3bfdf','ee125c d61252 ff1667 ec1554 eb0050 e80c46 ff1d68 d32555','cd0027 b60723 db0d26 ae042b eb0f2c c30d20 b60d2a d10228','6edbfb c072ff bc84ee 7ee3ec 6bcdff 65defa 8be2f4 b06ad9','e32a37 fbd698 f8c897 e32934 ffd3a9 f7cf9f ffe3b0 d5212c'][state.tree].split(' ')[i]:ornamentHex(state.tint,i)):tones[n][i]
+ return tintGem(hex,shape,n)
+}
+function tintGem(hex,shape,n){
  let id=hex+'-'+shape+'-'+n
  if(painted.has(id))return painted.get(id)
  let c=canvas(160)
@@ -347,6 +350,31 @@ function switches(){
 }
 
 
+// Habit rewards keep their own colour independently of the rotating palette.
+function habitSymbol(color,index){
+ const shape=state.cut==='heart'?0:state.cut==='classic'?7:index%8
+ const id='habit-jewel-'+shape+'-'+index
+ if(!document.getElementById(id)){
+   const ns='http://www.w3.org/2000/svg'
+   let pool=document.getElementById('habitJewelPool')
+   if(!pool){
+     pool=document.createElementNS(ns,'svg')
+     pool.id='habitJewelPool'
+     pool.style='position:absolute;width:0;height:0;pointer-events:none'
+     document.body.append(pool)
+   }
+   const symbol=document.createElementNS(ns,'symbol')
+   symbol.id=id
+   symbol.setAttribute('viewBox','0 0 24 24')
+   const image=document.createElementNS(ns,'image')
+   image.setAttribute('href',tintGem(color.slice(1),shape,0))
+   image.setAttribute('width',24)
+   image.setAttribute('height',24)
+   symbol.append(image)
+   pool.append(symbol)
+ }
+ return id
+}
 function paletteStone(i){
   const n=Math.max(i,0)%8
   return 'shine-'+(state.cut==='heart'?0:state.cut==='classic'?7:n)+'-'+n
@@ -376,7 +404,7 @@ function mountPine(card,colors){
  card.append(b);requestAnimationFrame(observe)
 }
 function pineSheet(colors){
- const earned=colors.map((c,i)=>'<button type="button" data-examine="'+i+'" aria-label="Рассмотреть стразик '+(i+1)+'">'+stone(c==='-present'?'gem-present':jewelId(c,i),'collected')+'</button>').join('')
+ const earned=colors.map((c,i)=>'<button type="button" data-examine="'+i+'" aria-label="Рассмотреть стразик '+(i+1)+'">'+stone(c?.habit!==undefined?habitStone(c.habit):c==='-present'?'gem-present':jewelId(c,i),'collected')+'</button>').join('')
  openSheet('<div class="pine-sheet"><div class="pine-title" aria-live="polite"><button aria-label="Предыдущая ёлка" data-step="-1">‹</button><h2>'+trees[state.tree]+'</h2><button aria-label="Следующая ёлка" data-step="1">›</button></div><canvas class="pine" width="512" height="512"></canvas><div class="mini-trees">'+buttons('tree',trees,(n,i)=>photo(thumbs[i]))+'</div><div class="stone-head">Сердечки на ёлке<span class="tone-name">'+(tintNames[state.tint+1])+'</span></div>'+toneStrip()+switches()+'<div class="stone-head"><span class="detail" aria-live="polite">Из шкатулки</span><span>Всего '+gemsTotal()+'</span></div><div class="pouch">'+(earned||'<span class="small muted">Первый стразик можно получить за тренировку.</span>')+'</div><button class="btn block" data-act="sheet-close">Готово</button></div>',()=>{
    // The closing sheet stays in the DOM during its exit transition.
    // Return the observer to the small tree rather than its detached canvas.
@@ -386,7 +414,7 @@ function pineSheet(colors){
  controlsOn(wrap)
  wrap.querySelectorAll('[data-examine]').forEach((el,i)=>el.onclick=()=>{
   wrap.querySelectorAll('[data-examine]').forEach(b=>b.setAttribute('aria-pressed',el===b))
-  wrap.querySelector('.detail').textContent=window.PorciaJewel.label(colors[i],i)
+  wrap.querySelector('.detail').textContent=colors[i]?.habit!==undefined?'Цвет привычки — '+habitNames[colors[i].habit]:window.PorciaJewel.label(colors[i],i)
  })
  wrap.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>select('tree',(state.tree+6+Number(b.dataset.step))%6))
  requestAnimationFrame(observe)
@@ -454,6 +482,6 @@ async function prepare(){
  if(view()==='more')updateJewelSettings()
 }
 prepare()
-return {restore,get ready(){return ready},mountPine,updateJewelSettings,paletteStone}
+return {habitStone:habitSymbol,restore,get ready(){return ready},mountPine,updateJewelSettings,paletteStone}
 }
 

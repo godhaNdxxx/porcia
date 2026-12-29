@@ -63,6 +63,16 @@
   }
   let S = load();
   let storageOk = true;
+  // Roll back staged form changes on failure. Keep any earlier unsaved-state warning.
+  function saveForm(rollback) {
+    const prior = storageOk;
+    if (save()) return true;
+    rollback();
+    storageOk = prior;
+    $('#storageNotice').hidden = prior;
+    toast('Не удалось сохранить. Проверь свободное место и попробуй ещё раз.');
+    return false;
+  }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; }
     catch (e) { storageOk = false; }
@@ -205,7 +215,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = 'Vision 1.0.1';
+  const APP_VER = 'Vision 1.0.5';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -243,13 +253,19 @@
   function fiberTile(items) {
     const goal = S.settings.fiberGoal;
     if (!Number.isFinite(goal) || goal <= 0) return '';
-    const known = items.filter(item => Number.isFinite(item.fiber) && item.fiber >= 0);
+    const known = items.map(e => {
+      if (e.fiber != null || e.fiberManual || e.ph || !e.fid || !(e.g > 0)) return e;
+      const food = foodOf(e.fid);
+      if (!food || food.custom || food.fiber == null) return e;
+      return {...e, fiber:C.nutrientsFor(food,e.g).fiber};
+    }).filter(item => Number.isFinite(item.fiber) && item.fiber >= 0);
+    const approx = known.some(e => !e.fiberManual && foodOf(e.fid)?.approximate);
     const grams = Math.round(known.reduce((sum, item) => sum + item.fiber, 0) * 10) / 10;
     const incomplete = known.length < items.length;
     const amount = incomplete && !known.length ? `Цель ${g1(goal)} г` : `${g1(grams)} из ${g1(goal)} г`;
     const note = incomplete ? (known.length ? 'Часть записей без данных о клетчатке' : 'Клетчатка в записях не указана') : '';
     return `<button type="button" class="fiber-tile" data-act="goto-fiber">
-      <span class="fiber-name">Клетчатка</span><strong class="num">${amount}</strong>
+      <span class="fiber-name">Клетчатка</span><strong class="num">${approx ? "≈ " : ""}${amount}</strong>
       <span class="fiber-track" aria-hidden="true"><i style="width:${Math.min(1, grams / goal) * 100}%"></i></span>
       ${note ? `<small>${note}</small>` : ''}
     </button>`;
@@ -1092,6 +1108,27 @@ function offerPause(st,t){
   // Новые записи добавляем сверху. На открытку попадает только запись APP_VER.
   function cardJewel(id){return '<svg viewBox="0 0 24 24" width="28" height="28"><use href="#'+id+'"/></svg>'}
   const WHATS_NEW_BY = [
+    ['Vision 1.0.5', [
+      [cardJewel('love-ruby'), 'Записи под присмотром', 'Сонечка, если не хватит памяти, я оставлю еду в черновике. А обновление подождёт, пока ты вводишь замеры.'],
+      [cardJewel('cut-aqua'), 'Каждая порция на месте', 'Овощи с разным весом можно перечислить через «и». Если стереть ручную клетчатку, вернётся расчёт по продукту.'],
+      [cardJewel('moon-lilac'), 'Твой дневник', 'Дни с одним только самочувствием тоже видны. Длинные серии продолжаются, а удалённые привычки больше не приносят новых стразиков.'],
+      [cardJewel('love-ruby'), 'Минутка тишины', 'Если звук для дыхания не загрузится, я попробую ещё раз и подскажу, что случилось.']
+    ]],
+    ['Vision 1.0.4', [
+      [cardJewel('love-ruby'), 'Все 14 оттенков', 'Сонечка, выбирай цвет для каждой привычки. В шкатулку попадёт стразик именно этого оттенка.'],
+      [cardJewel('cut-aqua'), 'Заметный плюсик', 'В «Привычках» стало легче найти кнопку добавления.']
+    ]],
+    ['Vision 1.0.3', [
+      [cardJewel('love-ruby'), 'Клетчатка в продуктах', 'Сонечка, теперь я учитываю клетчатку в сладком перце и других продуктах. Для готовых блюд цифры примерные, их можно уточнить.'],
+      [cardJewel('moon-lilac'), 'Спокойнее листать дни', 'Стрелки и окошко остаются на месте, пока ты выбираешь дату.'],
+      [cardJewel('cut-aqua'), 'Свободнее на «Сегодня»', 'Привычки и тренировки ждут тебя в своих вкладках. Все отметки на месте.']
+    ]],
+    ['Vision 1.0.2', [
+      [cardJewel('love-ruby'), 'Самочувствие в «Активности»', 'Сонечка, загляни под шкатулку. Все твои отметки сохранились. А на «Сегодня» мы убрали полоску баланса энергии.'],
+      [cardJewel('cut-aqua'), 'Мандарин нашёлся', 'Напиши «мандарин» для фрукта или «йогурт мандарин» для своего йогурта.'],
+      [cardJewel('moon-lilac'), 'Звуки в кольце', 'Обновили звук капель, пузырьков и дыхания. Его можно включить в настройках оформления.'],
+      [cardJewel('wing-lilac'), 'Меню под рукой', 'Теперь ползунок самочувствия не прячет нижнее меню.']
+    ]],
     ['Vision 1.0.1', [
       [cardJewel('love-ruby'), 'Самочувствие', 'Сонечка, теперь можно выбрать до трёх состояний подряд. Чтобы снять отметку, коснись её ещё раз.'],
       [cardJewel('cut-aqua'), 'Меньше лишней работы', 'Я перестал обновлять подписи, когда твоё самочувствие не меняется.']
@@ -1383,7 +1420,7 @@ function offerPause(st,t){
   const TAB_ORDER = ['today', 'act', 'body', 'habits', 'diary', 'more'];
   // «Вес и замеры» открывается из «Активности», поэтому подсвечивается её вкладка
   const TAB_OF = { body: 'act' };
-  const ANIM = ['from-r', 'from-l', 'day-r', 'day-l'];
+  const ANIM = ['from-r', 'from-l'];
   const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const prevScreen = { view: null, day: null };
   let animTimer = null;
@@ -1400,7 +1437,6 @@ function offerPause(st,t){
   function render() {
     if (ui.view !== 'today') { const bb = $('#bearBubble'); if (bb && !bb.hidden) { clearTimeout(bubbleTimer); bb.hidden = true; } }
     const viewChanged = prevScreen.view !== null && prevScreen.view !== ui.view;
-    const dayChanged = !viewChanged && (ui.view === 'today' || ui.view === 'act') && prevScreen.day !== null && prevScreen.day !== ui.day;
     document.querySelectorAll('.view[id^="v-"]').forEach(v => v.hidden = v.id !== 'v-' + ui.view);
     const curTab = TAB_OF[ui.view] || ui.view;
     document.querySelectorAll('.tab').forEach(t => { if (t.dataset.tab === curTab) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
@@ -1412,8 +1448,7 @@ function offerPause(st,t){
     else if (ui.view === 'habits') renderHabits();
     else renderMore();
     if (viewChanged) playEnter($('#v-' + ui.view), TAB_ORDER.indexOf(ui.view) > TAB_ORDER.indexOf(prevScreen.view) ? 'from-r' : 'from-l');
-    else if (dayChanged) playEnter($('#v-' + ui.view), ui.day > prevScreen.day ? 'day-r' : 'day-l');
-    if (viewChanged) requestAnimationFrame(syncMotion);
+    if (viewChanged) requestAnimationFrame(() => { syncKeyboard(); syncMotion(); });
     if (viewChanged) tabPop(document.querySelector(`.tab[data-tab="${TAB_OF[ui.view] || ui.view}"]`));
     prevScreen.view = ui.view; prevScreen.day = ui.day;
     skyApply();
@@ -1422,17 +1457,18 @@ function offerPause(st,t){
 
   function renderToday() {
     const t = today();
-    $('#dayTitle').textContent = fmtDay(ui.day);
+    const date = toDate(ui.day);
+    const month = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][date.getMonth()];
+    $('#dayTitle').textContent = ui.day >= addDays(t, -1) ? fmtDay(ui.day) : date.getDate() + ' ' + month;
+    $('#dayTitle').title = fmtDay(ui.day);
     $('#dayTitle').setAttribute('aria-label', fmtDay(ui.day) + '. Вернуться к сегодняшнему дню');
-    $('#penQuick').classList.toggle('short',$('#dayTitle').textContent.length>8);
+
     $('#dayNext').disabled = ui.day >= t;
     renderWeekStrip();
     window.PorciaStory?.refreshMail();
     $('#foodLbl').textContent = ui.day === t ? 'Что съела?' : ui.day === addDays(t, -1) ? 'Что съела вчера?' : 'Что съела ' + fmtLong(ui.day) + '?';
     renderSummary();
     renderWater();
-    renderHabMini();
-    renderActMini();
     renderTips();
     renderMeals();
     renderPreview();
@@ -1616,7 +1652,6 @@ function offerPause(st,t){
     const plus = el.querySelector('[data-act="water-plus"]');
     plus.disabled = ml + next > 20000;
     plus.setAttribute('aria-label', 'Добавить стакан ' + nf(next) + ' мл');
-    renderHabMini(); // привычка «Вода» отмечается сама — сводка привычек обновляется вместе с водой
   }
   function waterCommit(base, adds) {
     const plan = waterPlan(); if (!plan) return;
@@ -1766,9 +1801,9 @@ function offerPause(st,t){
         <div style="min-width:0"><div class="nm">${esc(it.name)}</div><div class="sub" data-sub="${idx}">${nf(it.kcal)} ккал</div></div>
         ${gram}<button class="xbtn" data-act="draft-del" data-idx="${idx}" aria-label="Убрать ${esc(it.name)}">${IC.x}</button>
         <div class="ph-grid" data-photo-grid="${idx}"></div>
-        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка в граммах, ${esc(it.name)}"></label></div>`;
+        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${foodOf(it.fid)?.approximate ? '≈ ' : ''}${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка в граммах, ${esc(it.name)}"></label></div>`;
       return `<div class="pitem" data-idx="${idx}"><div style="min-width:0"><div class="nm">${esc(it.name)}</div><div class="sub" data-sub="${idx}"><span class="num">${nf(it.kcal)}</span> ккал  <span class="pr">белок ${g1(it.p)} г</span></div></div>${gram}<button class="xbtn" data-act="draft-del" data-idx="${idx}" aria-label="Убрать ${esc(it.name)}">${IC.x}</button>
-        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка, г на порцию  ${esc(it.name)}"></label></div>`;
+        <label class="fiber-draft"><span>Клетчатка, г на порцию</span><input type="text" inputmode="decimal" data-fiber-idx="${idx}" value="${esc(it.fiberText || '')}" placeholder="${foodOf(it.fid)?.approximate ? '≈ ' : ''}${fiberInput(it.fiber) || '—'}" aria-label="Клетчатка, г на порцию  ${esc(it.name)}"></label></div>`;
     }).join('');
     const t = previewTotals();
     const note = known.length ? '<p class="tiny muted draft-note">Проверь порцию перед записью</p>' : '';
@@ -1830,7 +1865,12 @@ function offerPause(st,t){
   // ---------- Дневник ----------
   function renderDiary() {
     const t = today();
+    const moodDays = new Set(Object.keys(S.visionMood || {}).filter(d => {
+      const mood = S.visionMood[d];
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) && (Number.isFinite(mood) || Number.isFinite(mood?.level));
+    }));
     const days = new Set([
+      ...moodDays,
       ...Object.keys(S.log).filter(d => S.log[d].length),
       ...Object.keys(S.act).filter(d => S.act[d].steps || (S.act[d].w || []).length),
       ...Object.keys(waterStore()).filter(d => waterMl(d) > 0),
@@ -1869,7 +1909,8 @@ function offerPause(st,t){
         ad.steps && `${nf(ad.steps)} ${plural(ad.steps, 'шаг', 'шага', 'шагов')}`,
         ...(ad.w || []).map(w => (ACT[w.type] || ACT.other).n),
       ].filter(Boolean);
-      return `<button type="button" class="drow${d === t ? ' d-current' : ''}" data-act="open-day" data-day="${d}">
+      const onlyMood = moodDays.has(d) && !details.length;
+      return `<button type="button" class="drow${d === t ? ' d-current' : ''}" data-act="open-day" data-view="${onlyMood ? 'act' : 'today'}" data-day="${d}">
         <span class="dhead"><span class="d">${day}</span>${items.length ?
           `<span class="v">${good ? gemC('') : ''} ${nf(tt.kcal)} <small>${L ? '/ ' + nf(L) + ' ккал' : 'ккал'}</small></span>` : ''}${hbChev('M9 5l7 7-7 7')}</span>
         ${items.length ? `<span class="bar ${over ? 'over' : 'accent'}" aria-hidden="true"><i style="width:${w}%"></i></span>
@@ -2310,7 +2351,15 @@ function offerPause(st,t){
     updateEntrySheetInfo(e, food);
   }
   function entryFiberEstimate(e, grams, computed) {
-    if (e.g === grams && !e.fiberManual) return e.fiber ?? null;
+    if (e.fiberManual && e.g === grams) {
+      const source = itemFood(e);
+      return source ? C.nutrientsFor(source,grams).fiber ?? null : null;
+    }
+    if (e.g === grams && !e.fiberManual && e.fiber != null) return e.fiber;
+    if (computed == null && e.fid && !e.ph) {
+      const base = foodOf(e.fid);
+      if (base && !base.custom) return C.nutrientsFor(base,grams).fiber;
+    }
     return computed ?? null;
   }
   function updateEntrySheetInfo(e, food) {
@@ -2463,14 +2512,6 @@ function offerPause(st,t){
     return `<button class="wcard" data-act="wk-open" data-acttype="${esc(w.type || 'other')}" data-day="${d}" data-id="${w.id}"><span class="wic">${actIcon(w.type)}</span><span style="min-width:0"><span class="nm">${esc((ACT[w.type] || ACT.other).n)}${withDate ? ` <span class="v-wdate">${fmtDay(d)}</span>` : ''}</span><span class="sub">${esc(wkSummary(w, d))}</span></span></button>`;
   }
 
-  function renderActMini() {
-    const el = $('#actMini'); const a = actDay(ui.day); const G = S.settings.stepGoal;
-    const ws = a.w || [];
-    const parts = [];
-    if (a.steps) parts.push(`шаги <b class="num">${nf(a.steps)}</b>${G ? ' / ' + nf(G) : ''}`);
-    if (ws.length) parts.push(ws.map(w => (ACT[w.type] || ACT.other).n.toLowerCase()).join(', '));
-    el.innerHTML = `<button class="actmini" data-act="goto-act"><span class="wic">${actIcon(ws.length ? ws[0].type : 'walk')}</span><span>${parts.length ? parts.join('  ') : '<span class="muted">Добавить шаги или тренировку</span>'}${ws.length ? ' ' + ws.map(w => gemOf(w.id)).join('') : ''}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
-  }
 
   const SCALE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0"/><path d="M12 10l1.5-2"/></svg>';
   function renderActBody() {
@@ -2730,32 +2771,19 @@ function offerPause(st,t){
     for (const [day, activity] of Object.entries(S.act || {}))
       for (const workout of activity?.w || []) records.push([day,gemColor(workout.id)]);
     for (const day of Object.keys(S.bgem || {})) records.push([day,'-candy']);
-    hbStore();
-    for (const habit of S.habits) {
-      const color = Object.hasOwn(HB_COL,habit.c) ? habit.c : '';
-      const weeks = new Map();
-      for (const day of hbDoneDays(habit).sort()) {
-        records.push([day,color]);
-        if (habit.sched?.k !== 'weekly') continue;
-        const week = weekStart(day), count = (weeks.get(week) || 0) + 1;
-        weeks.set(week,count);
-        if (count === habit.sched.n) records.push([day,color]);
-      }
-    }
+    forEachHabitReward((day,color) => records.push([day,winterJewels?.ready ? {habit:color} : color]));
     if (S.gift124) records.push([S.gift124,'-present']);
     return records.sort((a,b) => a[0].localeCompare(b[0])).slice(-10).map(record => record[1]);
   }
   function renderGems() {
     const total = gemsTotal(); const wk = gemsWeek(today());
     const ws0 = weekStart(today()), gemsHtml = [];
-    for (let i = 0; i < 7; i++) actDay(addDays(ws0, i)).w.forEach(w => gemsHtml.push(gemOf(w.id)));
-    habitGemColors(ws0, addDays(ws0, 6)).forEach(c => gemsHtml.push(gemC(c)));
-    for (let i = bearGems(ws0, addDays(ws0, 6)); i > 0; i--) gemsHtml.push(gemC('-candy'));
+    let slot = 0;
+    const nextGem = fallback => winterJewels?.ready ? stone(winterJewels.paletteStone(slot++),'gem') : fallback();
+    for (let i = 0; i < 7; i++) actDay(addDays(ws0, i)).w.forEach(w => gemsHtml.push(nextGem(() => gemOf(w.id))));
+    forEachHabitReward((day,c) => gemsHtml.push(habitGem(c)),ws0,addDays(ws0,6));
+    for (let i = bearGems(ws0, addDays(ws0, 6)); i > 0; i--) gemsHtml.push(nextGem(() => gemC('-candy')));
     if (S.gift124 && weekStart(S.gift124)===ws0) gemsHtml.unshift(gemC('-present'));
-    if(winterJewels?.ready){
-      let slot=0;
-      for(let i=0;i<gemsHtml.length;i++)if(!gemsHtml[i].includes('#gem-present'))gemsHtml[i]=stone(winterJewels.paletteStone(slot++),'gem');
-    }
     const shown = Math.min(gemsHtml.length, 6);
     const card = $('#actGems');
     card.innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#${jewelId()}"/></svg>
@@ -2787,7 +2815,15 @@ function offerPause(st,t){
   const HB_WDL = ['понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу', 'воскресенье'];
   const HB_MON = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
   const HB_MONL = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-  const gemC = (c, style) => `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"${style ? ` style="${style}"` : ''}><use href="#${jewelId(c || '')}"/></svg>`;
+  // Stronger tints retain the habit hue under the crystal's white highlights.
+  const habitTints = {'':'#FF79B2','-lilac':'#AF73FF','-blue':'#46B8FF','-mint':'#38DA96','-gold':'#FFB51B','-ruby':'#E71C54','-peach':'#FF995B','-peri':'#778AFF','-aqua':'#25D8D9','-opal':'#D9D3FF','-candy':'#F487F9','-champ':'#F2D197','-orchid':'#BE4FE1','-coral':'#FF6452'};
+  function habitStone(c) {
+    if (!Object.hasOwn(HB_COL,c)) c='';
+    if (!winterJewels?.ready) return jewelId(c);
+    return winterJewels.habitStone(habitTints[c], Object.keys(HB_COL).indexOf(c));
+  }
+  const habitGem = (c,style) => gemC(c,style,habitStone(c));
+  const gemC = (c, style, id) => `<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"${style ? ` style="${style}"` : ''}><use href="#${id || jewelId(c || '')}"/></svg>`;
   const hbChev = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   function hbStore() { if (!Array.isArray(S.habits)) S.habits = []; if (!S.hlog || typeof S.hlog !== 'object') S.hlog = {}; if (!S.htime || typeof S.htime !== 'object') S.htime = {}; }
   function hbList() { hbStore(); return S.habits.filter(h => !h.archived); }
@@ -2800,7 +2836,23 @@ function offerPause(st,t){
   function hbDone(h, d) { const v = hbVal(h, d); if (h.type === 'auto') { const g = hbAutoGoal(h); return !!g && v >= g; } if (h.type === 'count' || h.type === 'timer') return (+v || 0) >= h.target; return !!v; }
   function hbFrac(h, d) { const v = +hbVal(h, d) || 0; if (h.type === 'auto') { const g = hbAutoGoal(h); return g ? Math.min(1, v / g) : 0; } if (h.type === 'count' || h.type === 'timer') return Math.min(1, v / h.target); return hbVal(h, d) ? 1 : 0; }
   function hbWeekCount(h, d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) { const x = addDays(ws, i); if (x <= d && hbDone(h, x)) n++; } return n; }
-  function hbPaused(h, d) { return !!(h.paused && h.paused <= d); }
+  function hbPaused(h, d) {
+    if (h.paused && h.paused <= d) return true;
+    return Array.isArray(h.pauseHistory) && h.pauseHistory.some(p => p?.from <= d && d < p.until);
+  }
+  function hbSetPaused(h, on) {
+    const d = today();
+    if (on) {
+      if (!h.paused) h.paused = d;
+      return;
+    }
+    // В день возобновления привычка уже входит в план.
+    if (h.paused && h.paused < d) {
+      if (!Array.isArray(h.pauseHistory)) h.pauseHistory = [];
+      h.pauseHistory.push({ from: h.paused, until: d });
+    }
+    h.paused = null;
+  }
   function hbDue(h, d, past) {
     if (d < h.start || hbPaused(h, d)) return false;
     const s = h.sched;
@@ -2833,38 +2885,89 @@ function offerPause(st,t){
     for (let i = 90; i >= 0; i--) { const d = addDays(t, -i); if (i === 0 && !hbDone(h, d)) continue; if (!hbDue(h, d, true)) continue; s = s * .9 + .1 * hbFrac(h, d); }
     return Math.round(s * 100);
   }
-  function hbWeeks(h, best) {
-    const t = today(), ws = weekStart(t); let run = hbWeekCount(h, t) >= h.sched.n ? 1 : 0, top = run;
-    for (let w = 1; w < 60; w++) { const end = addDays(ws, -7 * w + 6); if (end < h.start) break; if (hbWeekCount(h, end) >= h.sched.n) { run++; top = Math.max(top, run); } else { if (!best) return run; run = 0; } }
+  // Идём от сегодня назад. Открытый день или неделя ещё не прерывают серию.
+  function hbSeries(h, best) {
+    const s = h.sched, weekly = s.k === 'weekly', t = today();
+    // UTC только для арифметики календарных дат, без переходов на летнее время.
+    const day = d => Date.parse(d) / 864e5;
+    // Как в hbWeekCount, первую неделю считаем с понедельника.
+    const first = day(weekly ? weekStart(h.start) : h.start), last = day(t), anchor = day(s.from || h.start);
+    const goal = h.type === 'auto' ? hbAutoGoal(h) : null;
+    const date = new Date();
+    let run = 0, top = 0, count = 0, thisWeek = true, weekPaused = false;
+    for (let i = last; i >= first; i--) {
+      const wd = ((i + 3) % 7 + 7) % 7;
+      if (s.k === 'days' && !(s.days || []).includes(wd)) continue;
+      if (s.k === 'every' && (i < anchor || (i - anchor) % s.n !== 0)) continue;
+      date.setTime(i * 864e5);
+      const d = date.toISOString().slice(0, 10);
+      const paused = hbPaused(h, d);
+      let done = h.type === 'auto' ? !paused && !!goal && hbVal(h, d) >= goal : hbDone(h, d);
+      // Сохраняем ручную отметку, сделанную до включения паузы.
+      if (paused && !weekly && !done) continue;
+      let open = i === last;
+      if (weekly) {
+        if (paused) weekPaused = true;
+        if (done) count++;
+        if (wd !== 0 && i !== first) continue;
+        done = count >= s.n;
+        count = 0;
+        // Выполненный план засчитываем, неполная неделя с паузой не обрывает серию.
+        open = thisWeek || weekPaused;
+        weekPaused = false;
+        thisWeek = false;
+      }
+      if (done) top = Math.max(top, ++run);
+      else if (!open) {
+        if (!best) break;
+        run = 0;
+      }
+    }
     return best ? top : run;
   }
-  function hbStreak(h) {
-    if (h.sched.k === 'weekly') return hbWeeks(h, false);
-    const t = today(); let n = 0;
-    for (let i = 0; i < 400; i++) { const d = addDays(t, -i); if (d < h.start) break; if (!hbDue(h, d, true)) continue; if (hbDone(h, d)) n++; else if (i === 0) continue; else break; }
-    return n;
-  }
-  function hbBest(h) {
-    if (h.sched.k === 'weekly') return hbWeeks(h, true);
-    const t = today(), n0 = Math.min(400, Math.max(0, daysBetween(h.start, t))); let run = 0, top = 0;
-    for (let i = n0; i >= 0; i--) { const d = addDays(t, -i); if (!hbDue(h, d, true)) continue; if (hbDone(h, d)) { run++; top = Math.max(top, run); } else if (i > 0) run = 0; }
-    return top;
-  }
+  function hbStreak(h) { return hbSeries(h, false); }
+  function hbBest(h) { return hbSeries(h, true); }
   const hbUnit = h => h.sched.k === 'weekly' ? 'нед.' : 'дн.';
+  function hbFreezeAuto(h) {
+    if (h.type !== 'auto' || Array.isArray(h.archivedDays)) return false;
+    const end = today();
+    h.archivedDays = hbDoneDays(h).filter(d => d <= end);
+    return true;
+  }
+  function hbMigrateArchives() {
+    // Дата удаления неизвестна. Фиксируем уже видимые награды один раз.
+    let changed = false;
+    if (Array.isArray(S.habits)) {
+      for (const h of S.habits) if (h?.archived && hbFreezeAuto(h)) changed = true;
+    }
+    return changed;
+  }
   function hbDoneDays(h) {
+    if (h.archived && Array.isArray(h.archivedDays)) return h.archivedDays.slice();
     if (h.type === 'auto') return Object.keys(h.src === 'steps' ? (S.act || {}) : (S.water || {})).filter(d => d >= h.start && hbDone(h, d));
     return Object.keys(S.hlog[h.id] || {}).filter(d => hbDone(h, d));
   }
   // стразики за привычки: по одному за каждое выполнение и бонус за выполненный план недели
+  function forEachHabitReward(award,from,to) {
+    hbStore();
+    for (const h of S.habits) {
+      const color = Object.hasOwn(HB_COL,h.c) ? h.c : '';
+      const weeks = new Map();
+      for (const day of hbDoneDays(h).sort()) {
+        if ((from && day < from) || (to && day > to)) continue;
+        award(day,color);
+        if (h.sched?.k !== 'weekly') continue;
+        const week = weekStart(day), count = (weeks.get(week) || 0) + 1;
+        weeks.set(week,count);
+        if (count === h.sched.n) award(day,'-gold');
+      }
+    }
+  }
   function habitGems(from, to) {
-    hbStore(); let n = 0;
-    S.habits.forEach(h => {
-      const days = hbDoneDays(h).filter(d => (!from || d >= from) && (!to || d <= to)); n += days.length;
-      if (h.sched.k === 'weekly') { const wk = {}; days.forEach(d => { const w = weekStart(d); wk[w] = (wk[w] || 0) + 1; }); n += Object.values(wk).filter(c => c >= h.sched.n).length; }
-    });
+    let n = 0;
+    forEachHabitReward(() => n++,from,to);
     return n;
   }
-  function habitGemColors(from, to) { const out = []; hbStore(); S.habits.forEach(h => hbDoneDays(h).forEach(d => { if (d >= from && d <= to) out.push(h.c); })); return out; }
 
   function hbFly(from, c) {
     const target = $('#habBox');
@@ -2872,7 +2975,7 @@ function offerPause(st,t){
     const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
     const el = document.createElement('div');
     el.className = 'hab-fly v-arc-fly';
-    el.innerHTML = gemC(c, 'width:26px;height:26px');
+    el.innerHTML = habitGem(c, 'width:26px;height:26px');
     el.style.left = (a.left + a.width / 2 - 13) + 'px';
     el.style.top = (a.top + a.height / 2 - 13) + 'px';
     el.style.transition = 'none';
@@ -3028,7 +3131,7 @@ function offerPause(st,t){
       cells += label + `<small>${planned ? done + ' из ' + planned : 'Вне плана'}</small></span>` + marks;
     });
     const pct = due ? Math.round(dn / due * 100) : 0, total = per.reduce((a, b) => a + b, 0), best = per.indexOf(Math.max(...per));
-    const daily = list.filter(h => h.sched.k !== 'weekly'), bs = daily.length ? Math.max(...daily.map(hbBest)) : 0, bsH = daily.find(h => hbBest(h) === bs);
+    const daily = list.filter(h => h.sched.k !== 'weekly'), scores = daily.map(hbBest), bs = scores.length ? Math.max(...scores) : 0, bsH = daily[scores.indexOf(bs)];
     const gw = habitGems(ws, we);
     const note = !due ? 'На эту неделю ничего не запланировано.' : fresh && hbWd(t) <= 3 ? `На этой неделе уже ${total} ${plural(total, 'отметка', 'отметки', 'отметок')}. Всё впереди, я рядом 💜`
       : fresh && pct < 80 ? `До плана недели ещё ${due-dn} ${plural(due-dn,'отметка','отметки','отметок')}. Я рядом 💜` : !total ? 'На этой неделе отметок нет — ничего страшного. Начнём с одной маленькой привычки 💜'
@@ -3064,13 +3167,6 @@ function offerPause(st,t){
     const total = counts.reduce((a,b) => a+b, 0);
     return `<div class="card"><div class="hab-yhead"><b class="num">${t.slice(0, 4)}</b><span>${nf(total)} ${plural(total, 'отметка', 'отметки', 'отметок')}</span></div><div class="small muted" style="margin-top:8px">Каждый квадратик — один день. Чем ярче цвет, тем ближе цель.</div></div>
       ${list.map((h,i) => `<button type="button" class="card hab-yh" data-act="hb-detail" data-id="${esc(h.id)}"><span class="t">${esc(h.emo)} ${esc(h.name)}${hbChev('M9 5l7 7-7 7')}</span><span class="hab-yinfo v-yinfo"><span>${counts[i]} ${plural(counts[i],'отметка','отметки','отметок')}</span><span class="v-ystr">сила ${hbStrength(h)}%</span></span>${hbYearMap(h)}</button>`).join('')}`;
-  }
-  function renderHabMini() {
-    const el = $('#habMini'); if (!el) return;
-    const list = hbList();
-    if (!list.length || ui.day !== today()) { el.innerHTML = ''; return; }
-    const due = hbDueOn(today()), done = due.filter(h => hbDone(h, today())).length;
-    el.innerHTML = `<button class="actmini" data-act="hb-open"><span class="wic" style="font-size:17px">${due.slice(0, 1).map(h => h.emo).join('') || '✨'}</span><span>${due.length ? `Привычки: <b>${done} из ${due.length}</b>${done === due.length ? '  всё сделано 🎉' : ''}` : 'Привычки: сегодня отдыхаем'}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   }
 
   // ---------- Карточка привычки ----------
@@ -3146,11 +3242,11 @@ function offerPause(st,t){
       ${hbEditId ? '' : `<span class="lbl2">Быстрый старт</span><div class="tplrow">${hbTplList().map((p, i) => `<button class="hab-tpl" data-act="hbf-tpl" data-v="${i}">${p.emo} ${esc(p.name)}</button>`).join('')}</div>`}
       <label for="hbName" class="lbl2">Название</label><div class="field"><input id="hbName" aria-describedby="hbErr" type="text" value="${esc(f.name)}" placeholder="например, растяжка" maxlength="40" autocomplete="off"></div><div class="hab-err" role="alert" id="hbErr"></div>
       <span class="lbl2">Значок</span><div class="emo">${HB_EMO.map(e => `<button data-act="hbf-emo" data-v="${e}" aria-pressed="${f.emo === e}">${e}</button>`).join('')}</div>
-      <span class="lbl2">Цвет — такой стразик будет падать за неё</span><div class="gems">${Object.keys(HB_COL).map(c => `<button data-act="hbf-c" data-v="${c}" aria-pressed="${f.c === c}" aria-label="Цвет стразика, ${HB_COLOR_NAMES[c]}">${gemC(c)}</button>`).join('')}</div>
+      <span class="lbl2">Цвет стразика — ${HB_COLOR_NAMES[f.c] || HB_COLOR_NAMES['']}</span><div class="gems">${Object.keys(HB_COL).map(c => `<button data-act="hbf-c" data-v="${c}" aria-pressed="${f.c === c}" aria-label="Цвет стразика, ${HB_COLOR_NAMES[c]}">${habitGem(c)}</button>`).join('')}</div>
       ${auto ? '' : `<span class="lbl2">Как отмечать</span><div class="segs two">${segs(HB_TYPES, f.type, 'hbf-type')}</div>`}${typeExtra}
       ${auto ? '' : `<span class="lbl2">Как часто</span><div class="segs">${segs(HB_SCHED, s.k, 'hbf-sk')}</div>${schedExtra}`}
       <span class="lbl2">Когда</span><div class="segs">${segs(HB_TOD, f.tod, 'hbf-tod')}</div>
-      <div class="hab-reward">${gemC(f.c)}<span>За каждое выполнение — стразик этого цвета.${s.k === 'weekly' ? ' За выполненный план недели — ещё бонусный.' : ''}</span></div>
+      <div class="hab-reward">${habitGem(f.c)}<span>За каждое выполнение — стразик этого цвета.${s.k === 'weekly' ? ' За выполненный план недели — ещё бонусный.' : ''}</span></div>
       <div class="stack"><button class="btn block" data-act="hbf-save">${hbEditId ? 'Сохранить' : 'Добавить привычку'}</button>
       ${hbEditId ? `<button class="btn danger block" data-act="hbf-del" data-id="${hbEditId}">Удалить привычку</button>` : ''}</div></div>`);
     sh.scrollTop = y;
@@ -3205,7 +3301,7 @@ function offerPause(st,t){
   function toast(msg, undo, shiny) {
     const el = $('#toast');
     if (!storageOk && /^(Сохранено|Записано|Изменения сохранены)$/.test(msg)) return;
-    el.innerHTML = `${shiny ? (typeof shiny === 'object' ? gemC(shiny.c, 'width:22px;height:22px') : typeof shiny === 'string' ? gemOf(shiny, 'width:22px;height:22px') : '<svg class="gem" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><use href="#gem"/></svg>') : ''}<span>${esc(msg)}</span>${undo ? '<button data-act="undo">Отменить</button>' : ''}`;
+    el.innerHTML = `${shiny ? (typeof shiny === 'object' ? habitGem(shiny.c, 'width:22px;height:22px') : typeof shiny === 'string' ? gemOf(shiny, 'width:22px;height:22px') : '<svg class="gem" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><use href="#gem"/></svg>') : ''}<span>${esc(msg)}</span>${undo ? '<button data-act="undo">Отменить</button>' : ''}`;
     el.hidden = false;
     el._undo = undo || null;
     clearTimeout(toastTimer);
@@ -3252,19 +3348,19 @@ function offerPause(st,t){
     renderPreview();
   }
   function addEntries(list, meal) {
-    const arr = S.log[ui.day] || (S.log[ui.day] = []);
+    const day = ui.day, previous = S.log[day];
     const t = Date.now();
     const added = list.map(i => Object.assign({ id: uid(), t, m: meal, n: i.n, g: i.g, k: i.k, p: i.p, f: i.f, c: i.c,
       fiber: i.fiber ?? null, fiberManual: !!i.fiberManual, fid: i.fid || null, l: i.l, dr: i.dr || 0 }, i.ph ? { ph: i.ph } : {}));
-    arr.push(...added);
-    save();
+    S.log[day] = (previous || []).concat(added);
+    if (!saveForm(() => { if (previous) S.log[day] = previous; else delete S.log[day]; })) return null;
     return added;
   }
   function undoAdd(added, day) {
     const arr = S.log[day]; if (!arr) return;
     const ids = new Set(added.map(a => a.id));
     S.log[day] = arr.filter(e => !ids.has(e.id));
-    save(); render();
+    if (saveForm(() => { S.log[day] = arr; })) render();
   }
   function validPortion(input) {
     const valid = /^\d+$/.test(input.value.trim()) && +input.value > 0 && +input.value <= 10000;
@@ -3288,6 +3384,7 @@ function offerPause(st,t){
     });
     if (records.some(record => Number.isNaN(record.fiber))) { toast('Проверь клетчатку — укажи граммы или оставь поле пустым'); return; }
     const day = ui.day, added = addEntries(records, ui.meal);
+    if (!added) return;
     const left = ui.draft.filter(i => i.unknown);
     clearPhoto(); ui.dismissed.clear();
     $('#food').value = left.map(u => u.src).join(', ');
@@ -3319,6 +3416,7 @@ function offerPause(st,t){
       const q = list[+b.dataset.i]; if (!q) return;
       const food = q.fiber == null && q.g > 0 ? itemFood(q) : null;
       const day = ui.day, added = addEntries([{ ...q, fiber: food ? C.nutrientsFor(food, q.g).fiber : q.fiber }], ui.meal);
+      if (!added) return;
       render(); bearAte();
       toast(`${q.n}: ${nf(q.k)} ккал — ${MEAL_TO[ui.meal]}`, () => undoAdd(added, day));
     },
@@ -3333,10 +3431,11 @@ function offerPause(st,t){
       const e = dayItems(ui.day).find(x => x.id === b.dataset.id); if (!e) return;
       if ($('#esG') && !validPortion($('#esG'))) { toast('Укажи размер порции от 1 до 10 000 г или мл'); $('#esG').focus(); return; }
       if ($('#esK') && !/^\d{1,6}$/.test($('#esK').value.trim())) { toast('Проверь количество калорий'); $('#esK').focus(); return; }
+      const prior = {...e};
       const manual = readFiber($('#esFiber').value);
       if (Number.isNaN(manual)) { toast('Проверь клетчатку — укажи граммы или оставь поле пустым'); return; }
       const food = itemFood(e);
-      let estimate = e.fiberManual ? null : e.fiber ?? null;
+      let estimate = e.fiberManual ? null : e.fiber ?? (food ? C.nutrientsFor(food,e.g).fiber : null);
       if (food) {
         const g = Math.max(1, Math.round(num($('#esG').value) || e.g));
         const n = g === e.g ? { ...e, kcal:e.k } : C.nutrientsFor(food, g);
@@ -3348,7 +3447,8 @@ function offerPause(st,t){
       e.fiber = manual ?? estimate;
       e.fiberManual = manual != null;
       e.m = $('#sheet').dataset.meal || e.m;
-      save(); closeSheet(); render(); toast('Сохранено');
+      if (!saveForm(() => Object.assign(e,prior))) return;
+      closeSheet(); render(); toast('Сохранено');
       [...document.querySelectorAll('.entry')].find(x => x.dataset.id === e.id)?.focus({preventScroll:true});
     },
     'es-fav'(b) {
@@ -3363,11 +3463,23 @@ function offerPause(st,t){
       const day = ui.day, arr = S.log[day] || [];
       const index = arr.findIndex(x => x.id === b.dataset.id), e = arr[index];
       S.log[ui.day] = arr.filter(x => x.id !== b.dataset.id);
-      ui.delArm = null; save(); closeSheet(); render();
-      if (e) toast('Удалено', () => { (S.log[day] || (S.log[day] = [])).splice(index, 0, e); save(); render(); });
+      ui.delArm = null;
+      if (!saveForm(() => { S.log[day] = arr; })) { b.textContent = 'Удалить'; return; }
+      closeSheet(); render();
+      if (e) toast('Удалено', () => {
+        const current = S.log[day] || [];
+        S.log[day] = current.slice();
+        S.log[day].splice(index, 0, e);
+        if (saveForm(() => { S.log[day] = current; })) render();
+      });
     },
     'diary-entry'(b) { actions['open-day'](b); actions['quick-entry'](); },
-    'open-day'(b) { ui.day = b.dataset.day; ui.followToday = ui.day === today(); ui.view = 'today'; render(); window.scrollTo(0, 0); },
+    'open-day'(b) {
+      ui.day = b.dataset.day; ui.followToday = ui.day === today();
+      ui.view = b.dataset.view === 'act' ? 'act' : 'today';
+      render(); window.scrollTo(0, 0);
+      if (ui.view === 'act') requestAnimationFrame(() => $('#vMoodCard')?.scrollIntoView({block:'center'}));
+    },
     'apply-baseline'() { const b = baseline(); setLimit(b.limit); toast(`Лимит: ${nf(b.limit)} ккал в день`); render(); },
     'goto-limit'() { S.settings.baselineDismissed = true; save(); ui.view = 'more'; render(); setUnfold('setLimit'); setTimeout(() => { const i = $('#sLimit'); i && i.focus(); }, 50); },
     'goto-protein'() { ui.view = 'more'; render(); setUnfold('setProtein'); setTimeout(() => { const i = $('#setProtein'); i && i.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }, 50); },
@@ -3501,7 +3613,7 @@ function offerPause(st,t){
     'hbf-save'() { if (!hbF.name.trim()) { $('#hbErr').textContent = 'Назови привычку — например, «Растяжка»'; $('#hbName').focus(); return; } hbCreate(hbF); },
     'hbf-del'(b) {
       if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Точно удалить? Стразики останутся'; return; }
-      const h = hbFind(b.dataset.id); if (!h) return; h.archived = true; save(); closeSheet(); render(); toast(`Привычка «${h.name}» удалена`);
+      const h = hbFind(b.dataset.id); if (!h) return; hbFreezeAuto(h); h.archived = true; save(); closeSheet(); render(); toast(`Привычка «${h.name}» удалена`);
     },
     undo() { const el = $('#toast'); const f = el._undo; el.hidden = true; el._undo = null; if (f) f(); },
     export() { exportData(); },
@@ -3509,7 +3621,7 @@ function offerPause(st,t){
     wipe() { ui.delArm = 'all'; renderMore(); },
     'wipe-cancel'() { ui.delArm = null; renderMore(); },
     'wipe-confirm'() { try { localStorage.removeItem(AI_STORE); } catch (e) { /* нет доступа */ } clearPhoto(); S = blank(); S.settings.onboarded = true; winterJewels?.restore(); ui.delArm = null; save(); ui.draft = []; $('#food').value = ''; bearApply(); render(); toast('Все данные удалены'); },
-    'import-confirm'() { const d = $('#sheet')._import; if (!d) return; S = Object.assign(blank(), d, { settings: Object.assign(blank().settings, d.settings || {}) }); winterJewels?.restore(); save(); closeSheet(); bearApply(); render(); toast('Данные восстановлены'); },
+    'import-confirm'() { const d = $('#sheet')._import; if (!d) return; S = Object.assign(blank(), d, { settings: Object.assign(blank().settings, d.settings || {}) }); hbMigrateArchives(); winterJewels?.restore(); save(); closeSheet(); bearApply(); render(); toast('Данные восстановлены'); },
   };
 
 
@@ -3800,7 +3912,10 @@ function offerPause(st,t){
   document.addEventListener('click', ev => {
     const tab = ev.target.closest('.tab');
     if (tab && tab.dataset.tab === 'today' && ui.view !== 'today') setTimeout(() => bearMaybe(false), 450);
-    if (tab) { ui.view = tab.dataset.tab; ui.delArm = null; if ((ui.view === 'today' || ui.view === 'act') && ui.followToday) ui.day = today(); render(); window.scrollTo(0, 0); return; }
+    if (tab) {
+      if (document.activeElement?.matches('input, textarea')) document.activeElement.blur();
+      document.body.classList.remove('kb');
+      ui.view = tab.dataset.tab; ui.delArm = null; if ((ui.view === 'today' || ui.view === 'act') && ui.followToday) ui.day = today(); render(); window.scrollTo(0, 0); return; }
     if (sheetClosing() && ev.target.closest('#backdrop')) return;
     if (ev.target === $('#backdrop')) { closeSheet(); return; }
     const b = ev.target.closest('[data-act]');
@@ -3844,7 +3959,7 @@ function offerPause(st,t){
     const n = C.nutrientsFor(food, g);
     Object.assign(it, { grams: g, ...n, label: labelFor(food, g) + (it.ai ? ' (по фото)' : '') });
     const fiber = document.querySelector(`[data-fiber-idx="${idx}"]`);
-    if (fiber) fiber.placeholder = fiberInput(it.fiber) || '—';
+    if (fiber) fiber.placeholder = (foodOf(it.fid)?.approximate ? '≈ ' : '') + (fiberInput(it.fiber) || '—');
     const sub = document.querySelector(`[data-sub="${idx}"]`);
     if (sub && it.ai) sub.textContent = nf(it.kcal)+' ккал';
     else if (sub) sub.innerHTML = `<span class="num">${nf(it.kcal)}</span> ккал  <span class="pr">белок ${g1(it.p)} г</span>`;
@@ -3903,8 +4018,10 @@ function offerPause(st,t){
         for (const key of ['w','waist','hips','chest','belly']) rec[key] ??= previous[key] ?? null;
         rec.id = previous.id || rec.id;
       }
+      const oldBody = S.body;
       S.body = S.body.filter(x => x.d !== d);
-      S.body.push(rec); save();
+      S.body.push(rec);
+      if (!saveForm(() => { S.body = oldBody; })) return;
       ['#bW', '#bWaist', '#bHips', '#bChest', '#bBelly'].forEach(s => $(s).value = '');
       $('#bDate').value = today();
       renderBody();
@@ -3941,18 +4058,30 @@ function offerPause(st,t){
   });
 
   // Прячем нижнюю панель, пока открыта клавиатура
-  document.addEventListener('focusin', ev => { if (ev.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')) document.body.classList.add('kb'); if (ev.target.id === 'food') bearLook(true); });
+  function syncKeyboard() {
+    const el = document.activeElement;
+    const editing = el && !el.readOnly && !el.closest('[hidden], [inert]') &&
+      (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' &&
+       ['text','number','email','tel','password','url','search'].includes(el.type)));
+    const vv = window.visualViewport;
+    const open = !vv || window.innerHeight - vv.height * vv.scale > 100;
+    document.body.classList.toggle('kb', !!editing && open);
+  }
+  window.visualViewport?.addEventListener('resize', syncKeyboard);
+  window.addEventListener('pageshow', syncKeyboard);
+  document.addEventListener('visibilitychange', syncKeyboard);
+  document.addEventListener('focusin', ev => { syncKeyboard(); if (ev.target.id === 'food') bearLook(true); });
   document.addEventListener('change', ev => { const sw = ev.target.closest && ev.target.closest('input[data-sw]'); if (sw) swChange(sw.dataset.sw, sw.checked); });
   // пауза привычки — переключатель в её карточке
   document.addEventListener('change', ev => {
     const p = ev.target.closest && ev.target.closest('input[data-hbpause]'); if (!p) return;
     const h = hbFind(p.dataset.hbpause); if (!h) return;
-    h.paused = p.checked ? today() : null; save(); render();
+    hbSetPaused(h, p.checked); save(); render();
     toast(p.checked ? `«${h.name}» на паузе — дни не считаются пропусками` : `«${h.name}» снова в деле`);
     const y = $('#sheet').scrollTop; hbDetail(h.id, true); $('#sheet').scrollTop = y;
   });
   document.addEventListener('focusout', ev => { if (ev.target.id === 'food') bearLook(false); });
-  document.addEventListener('focusout', () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.matches('input, textarea')) document.body.classList.remove('kb'); }, 60); });
+  document.addEventListener('focusout', () => setTimeout(syncKeyboard, 60));
 
   // После полуночи «Сегодня» переключается на новый день
   let bearHiddenAt = 0;
@@ -4124,7 +4253,8 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
   new MutationObserver(syncMotion).observe($('#backdrop'), {attributes:true,attributeFilter:['hidden']});
-  const winterJewels=window.initJewels?.({getSettings:()=>S.settings,view:()=>ui.view,save,openSheet,renderGems,treeGemColors,gemsTotal,gemPrefs,stone,jewelId,names,gemShape});
+  if (hbMigrateArchives()) save();
+  const winterJewels=window.initJewels?.({getSettings:()=>S.settings,view:()=>ui.view,save,openSheet,renderGems,treeGemColors,gemsTotal,gemPrefs,stone,jewelId,names,gemShape,habitStone,habitNames:HB_COLOR_NAMES});
   // ---------- Запуск ----------
   { const v = $('#appVer'); if (v) v.textContent = 'Порция  версия ' + APP_VER; }
   if (!S.settings.gemV2) { S.settings.gemV2 = Date.now(); save(); } // с этого момента у новых стразиков 14 расцветок
@@ -4140,7 +4270,7 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
   window.PorciaVisionHost = {
     getState: () => S,
     getUI: () => ui,
-    save, render, renderSummary, renderWater, renderEntries, renderAct, renderDiary, renderHabits, renderHabMini, renderActMini,
+    save, render, renderSummary, renderWater, renderEntries, renderAct, renderDiary, renderHabits,
     today, addDays, fmtShort, fmtDay, fmtLong, nf, g1, plural,
     dayItems, totals, limitFor, actDay, waterMl, waterPlan, waterAdd, waterUndo,
     openSheet, closeSheet, toast, bearSay,
@@ -4182,12 +4312,18 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
   xmasApply(true);
   if (!isDemoMode && !S.settings.onboarded) howtoSheet(true);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* нет поддержки */ }
+  function canReloadForUpdate() {
+    return storageOk && $('#backdrop').hidden && !$('#food').value.trim() && !ui.draft.length && !ui.photo &&
+      !Array.from(document.querySelectorAll('#bodyForm input[inputmode="decimal"]')).some(el => el.value.trim()) &&
+      (!$('#bDate').value || $('#bDate').value === today()) &&
+      !document.activeElement?.matches('input,textarea,[contenteditable=true]');
+  }
   if (!isDemoMode && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       // Новая версия приложения: перезагружаемся, если ничего не набрано
-      if (!hadController || reloading || $('#food').value.trim() || !$('#backdrop').hidden) return;
+      if (!hadController || reloading || !canReloadForUpdate()) return;
       reloading = true; location.reload();
     });
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

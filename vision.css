@@ -474,59 +474,6 @@ html[data-theme="light"] .v-rbreath-txt {
   box-shadow: 0 0 18px rgba(201, 167, 255, .6);
 }
 
-/* Полоска баланса энергии БЖУ (чистые 3 колонки, ноль точек-разделителей) */
-.v-macro-bar {
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px solid var(--quiet-line);
-  display: grid;
-  gap: 8px;
-}
-
-.v-macro-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.v-macro-head b { color: var(--ink); font-weight: 650; }
-
-.v-macro-track {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
-  display: flex;
-  gap: 3px;
-}
-
-.v-macro-seg { height: 100%; border-radius: 999px; transition: width .5s var(--v-smooth); }
-.v-macro-seg.p { background: var(--protein); }
-.v-macro-seg.f { background: var(--fat); }
-.v-macro-seg.c { background: var(--carb); }
-
-.v-macro-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-
-.v-macro-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  white-space: nowrap;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.v-macro-item b { color: var(--ink); font-weight: 700; }
-
-.v-macro-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.v-macro-dot.p { background: var(--protein); }
-.v-macro-dot.f { background: var(--fat); }
-.v-macro-dot.c { background: var(--carb); }
-
 html.porcia-vision #water .wbtn,
 html.porcia-vision #water .wq { transition: transform .16s var(--v-smooth), background .18s ease; }
 html.porcia-vision #water .wbtn:active,
@@ -1046,3 +993,20 @@ html.vision-reduced-motion *::after {
   .v-enter, .v-rflower { animation: none !important; }
   .v-ring-inner, .v-mood-thumb { transition: none !important; }
 }
+
+/* Stable day controls, including dates on the previous calendar page. */
+html #v-today .daynav h1 { flex:0 0 clamp(86px,25vw,106px); margin:0; }
+html #v-today #dayTitle { white-space:nowrap; width:100%; text-align:center; line-height:1.1; font-size:clamp(20px,5.9vw,24px); }
+#actTitle small { white-space:nowrap }
+@media(max-width:390px) {
+  html #v-today .daynav { gap:4px }
+  html #v-today #penQuick { padding-inline:10px; font-size:14px; gap:4px }
+}
+@media(max-width:345px) {
+  html #v-today #penQuick span { display:none }
+  html #v-today #penQuick { width:44px; justify-content:center }
+}
+
+html.porcia-vision #v-habits .hab-add {color:var(--accent)}
+html.porcia-vision .hab-form .gems {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 3px;justify-items:center}
+html.porcia-vision .hab-form .gems button {width:min(100%,44px);height:auto;aspect-ratio:1;padding:0}

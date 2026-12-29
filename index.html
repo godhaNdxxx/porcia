@@ -402,8 +402,6 @@ textarea:focus, .field input:focus, .field select:focus { border-color: var(--ac
 /* Переходы между разделами и днями */
 .view.from-r { animation: pz-view-r .3s cubic-bezier(.2, .85, .25, 1) both; }
 .view.from-l { animation: pz-view-l .3s cubic-bezier(.2, .85, .25, 1) both; }
-.view.day-r > :not(.vhead):not(#weekStrip):not(#actGems):not(#actWeek):not(#actBody) { animation: pz-view-r .28s cubic-bezier(.2, .85, .25, 1) both; }
-.view.day-l > :not(.vhead):not(#weekStrip):not(#actGems):not(#actWeek):not(#actBody) { animation: pz-view-l .28s cubic-bezier(.2, .85, .25, 1) both; }
 @keyframes pz-view-r { from { transform: translateX(22px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pz-view-l { from { transform: translateX(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -1523,8 +1521,6 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
     </div>
     <div class="card" id="entries"></div>
     <div id="quickWrap"></div>
-    <div id="habMini"></div>
-    <div id="actMini"></div>
     <div id="tips" class="view" style="padding:0"></div>
   </section>
 
