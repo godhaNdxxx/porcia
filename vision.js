@@ -71,9 +71,9 @@
   let audioCtx = null;
 
   /* Настоящие нарезанные звуки капель воды (12 файлов) и пузырьков (4 чистых файла) + мгновенное воспроизведение через Web Audio API */
-  const DROP_URLS = Array.from({ length: 12 }, (_, i) => `./sfx/drop-${String(i + 1).padStart(2, '0')}.mp3`);
-  const POP_URLS = Array.from({ length: 4 }, (_, i) => `./sfx/pop-${String(i + 1).padStart(2, '0')}.mp3`);
-  const MED_URL = './sfx/meditate.mp3';
+  const DROP_URLS = Array.from({ length: 12 }, (_, i) => `./drop-${String(i + 1).padStart(2, '0')}.mp3`);
+  const POP_URLS = Array.from({ length: 4 }, (_, i) => `./pop-${String(i + 1).padStart(2, '0')}.mp3`);
+  const MED_URL = './meditate.mp3';
 
   const sfxCache = { drop: new Array(DROP_URLS.length).fill(null), pop: new Array(POP_URLS.length).fill(null), med: [null] };
   let sfxPreloaded = false;

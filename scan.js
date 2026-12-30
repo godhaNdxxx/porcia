@@ -18,7 +18,7 @@ const equal=(a,b)=>valid(a)&&valid(b)&&a.padStart(14,'0')===b.padStart(14,'0');
 function library(file,key){
  if(window[key])return Promise.resolve(window[key]);
  return new Promise((ok,no)=>{
-  const s=document.createElement('script');s.src='scan/'+file+'.js';
+  const s=document.createElement('script');s.src='./'+file+'.js';
   s.onload=()=>ok(window[key]);s.onerror=()=>no(Error('Не загрузился модуль. Открой приложение при подключённом интернете.'));
   document.head.append(s)
  })
@@ -81,8 +81,8 @@ async function barcode(c){
 }
 async function ocr(c,signal,pack,english=false){
  const T=await library('tess','Tesseract');
- const base=new URL('scan/',document.baseURI).href;
- const options={workerPath:base+'worker.js',corePath:base+'core.js',langPath:base,workerBlobURL:false,cacheMethod:'none'};
+ const base=new URL('./',document.baseURI).href;
+ const options={workerPath:base+'worker.js',corePath:base+'ocr-core.js',langPath:base,workerBlobURL:false,cacheMethod:'none'};
  let worker,timer,stop;
  const cancel=new Promise((_,reject)=>{
   stop=()=>reject(Error('Не получилось прочитать текст. Попробуй снять крупнее или введи данные вручную.'));
