@@ -1,9 +1,9 @@
 /* Порция Vision — офлайн-кэш. При обновлении файлов на сайте поменяй VERSION. */
-const VERSION = 'v9';
+const VERSION = 'v11';
 const SCOPE = self.registration.scope;
 const PREFIX = 'vision-porcia:' + encodeURIComponent(new URL(SCOPE).pathname) + ':';
 const CACHE = PREFIX + VERSION;
-const ASSETS = ['./jewels.js','./winter-trees.png','./crystals.png','./tree-1.mp4','./tree-2.mp4','./tree-3.mp4','./tree-4.mp4','./tree-5.mp4','./tree-6.mp4', './', './index.html', './greet.js', './core.js', './app.js', './story-window.js', './story-window.css', './visual-style.js', './visual-style.css','./refine.css', './activity.css','./preferences.css','./journal.css', './vision.css', './vision.js', './manifest.webmanifest',
+const ASSETS = ['./catalog.js','./scan.css','./scan.js','./scan/core.js','./scan/eng.traineddata.gz','./scan/rus.traineddata.gz','./scan/tess.js','./scan/worker.js','./scan/zxing.js','./jewels.js','./winter-trees.png','./crystals.png','./tree-1.mp4','./tree-2.mp4','./tree-3.mp4','./tree-4.mp4','./tree-5.mp4','./tree-6.mp4', './', './index.html', './greet.js', './core.js', './app.js', './story-window.js', './story-window.css', './visual-style.js', './visual-style.css','./refine.css', './activity.css','./preferences.css','./journal.css', './vision.css', './vision.js', './manifest.webmanifest',
   './sfx/drop-01.mp3','./sfx/drop-02.mp3','./sfx/drop-03.mp3','./sfx/drop-04.mp3','./sfx/drop-05.mp3','./sfx/drop-06.mp3','./sfx/drop-07.mp3','./sfx/drop-08.mp3','./sfx/drop-09.mp3','./sfx/drop-10.mp3','./sfx/drop-11.mp3','./sfx/drop-12.mp3',
   './sfx/pop-01.mp3','./sfx/pop-02.mp3','./sfx/pop-03.mp3','./sfx/pop-04.mp3','./sfx/meditate.mp3',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];

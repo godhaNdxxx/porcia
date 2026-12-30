@@ -215,7 +215,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = 'Vision 1.0.5';
+  const APP_VER = 'Vision 1.0.7';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -1108,6 +1108,16 @@ function offerPause(st,t){
   // Новые записи добавляем сверху. На открытку попадает только запись APP_VER.
   function cardJewel(id){return '<svg viewBox="0 0 24 24" width="28" height="28"><use href="#'+id+'"/></svg>'}
   const WHATS_NEW_BY = [
+    ['Vision 1.0.7', [
+      [cardJewel('love-ruby'), 'Одна кнопка «Фото»', 'Сонечка, покажи мне упаковку, этикетку или штрихкод. Способ поиска выбирать не нужно.'],
+      [cardJewel('cut-aqua'), 'Точнее по названию', 'Сверяю марку и вкус со справочником. Если не хватает данных, можно поискать продукт в интернете.'],
+      [cardJewel('moon-lilac'), 'Проверим порцию', 'Сверь вес и цифры перед записью. Если на упаковке не видно веса, его можно вписать вручную.']
+    ]],
+    ['Vision 1.0.6', [
+      [cardJewel('love-ruby'), 'Что у тебя вкусного?', 'Сонечка, нажми «Фото». Выбери блюдо, упаковку, штрихкод или этикетку.'],
+      [cardJewel('cut-aqua'), 'Любимые продукты', 'Сохрани продукт со штрихкодом. В следующий раз я узнаю его даже без интернета.'],
+      [cardJewel('moon-lilac'), 'Твоя порция', 'Сверь цифры на упаковке и выбери, сколько ты съела. Можно взять половину или указать свой вес.']
+    ]],
     ['Vision 1.0.5', [
       [cardJewel('love-ruby'), 'Записи под присмотром', 'Сонечка, если не хватит памяти, я оставлю еду в черновике. А обновление подождёт, пока ты вводишь замеры.'],
       [cardJewel('cut-aqua'), 'Каждая порция на месте', 'Овощи с разным весом можно перечислить через «и». Если стереть ручную клетчатку, вернётся расчёт по продукту.'],
@@ -2649,16 +2659,26 @@ function offerPause(st,t){
 
   // Фото. В публичной сборке есть только адрес, код устройства не входит в бэкап.
   const AI_STORE = 'porcia.ai';
-  const PHOTO_API = 'https://porcia-photo-test.maxoctave7.workers.dev/photo';
+  const AI_URL='https://porcia-vision-ai.maxoctave7.workers.dev/photo';
+  const LEGACY_URL='https://porcia-photo-test.maxoctave7.workers.dev/photo';
+  let OPENAI_ENABLED=false;
+  async function probeAI(){
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),3500);
+    try{
+      const r=await fetch(AI_URL,{redirect:'error',credentials:'omit',cache:'no-store',signal:ctl.signal,referrerPolicy:'no-referrer'});
+      if(r.ok&&(await r.json()).ready==='porcia-vision-ai')OPENAI_ENABLED=true;
+    }catch{}finally{clearTimeout(timer)}
+  }
+  const aiReady=probeAI();
   function photoKey() {
     try { return JSON.parse(localStorage.getItem(AI_STORE))?.photoCode || ''; }
     catch { return ''; }
   }
-  async function photoRequest(code, jpeg) {
+  async function photoRequest(code, jpeg, paid=false) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 60000);
     try {
-      const res = await fetch(PHOTO_API, {method:'POST', redirect:'error', credentials:'omit',
+      const res = await fetch(paid?AI_URL:LEGACY_URL, {method:'POST', redirect:'error', credentials:'omit',
         referrerPolicy:'no-referrer', signal:ctl.signal, headers:{Authorization:'Bearer ' + code},
         body:jpeg ? 'data:image/jpeg;base64,' + jpeg : ''});
       if (res.status === 401) throw Error('Код не подошёл. Проверь его в настройках распознавания.');
@@ -2752,7 +2772,7 @@ function offerPause(st,t){
   function aiCard() {
     const active = !!photoKey();
     return `<h2>Распознавание по фото</h2>
-      <p class="small muted">После выбора фото его уменьшенная копия отправляется в Cloudflare Workers AI. Вес и состав примерные. В дневник попадут только данные после подтверждения.</p>
+      <p class="small muted">${OPENAI_ENABLED ? 'Код доступа открывает платный анализ в OpenAI. Отправляется только выбранное фото после подтверждения. Оценка порции приблизительная. Ключ API сюда вводить не нужно.' : 'Код нужен только для оценки блюда. После подтверждения уменьшенная копия снимка блюда отправляется в Cloudflare Workers AI. Этикетки и штрихкоды читаются на устройстве. Вес и состав примерные. В дневник попадут только данные после подтверждения.'}</p>
       <label class="field"><span>${active ? 'Код сохранён на этом устройстве. Чтобы заменить, введи новый' : 'Код доступа к распознаванию'}</span><input id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь код"></label>
       <div class="row-btns" style="margin-top:12px"><button class="btn" data-act="ai-save">Сохранить</button>${active ? '<button class="btn plain" data-act="ai-test">Проверить</button><button class="btn plain" data-act="ai-clear">Удалить</button>' : ''}</div>
       <p class="hint" id="aiRes" role="status"></p>`;
@@ -3719,6 +3739,16 @@ function offerPause(st,t){
 
   Object.assign(actions, {
     photo() {
+      if (window.foodScanner) return window.foodScanner({paid:OPENAI_ENABLED,ready:async()=>{await aiReady;return OPENAI_ENABLED},openSheet,closeSheet,photoKey,downscale,photoRequest,parseAi,addEntries,uid,
+        state:()=>S,ui,render,toast,undoAdd,settings:()=>actions['goto-ai'](),
+        sendToDraft(items,note,file) {
+          clearPhoto();
+          ui.photo = {file,url:URL.createObjectURL(file),state:'done',note};
+          ui.photoItems=items;
+          closeSheet();reparse();
+          setTimeout(()=>$('#preview')?.scrollIntoView({block:'center'}),250);
+        }});
+
       if (!photoKey()) {
         openSheet(`<div class="hero">${bearSvg()}<h2>Фото еды</h2></div>
           <p class="small">Введи код доступа один раз в настройках. Выбранные снимки будут отправляться в Cloudflare Workers AI для оценки КБЖУ и клетчатки.</p>
@@ -3735,7 +3765,7 @@ function offerPause(st,t){
       if (!/^[a-f0-9]{48}$/.test(code)) { result.textContent = 'Вставь код распознавания целиком.'; return; }
       b.disabled = true; result.textContent = 'Проверяю доступ…';
       try {
-        await photoRequest(code);
+        await aiReady; await photoRequest(code,null,OPENAI_ENABLED);
         if (!input.isConnected || input.value.trim() !== code) return;
         try { localStorage.setItem(AI_STORE, JSON.stringify({photoCode:code})); }
         catch { result.textContent = 'Не получилось сохранить код.'; return; }
@@ -3746,7 +3776,7 @@ function offerPause(st,t){
     },
     async 'ai-test'() {
       const result = $('#aiRes'); result.textContent = 'Проверяю…';
-      try { await photoRequest(photoKey()); result.textContent = 'Доступ работает.'; }
+      try { await aiReady; await photoRequest(photoKey(),null,OPENAI_ENABLED); result.textContent = OPENAI_ENABLED?'Доступ к серверу OpenAI подключён.':'Работает Cloudflare. Сервер OpenAI пока недоступен.'; }
       catch(e) { result.textContent = e.message; }
     },
     'ai-clear'(b) {
@@ -4049,7 +4079,7 @@ function offerPause(st,t){
       const aliases = (old && old.aliases ? old.aliases.slice() : []);
       const pre = ($('#sheet').dataset.ffPrefill || '').trim();
       if (pre && pre.toLowerCase() !== name.toLowerCase() && !aliases.includes(pre)) aliases.push(pre);
-      const rec = { id, name, aliases, kcal: Math.round(k * 10) / 10, p: Math.round(p * 10) / 10, f: Math.round(f * 10) / 10, c: Math.round(c * 10) / 10, fiber, portion: portion || (unit || 100), unit };
+      const rec = { id, name, aliases, ...(old?.barcode ? {barcode:old.barcode} : {}), kcal: Math.round(k * 10) / 10, p: Math.round(p * 10) / 10, f: Math.round(f * 10) / 10, c: Math.round(c * 10) / 10, fiber, portion: portion || (unit || 100), unit };
       const i = S.custom.findIndex(x => x.id === id);
       if (i >= 0) S.custom[i] = rec; else S.custom.unshift(rec);
       save(); closeSheet(); toast('Продукт сохранён');

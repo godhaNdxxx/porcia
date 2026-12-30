@@ -1102,6 +1102,24 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
 <link rel="stylesheet" href="preferences.css">
 <link rel="stylesheet" href="journal.css">
 <link rel="stylesheet" href="vision.css">
+<link rel="stylesheet" href="scan.css">
+<style>
+html.app-scale, html.app-scale body { touch-action: pan-x pan-y; }
+html.app-scale :where(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),textarea,select,[contenteditable=true]) {
+  font-size: max(16px, 1rem);
+}
+</style>
+<script>
+(() => {
+  if (!navigator.standalone && !matchMedia('(display-mode: standalone)').matches) return;
+  document.documentElement.classList.add('app-scale');
+  const stopZoom = e => {
+    if (e.cancelable && (e.type !== 'touchmove' || e.touches.length > 1)) e.preventDefault();
+  };
+  for (const type of ['gesturestart','gesturechange','touchmove'])
+    document.addEventListener(type, stopZoom, {capture:true, passive:false});
+})();
+</script>
 </head>
 <body>
 <!-- Спрайт: стразики, искорки, плюшевый мишка -->
@@ -1645,6 +1663,8 @@ html.pg-hold .app, html.pg-hold .tabbar { opacity: 0; }
 <script src="story-window.js"></script>
 <script src="visual-style.js"></script>
 <script src="jewels.js"></script>
+<script src="catalog.js"></script>
+<script src="scan.js"></script>
 <script src="app.js"></script>
 <script src="vision.js"></script>
 </body>
