@@ -1,9 +1,9 @@
 /* Порция Vision — офлайн-кэш. При обновлении файлов на сайте поменяй VERSION. */
-const VERSION = 'v12';
+const VERSION = 'v15';
 const SCOPE = self.registration.scope;
 const PREFIX = 'vision-porcia:' + encodeURIComponent(new URL(SCOPE).pathname) + ':';
 const CACHE = PREFIX + VERSION;
-const ASSETS = ['./catalog.js','./scan.css','./scan.js','./ocr-core.js','./eng.traineddata.gz','./rus.traineddata.gz','./tess.js','./worker.js','./zxing.js','./jewels.js','./winter-trees.png','./crystals.png','./tree-1.mp4','./tree-2.mp4','./tree-3.mp4','./tree-4.mp4','./tree-5.mp4','./tree-6.mp4', './', './index.html', './greet.js', './core.js', './app.js', './story-window.js', './story-window.css', './visual-style.js', './visual-style.css','./refine.css', './activity.css','./preferences.css','./journal.css', './vision.css', './vision.js', './manifest.webmanifest',
+const ASSETS = ['./newyear.css','./newyear.js','./holidays.css','./catalog.js','./scan.css','./scan.js','./ocr-core.js','./eng.traineddata.gz','./rus.traineddata.gz','./tess.js','./worker.js','./zxing.js','./jewels.js','./winter-trees.png','./crystals.png','./tree-1.mp4','./tree-2.mp4','./tree-3.mp4','./tree-4.mp4','./tree-5.mp4','./tree-6.mp4', './', './index.html', './greet.js', './core.js', './app.js', './story-window.js', './story-window.css', './visual-style.js', './visual-style.css','./refine.css', './activity.css','./preferences.css','./journal.css', './vision.css', './vision.js', './manifest.webmanifest',
   './drop-01.mp3','./drop-02.mp3','./drop-03.mp3','./drop-04.mp3','./drop-05.mp3','./drop-06.mp3','./drop-07.mp3','./drop-08.mp3','./drop-09.mp3','./drop-10.mp3','./drop-11.mp3','./drop-12.mp3',
   './pop-01.mp3','./pop-02.mp3','./pop-03.mp3','./pop-04.mp3','./meditate.mp3',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];

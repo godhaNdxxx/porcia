@@ -1,0 +1,40 @@
+.holiday-on :is(#penQuick,#summary,.composer,#entries,#quickWrap,#tips),.party-form [hidden]{display:none!important}
+.party-link,.party-banner,.party-tag{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.party-link,.party-edit,.party-tabs button,.party-event{font:inherit;color:var(--ink);background:var(--surface-2);border:0;font-weight:650;cursor:pointer}
+.party-link{width:100%;border-radius:18px;padding:8px 14px;min-height:46px;font-size:15px}
+.party-link small{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.party-link span:last-child{font-size:20px;color:var(--accent)}
+.party-banner h2{margin:0;font-size:20px}
+.party-icon{flex:none}
+#holiday{background:var(--surface-2);border-radius:18px}
+#holiday .party-link{min-height:56px}
+.party-status{padding:0 14px 14px;overflow-wrap:anywhere}
+.party-status p,.party-form p{font-size:15px;line-height:1.45;margin:8px 0}
+.party-status p{color:var(--muted);margin-bottom:12px}
+.party-event small,.party-form label,#partyNote{color:var(--muted);font-size:14px;font-weight:500}
+.party-card .btn{margin-top:14px}
+.party-edit{margin-left:auto;min-width:44px;min-height:44px;border-radius:18px;color:var(--accent);padding:8px;font-size:14px}
+#partyClose{font-size:24px}
+.party-form{display:grid;gap:14px}
+.party-form p{margin:0}
+.party-tabs{display:flex;background:var(--surface-2);padding:4px;border-radius:18px}
+.party-tabs button{font-size:14px;min-height:44px;border-radius:15px;flex:1;padding:4px}
+.party-tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.party-form input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;border:0;border-radius:14px;color:var(--ink);background:var(--surface-2);font:inherit;font-size:16px;padding:10px;margin-top:6px}
+.party-form input[type=date]{appearance:none;-webkit-appearance:none;max-width:100%}
+.party-dates{display:flex;gap:9px}
+.party-dates label{flex:1;min-width:0}
+.party-form summary{padding:10px 0;cursor:pointer}
+.party-event{padding:10px 14px;width:100%;border-radius:14px;margin:4px 0;text-align:left;overflow-wrap:anywhere}
+.party-event small{display:block}
+.party-tag{font-size:14px;color:var(--accent)}
+.party-tag svg{width:20px}
+#weekStrip .party-day .trk{stroke:var(--accent);stroke-dasharray:3 3}
+#weekStrip .party-day.sel .trk{stroke:currentColor}
+#partySave:disabled{opacity:.45}
+#v-more>#holiday.card{padding:0;border-radius:0}
+#holiday .party-link{background:transparent;min-height:54px;padding:8px 16px;gap:9px;font-size:14px;border-radius:0}
+#holiday .party-icon{padding:5px;width:30px;height:30px;background:#f7a2bf2b;border-radius:10px}
+#holiday .party-link span:last-child{font-weight:400;color:var(--muted)}
+#holiday .party-link small{text-align:right}
+@media(max-width:365px){#holiday .party-link{padding:8px;gap:6px;font-size:13px}}

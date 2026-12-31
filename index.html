@@ -1120,6 +1120,8 @@ html.app-scale :where(input:not([type=checkbox],[type=radio],[type=range],[type=
     document.addEventListener(type, stopZoom, {capture:true, passive:false});
 })();
 </script>
+<link rel="stylesheet" href="holidays.css">
+<link rel="stylesheet" href="newyear.css">
 </head>
 <body>
 <!-- Спрайт: стразики, искорки, плюшевый мишка -->
@@ -1560,6 +1562,7 @@ html.app-scale :where(input:not([type=checkbox],[type=radio],[type=range],[type=
       <span class="twinkle" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#sparkle"/></svg><svg viewBox="0 0 24 24"><use href="#sparkle"/></svg></span>
     </div>
     <div class="card" id="actGems"></div>
+    <div id="nyReplay" hidden></div>
     <div class="card" id="actWeek"></div>
     <div class="card" id="actSteps"></div>
     <div class="card" id="actAdd"></div>
@@ -1606,6 +1609,7 @@ html.app-scale :where(input:not([type=checkbox],[type=radio],[type=range],[type=
     <h2 class="pref-group">Цели на день</h2>
     <div class="card" id="setLimit"></div>
     <div class="card" id="setProtein"></div>
+    <div class="card" id="holiday"></div>
     <div class="card" id="setWater"></div>
     <div class="card pref-last" id="setAct"></div>
     <h2 class="pref-group">Оформление и мишка</h2>
@@ -1665,7 +1669,9 @@ html.app-scale :where(input:not([type=checkbox],[type=radio],[type=range],[type=
 <script src="jewels.js"></script>
 <script src="catalog.js"></script>
 <script src="scan.js"></script>
+<script src="newyear.js"></script>
 <script src="app.js"></script>
 <script src="vision.js"></script>
 </body>
 </html>
+

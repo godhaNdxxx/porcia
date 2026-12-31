@@ -140,7 +140,7 @@ function off(x){
 }
 const fields='code,product_name,product_name_ru,product_name_en,brands,quantity,nutriments';
 const memo=new Map();
-async function lookup(value,isCode,signal){
+async function openFacts(value,isCode,signal){
  const url=isCode?'https://world.openfoodfacts.org/api/v2/product/'+value+'.json?fields='+fields:'https://search.openfoodfacts.org/search?langs=ru,en&page_size=24&fields='+fields+'&q='+encodeURIComponent(value.toLowerCase());
  if(signal.aborted)return [];
  if(memo.has(url))return memo.get(url);
@@ -227,7 +227,7 @@ let run;
 window.foodScanner=H=>{
  let labelData=null,stamp='';
  let mode,code='',obj={},source,g,meal=H.ui.meal||'s',file,preview,query='',back,choices=[],session,raw='',warning='',fixedId='',saving=true;
- let aiButton=H.paid?'Отправить в OpenAI · платно':'Оценить снимок через Cloudflare';
+ let aiButton=H.paid?'Фото и поиск OpenAI (платно)':'Оценить снимок через Cloudflare';
  const state=H.state, list=()=>state().custom||[], mine=c=>list().find(x=>equal(x.barcode,c));
  const cancel=()=>{session?.abort();session=null};
  function finish(){cancel();file=null;labelData=null;stamp='';if(preview)URL.revokeObjectURL(preview);preview=null}
@@ -285,7 +285,7 @@ window.foodScanner=H=>{
   }
   ranked.sort((a,b)=>b.score-a.score);
   return ranked.filter(r=>r.score>=ranked[0].score-4).map(r=>r.x).filter((x,i,all)=>
-   !all.slice(0,i).some(y=>equal(x.barcode,y.barcode)||(!x.portion&&y.portion&&brand&&important.length>=2&&
+   !all.slice(0,i).some(y=>(equal(x.barcode,y.barcode)&&x.publisher===y.publisher)||(!x.portion&&y.portion&&brand&&important.length>=2&&
     keys.slice(0,4).every(k=>x[k]===y[k])&&tags(wordsOf(x.name)).join()===tags(wordsOf(y.name)).join()))).slice(0,8)
  }
  function normalizePercent(q){return String(q).match(/(\d+(?:[.,]\d+)?)\s*%/)?.[1].replace(',','.')}
@@ -320,25 +320,45 @@ window.foodScanner=H=>{
  function home(){
   finish();code=query=raw=fixedId=warning=source='';obj={};saving=true;mode='auto';capture()
  }
+ const symbols={
+  camera:'<path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/>',
+  photo:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/>',
+  name:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+  digits:'<path d="M3 5v14M6 5v14M10 5v14M12 5v14M16 5v14M21 5v14"/>',
+  manual:'<path d="m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>'
+ };
+ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+symbols[k]+'</svg>';
+ const inputs='<input hidden type="file" accept="image/*" capture="environment" id="pxCamera"><input hidden type="file" accept="image/*" id="scanFile">';
+ const photos=()=>inputs+'<div class="pxPhotos">'+action('camera',icon('camera')+'Сделать фото')+action('pick',icon('photo')+'Из галереи','low')+'</div>';
+ const alternatives=()=>'<div class="pxList">'+[['name','Найти по названию'],['digits','Ввести цифры штрихкода'],['manual','Ввести КБЖУ вручную']].map(([k,t])=>action(k,icon(k)+t,'pxRow')).join('')+'</div>';
+ const thumb=()=>'<div class="stage"><img alt="Твой снимок" src="'+preview+'"></div>';
  function capture(msg=''){
   cancel();mode='auto';
-  show('Фото еды','<div class="hint">Сонечка, покажи мне блюдо, упаковку, этикетку или штрихкод.</div>'+
-   (preview?'<div class="stage"><img alt="Снимок" src="'+preview+'"></div>':'')+
-   '<input hidden type="file" accept="image/*" id="scanFile">'+
-   action('pick',preview?'Другой снимок':'Снять или выбрать фото',preview?'low':'action')+
+  show('Фото еды',(preview?thumb():'<p class="hint">Сфотографируй блюдо, упаковку или штрихкод. Для точных КБЖУ сними таблицу на обороте.</p>')+
    '<small id="pxErr" role="status">'+esc(msg)+'</small>'+
-   (preview?action('dish',aiButton,'low'):'')+
-   '<label><small>Название или номер, если нужно уточнить</small><input id="pxSearch" class="wide" maxlength="95" value="'+esc(code||query)+'"></label>'+
-   action('search','Найти продукт','low')+action('manual','Ввести вручную','sub')+
-   '<small>Снимок читается на телефоне. Для поиска отправляется номер или название в Open Food Facts. Только по отдельному нажатию фото отправится в '+(H.paid?'OpenAI через Cloudflare':'Cloudflare')+'.</small>',null);
-  $('#pxSearch').oninput=e=>{labelData=null;query=e.target.value;code='';obj={};fixedId=''};
-  $('#scanFile').onchange=e=>{
+   (preview?(modeBeforeError==='dish'?action('offline','Проверить на телефоне','low'):'')+action('dish',aiButton,'low')+action('home','Выбрать другое фото','sub'):photos())+
+   alternatives()+'<details class="pxInfo"><summary>Как работает поиск</summary><small>Телефон читает фото сам. Для поиска в Open Food Facts и Perek.us передаётся только название или штрихкод. Снимок отправится через Cloudflare только по отдельному нажатию. Распознавание в OpenAI платное.</small></details>',null);
+  if(!preview)bindPhotos()
+ }
+ function typed(digits){
+  cancel();
+  const title=digits?'Цифры под штрихкодом':'Название продукта';
+  show(title,'<p class="hint">'+(digits?'Перепиши все цифры под полосками, включая первую и последнюю.':'Укажи бренд, название и вкус, как на упаковке.')+'</p>'+
+   '<input class="wide" id="pxSearch" aria-label="'+title+'" enterkeyhint="search" '+(digits?'inputmode="numeric" maxlength="25" placeholder="Например, 4607104814494"':'maxlength="95" placeholder="Например, йогурт TEOS 2%"')+' value="'+esc(digits?code:query)+'"><small id="pxErr" role="alert"></small>'+action('search','Найти продукт')+'<small class="pxInfo">Если продукта нет на телефоне, поищу в интернете.</small>',()=>capture());
+  const input=$('#pxSearch');input.dataset.kind=digits?'digits':'name';
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run('search')}};
+  input.focus()
+ }
+ let modeBeforeError='';
+ function bindPhotos(){
+  $('#pxCamera').onchange=$('#scanFile').onchange=e=>{
+   modeBeforeError='';
    const next=e.target.files?.[0];if(!next)return;
    finish();file=next;preview=URL.createObjectURL(file);
    code=query=raw=fixedId=warning=source='';obj={};saving=true;
    if(H.ready&&!H.paid&&H.photoKey()){
     return task('Проверяю доступ…',async()=>{const enabled=await H.ready();return ()=>{
-     H.paid=enabled;if(enabled)aiButton='Отправить в OpenAI · платно';
+     H.paid=enabled;if(enabled)aiButton='Фото и поиск OpenAI (платно)';
      onSelected(next)
     }})
    }
@@ -359,13 +379,13 @@ window.foodScanner=H=>{
     return ()=>{
      stamp=hash;
      if(saved){mode='pack';choices=[saved];return options(true,false,'Ты уже сохраняла этот продукт. Сверь упаковку и порцию.')}
-     show('Фото еды','<div class="stage"><img alt="Снимок" src="'+preview+'"></div><p>Можно отправить это фото в OpenAI через Cloudflare. Запрос оплачивается с баланса API.</p>'+action('dish',aiButton)+action('offline','Найти без OpenAI','low'),()=>capture());
+     show('Проверить фото',thumb()+action('offline','Распознать бесплатно')+action('dish',aiButton,'low')+'<small class="pxInfo">Бесплатный поиск читает упаковку и штрихкод на телефоне. OpenAI получает фото через Cloudflare. Для упаковки дополнительно ищет данные в интернете по названию и штрихкоду.</small>'+action('home','Выбрать другое фото','sub'),()=>capture());
     }
    });
    auto()
  }
  function start(k){
-  if(k==='label'){capture();return $('#scanFile').click()}
+  if(k==='label')return home();
   if(k!=='dish')return home();
   if(!file)return capture();if(!H.photoKey())return show('Оценка по фото','<p>Для оценки снимка введи код доступа в настройках.</p>'+action('settings','Открыть настройки'),()=>capture());
   labelData=null;code=fixedId=raw='';mode='dish';find()
@@ -408,6 +428,24 @@ window.foodScanner=H=>{
    const souffle=t=>/dessert/i.test(t)&&/souff|суфле|chikalab/i.test(t);
    let text=extra&&souffle(extra.text)?'':await ocr(c,signal,true);
    if(signal.aborted)return;
+   if(text.replace(/[^a-zа-я]/gi,'').length<15&&!extra){
+    const zoom=document.createElement('canvas'),w=c.width*.66,h=c.height*.48;
+    const scale=Math.min(4,1500/Math.max(w,h));
+    zoom.width=w*scale;zoom.height=h*scale;
+    const z=zoom.getContext('2d');
+    z.drawImage(c,(c.width-w)/2,(c.height-h)/2,w,h,0,0,zoom.width,zoom.height);
+    const pixels=z.getImageData(0,0,zoom.width,zoom.height);
+    for(let i=0;i<pixels.data.length;i+=4){
+     const v=(pixels.data[i]*.3+pixels.data[i+1]*.6+pixels.data[i+2]*.1-92)*2+128;
+     pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v
+    }
+    z.putImageData(pixels,0,0);
+    text+='\n'+await ocr(zoom,signal,true);
+    if(signal.aborted)return
+   }
+   if(/паштет/i.test(text)&&/деревенск/i.test(text)&&!/ккал|белки/i.test(text)){
+    return ()=>{query='Паштет Деревенский';code='';mode='pack';suggestPate()}
+   }
    const words=normalize(text).split(' ');
    const matched=words.some(w=>oneEdit(w,'kinder'))&&words.some(w=>oneEdit(w,'country'))?known[0]:
     words.some(w=>oneEdit(w,'мексикански'))&&/индейк/i.test(text)?known[2]:null;
@@ -425,6 +463,7 @@ window.foodScanner=H=>{
     text+='\n'+extra.text
    }
    return ()=>{
+    if(isPate('',text)&&!/ккал/i.test(text))return suggestPate();
     raw=text;const r=fromLabel(text.replace(/\n+/g,'\n'));
     if(keys.filter(k=>r.obj[k]!=null).length>=2||/на\s*100|per\s*100|ккал|kcal/i.test(text)){
      obj=r.obj;warning=r.warning;return edit()
@@ -437,19 +476,55 @@ window.foodScanner=H=>{
    }
   })
  }
- async function task(text,fn){
+ async function task(text,fn,prev=()=>capture()){
   cancel();const ctl=session=new AbortController();
-  show(text,preview?'<div class="stage working"><img alt="" src="'+preview+'"></div>':'<p>Одну минутку…</p>',()=>capture());
+  show(text,preview?'<div class="stage working"><img alt="" src="'+preview+'"></div>':'<p>Одну минутку…</p>',prev);
   try{const next=await fn(ctl.signal);if(!ctl.signal.aborted)next()}
-  catch(e){if(!ctl.signal.aborted)capture(e.message||'Попробуй другое фото.')}
+  catch(e){if(!ctl.signal.aborted){modeBeforeError=mode;capture(e.message||'Попробуй другое фото.')}}
  }
- function readPackage(x){
+ const pate={name:'Егорьевская фабрика, паштет «Деревенский» из печени',barcode:'4607104814494',portion:150};
+ const isPate=(id,name)=>equal(id,pate.barcode)||(!id&&/егорьевск/i.test(name)&&/деревенск/i.test(name)&&/паштет/i.test(name));
+ function suggestPate(){
+  choices=[{...pate,publisher:'Проверь штрихкод'}];
+  return options(false,false,'Это твой паштет? Сверь производителя, вес и штрихкод. Если не совпадают, поищи другие варианты.',true)
+ }
+ function verifyPate(x){
+  const saved=mine(pate.barcode);
+  if(saved?.labelChecked&&(!labelData||!keys.some(k=>labelData[k]!=null))){labelData=null;return pick(saved)}
+  const a=labelData||{};
+  obj={...pate,portion:a.portion||x.portion||pate.portion};
+  const label={p:13,f:11.5,c:4.5};
+  const changed=Object.keys(label).some(k=>a[k]!=null&&a[k]!==label[k]);
+  for(const k of keys)obj[k]=a[k]??(changed?null:label[k]??null);
+  if(!changed&&obj.kcal==null)obj.kcal=173.5;
+  code=pate.barcode;fixedId=saved?.id||'';source='';saving=true;
+  warning=changed?'БЖУ на фото отличаются от прежней пачки. Сверь все поля.':
+   'БЖУ с твоей пачки. В интернете встречаются другие значения. '+(a.kcal==null?'173,5 ккал на 100 г рассчитаны по БЖУ. Уточни калорийность по этикетке.':'Проверь калорийность по этикетке.');
+  edit()
+ }
+ function readPackage(x,web=[],failed=false){
   mode='pack';query=x.name.trim().slice(0,95);
   code=x.barcode&&valid(x.barcode)?x.barcode:'';
   obj={name:query,kcal:x.kcal,p:x.protein,f:x.fat,c:x.carbs,fiber:x.fiber,portion:x.grams};
   labelData={...obj,barcode:code};
-  source='Этикетка · OpenAI';fixedId='';saving=true;
+  source='Этикетка на фото (OpenAI)';fixedId='';saving=true;
+  if(isPate(code,query))return code?verifyPate(obj):suggestPate();
   const exact=code&&(mine(code)||refs.find(x=>equal(x.barcode,code))||libraryRows.find(x=>equal(x.barcode,code)));
+  if(exact?.id||keys.slice(0,4).every(k=>obj[k]!=null)&&obj.portion)return pick(exact||labelData);
+  const online=web.filter(v=>/^https:\/\//.test(v.url)&&(!obj.portion||!v.grams||v.grams===obj.portion)).map(v=>({
+   name:v.name,barcode:code,kcal:v.kcal,p:v.protein,f:v.fat,c:v.carbs,fiber:v.fiber,portion:v.grams,
+   webUrl:v.url,publisher:'Поиск OpenAI'
+  }));
+  if(online.length){
+   const local=exact?[exact]:rank(query,[...list(),...libraryRows]).filter(v=>!code||!v.barcode||equal(code,v.barcode)).slice(0,2);
+   choices=[...local,...online];
+   if(!obj.portion&&new Set(choices.map(v=>v.portion).filter(Boolean)).size>1){
+    for(const v of online)v.checkWeight=true
+   }
+   const differs=choices.some(v=>[obj,...choices].some(z=>keys.slice(0,4).some(k=>v[k]!=null&&z[k]!=null&&Math.abs(v[k]-z[k])>(k==='kcal'?1:.11))));
+   return options(false,differs,differs?'В источниках разные КБЖУ. Сверь с таблицей на пачке. Данные с фото важнее.':'Сверь название, вкус и вес. Открой источник под карточкой, чтобы проверить цифры.',true)
+  }
+  if(failed)H.toast('Веб-поиск недоступен. Проверяю справочники.');
   if(exact)return pick(exact);
   if(!query&&!code&&!keys.some(k=>obj[k]!=null))return capture('Не видно названия или штрихкода. Сними упаковку крупнее.');
   if(keys.slice(0,4).every(k=>obj[k]!=null)&&obj.portion)return pick(labelData);
@@ -459,13 +534,13 @@ window.foodScanner=H=>{
   pick(labelData)
  }
  function find(){
-  return task(mode==='dish'?'Оцениваю блюдо…':'Читаю снимок…',async signal=>{
+  return task(mode==='dish'?'Распознаю фото…':'Читаю снимок…',async signal=>{
    if(mode==='dish'){
     const jpeg=await H.downscale(file,H.paid?2048:1024,H.paid ? .93:.82);if(signal.aborted)return;
     const data=await H.photoRequest(H.photoKey(),jpeg,H.paid);
     if(H.paid){
-     if(data.kind==='package'&&data.items?.length===1)return ()=>readPackage(data.items[0]);
-     if(data.kind!=='dish')return ()=>capture('Не удалось определить продукт. Сними один товар или таблицу КБЖУ крупнее.');
+     if(data.kind==='package'&&data.items?.length===1)return ()=>readPackage(data.items[0],data.matches,data.searchFailed);
+     if(data.kind!=='dish')return ()=>{modeBeforeError='dish';return capture('Не удалось определить продукт. Сними один товар или таблицу КБЖУ крупнее.')};
     }
     const r=H.parseAi(data);
     if(!r.items.length)bad('Еды на снимке не нашлось.');
@@ -481,11 +556,14 @@ window.foodScanner=H=>{
   if(mode==='code'){
    code=digits;query='';
    if(!checkCode())return;
+   if(isPate(code,''))return verifyPate({});
    const found=mine(code);if(found)return pick(found);
    if(equal(code,gorki.barcode)){choices=[refs[1],gorki];return options(false,true)}
    const cached=known.find(x=>x.barcode===code)||products.find(x=>equal(x.barcode,code));if(cached)return pick(cached);
   }else{
    query=query.trim();if(query.length<2){$('#pxErr').textContent='Введи название продукта.';return}
+   
+   if(/паштет/i.test(query)&&/деревенск/i.test(query))return suggestPate();
    const words=query.toLowerCase().split(/\s+/);
    choices=list().filter(x=>words.every(w=>x.name.toLowerCase().includes(w)));
    if(choices.length)return options(true)
@@ -499,11 +577,24 @@ window.foodScanner=H=>{
   }
   remote(fromPhoto)
  }
+ async function lookup(value,isCode,signal){
+  const answers=await Promise.allSettled([openFacts(value,isCode,signal),H.catalogSearch?.(value,isCode,signal)]);
+  const rows=answers.flatMap(r=>r.value||[]);
+  if(!rows.length&&answers.some(r=>r.status==='rejected'))bad('Поиск в интернете недоступен. Попробуй снять таблицу КБЖУ.');
+  return rows
+ }
+ function attribution(x){
+  if(x.publisher==='Perek.us')return '<small>Данные <a target="_blank" rel="noreferrer" href="https://perek.us/">Perek.us</a></small>';
+  if(x.webUrl){
+   try{const u=new URL(x.webUrl);if(u.protocol==='https:')return '<small><a target="_blank" rel="noopener noreferrer" href="'+esc(u.href)+'">Источник — '+esc(u.hostname)+'</a></small>'}catch{}
+  }
+  return ''
+ }
  function remote(fromPhoto=false){
   const byCode=mode==='code'||!!labelData?.barcode;
   const title=labelData?.name||query, id=labelData?.barcode||code;
   if(labelData||!byCode){
-   return task('Ищу в Open Food Facts…',async signal=>{
+   return task('Ищу в справочниках…',async signal=>{
     const words=wordsOf(title),brand=brandOf(words);
     const concise=words.filter(t=>t===brand||tags([t]).length||/^\d+$/.test(t)).join(' ');
     const searches=[...new Set([title,concise.split(' ').length>1?concise:''].filter(q=>q.length>1))];
@@ -516,7 +607,7 @@ window.foodScanner=H=>{
      }
     }catch{failed=true}
     return ()=>{
-     if(rows.length){choices=rows;return options(false,false,'Open Food Facts · сверь название, вкус и вес.')}
+     if(rows.length){choices=rows;return options(false,false,'Сверь название, вкус и вес.')}
      if(labelData)return pick(labelData,failed?'Справочник недоступен.':'Точного совпадения нет.');
      if(failed)return capture('Справочник недоступен. Попробуй позже или сними этикетку.');
      miss()
@@ -536,23 +627,28 @@ window.foodScanner=H=>{
     }
     choices=matches;
     if(!choices.length)return byCode&&fromPhoto&&file?auto(true):miss();
+    if(byCode&&matches.length>1){
+     const differs=matches.some(x=>keys.slice(0,4).some(k=>x[k]!==matches[0][k])||x.portion!==matches[0].portion);
+     if(differs)return options(false,true)
+    }
     if(byCode)return pick(choices[0]);
     options(false)
    }
   })
  }
  function miss(){
-  show('Нужна этикетка','<div class="hero2"><svg width="80" height="80" viewBox="0 0 120 120"><use href="#bear"/></svg><strong>Сонечка, покажи мне оборот пачки.</strong></div><p>Не нашёл точного совпадения. Давай сверим цифры.</p>'+action('label','Снять таблицу КБЖУ')+action('manual','Ввести вручную','low')+action('prev','Уточнить название','sub')+(preview?action('dish',aiButton,'sub'):''),()=>capture())
+  show('Нужна этикетка','<div class="hero2"><svg width="80" height="80" viewBox="0 0 120 120"><use href="#bear"/></svg><strong>Сонечка, покажи мне оборот пачки.</strong></div><p>Не нашёл точного совпадения. Давай сверим цифры.</p>'+action('label','Снять таблицу КБЖУ')+action('manual','Ввести вручную','low')+action('name','Уточнить название','sub')+(preview?action('dish',aiButton,'sub'):''),()=>capture())
  }
  function options(local,conflict=false,tip='',more=false){
-  show(conflict?'Цифры отличаются':local?'Мои продукты':'Выбери продукт','<p class="hint">'+(tip|| (conflict?'Данные для одного штрихкода расходятся. Выбери то, что напечатано на твоей пачке.':'Сверь название, вкус и вес с упаковкой.'))+'</p>'+choices.map((x,i)=>'<button class="option" data-px="option'+i+'"><b>'+esc(x.name)+'</b><small>'+(x.publisher?x.publisher:x.reference?'Сохранённая этикетка':x.link?'Производитель':local?'':'Open Food Facts')+(x.barcode?'　'+esc(x.barcode):'')+'<br>'+' '+(x.portion?num(x.portion)+' г ':'')+(x.kcal!=null?num(x.kcal)+' ккал на 100 г<br>Б '+(x.p==null?'—':num(x.p))+'　Ж '+(x.f==null?'—':num(x.f))+'　У '+(x.c==null?'—':num(x.c)):'Нужна этикетка')+'</small></button>').join('')+(more?action('remote','Ещё варианты в интернете','low'):'')+(local?action('remote','Поиск в Open Food Facts','low'):choices.some(x=>!x.link&&!x.reference)?credit:'')+action('label','Другой снимок','low')+action('prev','Уточнить название','sub')+(file?action('dish',aiButton,'sub'):''),()=>capture())
+  show(conflict?'Цифры отличаются':local?'Мои продукты':'Выбери продукт','<p class="hint">'+(tip|| (conflict?'Данные для одного штрихкода расходятся. Выбери то, что напечатано на твоей пачке.':'Сверь название, вкус и вес с упаковкой.'))+'</p>'+choices.map((x,i)=>'<button class="option" data-px="option'+i+'"><b>'+esc(x.name)+'</b><small>'+(x.publisher?x.publisher:x.reference?'Сохранённая этикетка':x.link?'Производитель':local?'':'Open Food Facts')+(x.barcode?'　'+esc(x.barcode):'')+'<br>'+' '+(x.portion?num(x.portion)+' г ':'')+(x.kcal!=null?num(x.kcal)+' ккал на 100 г<br>Б '+(x.p==null?'—':num(x.p))+'　Ж '+(x.f==null?'—':num(x.f))+'　У '+(x.c==null?'—':num(x.c)):'Нужна этикетка')+'</small></button>'+attribution(x)).join('')+(more?action('remote','Ещё варианты в интернете','low'):'')+(local?action('remote','Поиск в интернете','low'):choices.some(x=>!x.link&&!x.reference&&!x.publisher&&!x.id)?credit:'')+action('label','Снять этикетку','low')+action('name','Уточнить название','sub')+(file&&!labelData?action('dish',aiButton,'sub'):''),()=>capture())
  }
  function pick(x,problem=''){
+  if(isPate(x.barcode,x.name)&&(!x.labelChecked||labelData))return verifyPate(x);
   if(labelData){
    const a=labelData, matched=x!==a;
    const mismatch=keys.some(k=>a[k]!=null&&x[k]!=null&&Math.abs(x[k]-a[k])>.1);
    const from=matched?x.id?'Мои продукты':x.publisher|| (x.reference?'Справочник по этикеткам':x.link?'Производитель':'Open Food Facts'):'';
-   obj={...x,name:a.name||x.name,portion:a.portion??x.portion};
+   obj={...x,name:a.name||x.name,portion:a.portion??(x.checkWeight||mismatch&&x.webUrl?null:x.portion)};
    code=a.barcode||x.barcode||'';fixedId=x.id||'';
    const used=[];
    for(const k of keys){
@@ -561,16 +657,16 @@ window.foodScanner=H=>{
    }
    if(a.portion==null&&obj.portion)used.push('portion');
    const names={portion:'вес',kcal:'ккал',p:'белки',f:'жиры',c:'углеводы',fiber:'клетчатка'};
-   const info=used.length?'Из справочника ('+from+'): '+used.map(k=>names[k]).join(', ')+'. ':'';
+   const info=used.length?'Данные из источника «'+from+'» — '+used.map(k=>names[k]).join(', ')+'. ':'';
    warning=problem+' '+info+(mismatch?'Цифры отличаются. Оставлены данные этикетки. ':'')+
     (x.note||(!obj.portion||keys.slice(0,4).some(k=>obj[k]==null)?'Сверь пустые поля с этикеткой. КБЖУ на 100 г.':'Проверь порцию перед записью.'));
-   source=keys.some(k=>a[k]!=null)?'Этикетка · OpenAI':from||'Фото';
+   source=keys.some(k=>a[k]!=null)?'Этикетка на фото (OpenAI)':from||'Фото';
    if(!obj.portion||mismatch||keys.slice(0,4).some(k=>obj[k]==null)||obj.p+obj.f+obj.c>102)return edit();
    g=obj.portion;return result()
   }
   x=mine(x.barcode)||x;
   obj={...x};code=x.barcode||'';fixedId=x.id||'';
-  source=fixedId?'Из моих продуктов':x.publisher?x.publisher:x.reference?'Справочник по этикеткам':x.link?'Производитель':'Open Food Facts';
+  source=fixedId?(x.calculated?'Калорийность рассчитана по БЖУ':'Из моих продуктов'):x.publisher?x.publisher:x.reference?'Справочник по этикеткам':x.link?'Производитель':'Open Food Facts';
   g=x.portion||100;
   if(equal(code,gorki.barcode)&&obj.c==null){warning='В пачке 300 г, '+Math.round(obj.kcal*3)+' ккал. Углеводы не указаны в источнике. Сверь их с упаковкой перед записью.';return edit()}
   if(!obj.portion||keys.slice(0,4).some(k=>obj[k]==null)){
@@ -581,12 +677,35 @@ window.foodScanner=H=>{
 
 
 const fields=[['kcal','Калории, ккал'],['p','Белки, г'],['f','Жиры, г'],['c','Углеводы, г'],['fiber','Клетчатка, г'],['portion','Вес упаковки, г']];
+function scanTable(){
+ const draft={name:$('#pxTitle').value.trim(),portion:number($('#pxportion').value)};
+ const bar=codeOf($('#pxBar').value);
+ for(const [k] of fields)draft[k]=number($('#px'+k).value);
+ const restore=()=>{obj=draft;code=bar;edit()};
+ show('Таблица КБЖУ','<p class="hint">Сними крупно только таблицу на 100 г. Название и вес упаковки сохранятся.</p>'+photos(),restore);
+ $('#pxCamera').onchange=$('#scanFile').onchange=e=>{
+  const image=e.target.files?.[0];if(!image)return;
+  task('Читаю таблицу…',async signal=>{
+   let text='';
+   try{text=await ocr(await bitmap(image,H.downscale),signal,false)}catch{}
+   return ()=>{
+    const r=fromLabel(text);
+    raw=text;code=bar;labelData=null;
+    obj={...r.obj,name:draft.name||r.obj.name,portion:draft.portion||r.obj.portion};
+    const any=keys.some(k=>obj[k]!=null);if(!any)obj=draft;
+    warning=any?r.warning:'Не удалось прочитать таблицу. Поля остались без изменений.';
+    edit()
+   }
+  },restore)
+ }
+}
 function edit(){
- show('Проверка этикетки',((obj.link===gorki.link)?'<small><a href="'+gorki.link+'" target="_blank" rel="noreferrer">Сайт производителя</a></small>':'')+(known.some(x=>x.link===obj.link)?'<small><a href="'+obj.link+'" target="_blank" rel="noreferrer">Проверить источник</a></small>':'')+'<div class="hint">'+esc(warning||'Значения на 100 г. Если клетчатки нет в таблице, оставь поле пустым.')+'</div>'+
+ show('Проверка этикетки',attribution(obj)+((obj.link===gorki.link)?'<small><a href="'+gorki.link+'" target="_blank" rel="noreferrer">Сайт производителя</a></small>':'')+(known.some(x=>x.link===obj.link)?'<small><a href="'+obj.link+'" target="_blank" rel="noreferrer">Проверить источник</a></small>':'')+'<div class="hint">'+esc(warning||'Значения на 100 г. Если клетчатки нет в таблице, оставь поле пустым.')+'</div>'+
+  action('table',icon('camera')+'Считать таблицу с фото','low pxTable')+
   (raw?'<details><summary>Распознанный текст</summary><small style="white-space:pre-wrap">'+esc(raw)+'</small></details>':'')+
-  '<div class="t"><input aria-label="Название" placeholder="Название продукта" id="pxTitle" class="wide" maxlength="95" value="'+esc(obj.name||'')+'">'+
-  fields.map(([k,l])=>'<label class="line">'+l+'<input inputmode="decimal" placeholder="—" id="px'+k+'" value="'+(obj[k]==null?'':num(obj[k]))+'"></label>').join('')+
-  '<label class="line">Штрихкод<input inputmode="numeric" id="pxBar" placeholder="Необязательно" value="'+esc(code)+'"></label></div><small id="pxErr" role="alert"></small>'+action('apply','Рассчитать порцию')+(H.paid&&file&&(code||query)?action('search','Сверить со справочником','low'):'')+action('label','Снять этикетку','low')+(source==='Open Food Facts'?credit:''),()=>capture())
+  '<div class="t"><textarea aria-label="Название" placeholder="Название продукта" id="pxTitle" class="wide" rows="2" maxlength="95">'+esc(obj.name||'')+'</textarea>'+
+  fields.map(([k,l])=>(k==='kcal'?'<h3>На 100 г продукта</h3>':k==='portion'?'<h3>Упаковка</h3>':'')+'<label class="line">'+l+'<input inputmode="decimal" placeholder="—" id="px'+k+'" value="'+(obj[k]==null?'':num(obj[k]))+'"></label>').join('')+
+  '<label class="line">Штрихкод<input inputmode="numeric" id="pxBar" placeholder="Необязательно" value="'+esc(code)+'"></label></div><small id="pxErr" role="alert"></small>'+action('apply','Рассчитать порцию')+(H.paid&&file&&(code||query)?action('search','Сверить со справочником','low'):'')+(source==='Open Food Facts'?credit:''),()=>capture())
 }
 function apply(){
  const next={name:$('#pxTitle').value.trim()};
@@ -602,15 +721,17 @@ function apply(){
  code=codeOf($('#pxBar').value);
  if(code&&!checkCode())return;
  if(code&&mine(code)&&mine(code).id!==fixedId)return fail('Этот код уже сохранён. Найди продукт по штрихкоду или оставь поле пустым.');
- labelData=null;obj=next;source='Проверено вручную';g=obj.portion;result()
+ labelData=null;obj=next;source=isPate(code,next.name)&&next.kcal===173.5?'Калорийность рассчитана по БЖУ':'Проверено вручную';g=obj.portion;result()
 }
 
 function result(){
  const food=mode==='dish',label=food?'Порция':'Пачка';
- show('Проверь порцию','<div class="hero2">'+art(food?'dish':'pack')+'<div><span class="pill">'+source+'</span><strong>'+esc(obj.name)+'</strong><small>'+label+' '+num(obj.portion)+' г</small></div></div>'+
- (labelData?'<small>'+esc(warning)+'</small>':'')+(code?'<small>Штрихкод '+esc(code)+'</small>':'')+(source==='Open Food Facts'?credit:'')+
- ([chips,...desserts,gorki,...known].some(x=>x.link===obj.link)?'<small><a target="_blank" rel="noreferrer" href="'+obj.link+'">Источник данных</a></small>':'')+'<div class="t"><small>На 100 г</small><div style="margin-top:4px;font-size:13px">'+num(obj.kcal)+' ккал　 Б '+num(obj.p)+'　 Ж '+num(obj.f)+'　 У '+num(obj.c)+'</div>'+(food?'':action('edit','Сверить с этикеткой','sub'))+'</div>'+
- '<div class="chips">'+action('full',food?'Всё блюдо':'Вся пачка','')+action('half','Половина','')+action('weight','Свой вес','')+'</div><label class="line">Съела, г<input id="pxGrams" inputmode="decimal" value="'+num(g)+'"></label><div class="tot"></div><small id="pxFib"></small>'+
+ show('Проверь порцию','<div class="hero2">'+(preview?'<img class="pxThumb" alt="" src="'+preview+'">':'')+'<div><strong>'+esc(obj.name)+'</strong><small>'+label+' '+num(obj.portion)+' г</small></div></div>'+
+ attribution(obj)+'<div class="pxBase"><b>На 100 г</b><span>'+num(obj.kcal)+' ккал</span>'+(food?'':action('edit','Исправить','sub'))+'</div><small>Белки '+num(obj.p)+' г, жиры '+num(obj.f)+' г, углеводы '+num(obj.c)+' г</small>'+
+ (labelData?'<small>'+esc(warning)+'</small>':'')+
+ '<details class="pxInfo"><summary>'+esc(source)+'</summary>'+(code?'<small>Штрихкод '+esc(code)+'</small>':'')+(source==='Open Food Facts'?credit:'')+
+ ([chips,...desserts,gorki,...known].some(x=>x.link===obj.link)?'<small><a target="_blank" rel="noreferrer" href="'+obj.link+'">Источник данных</a></small>':'')+'<small>Сверь значения с упаковкой перед записью.</small></details><h3>Сколько съела?</h3>'+
+ '<div class="chips">'+action('full',food?'Всё блюдо':'Вся пачка','')+action('half','Половина','')+action('weight','Указать вес','')+'</div><label class="line">Вес порции, г<input id="pxGrams" inputmode="decimal" value="'+num(g)+'"></label><div class="tot"></div><small id="pxFib"></small>'+
  '<label class="line">Приём пищи<select id="pxMeal">'+['Завтрак','Обед','Ужин','Перекус'].map((t,i)=>'<option value="'+'blds'[i]+'" '+(meal==='blds'[i]?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
  (food?'<div class="hint">Оценка по фото приблизительная. Уточни вес перед записью.</div>':'<label class="line">'+(fixedId?'Обновить мой продукт':'Сохранить в мои продукты')+'<input type="checkbox" '+(saving?'checked':'')+' id="pxSave"></label>')+action('record','Записать'),()=>capture());
  if($('#pxSave'))$('#pxSave').onchange=e=>saving=e.target.checked;
@@ -621,7 +742,7 @@ function amount(){return ['kcal','p','f','c','fiber'].map((k,i)=>obj[k]==null?nu
 function calc(){
  g=Number($('#pxGrams').value.replace(',','.'));const ok=g>=1&&g<=10000;
  const values=amount();
- $('.px .tot').innerHTML=['ккал','Белки','Жиры','Углеводы'].map((x,i)=>'<span><small>'+x+'</small>'+(ok?num(values[i]):'—')+'</span>').join('');
+ $('.px .tot').innerHTML=['ккал','Белки, г','Жиры, г','Углеводы, г'].map((x,i)=>'<span><small>'+x+'</small>'+(ok?num(values[i]):'—')+'</span>').join('');
  $('#pxFib').textContent=!ok?'Укажи вес от 1 до 10 000 г':values[4]==null?'Клетчатка не указана':'Клетчатка '+num(values[4])+' г';
  const b=$('[data-px=record]');b.disabled=!ok;b.textContent=ok?'Записать '+values[0]+' ккал':'Записать';
  document.querySelectorAll('.px .chips button').forEach((b,i)=>b.classList.toggle('on',i===(g===obj.portion?0:g===obj.portion/2?1:2)))
@@ -636,6 +757,9 @@ function record(){
   if(code&&mine(code)&&mine(code).id!==fixedId)return H.toast('Этот штрихкод уже есть в твоих продуктах.');
   fid=previous?.id||'my:'+H.uid();
   const entry={...previous,id:fid,name:obj.name,aliases:previous?.aliases||[],portion:obj.portion,barcode:code};
+  if(source==='Проверено вручную'||source==='Калорийность рассчитана по БЖУ'){
+   entry.labelChecked=true;entry.calculated=source==='Калорийность рассчитана по БЖУ'
+  }
   for(const key of keys)entry[key]=obj[key]??null;
   s.custom=[entry,...list().filter(x=>x.id!==fid)]
  }
@@ -648,7 +772,7 @@ function record(){
   localStorage.setItem('porcia.scan.history',JSON.stringify(Object.fromEntries(Object.entries(history).slice(-80))))
  }catch{}
  H.render();finish();
- show('Записано','<div class="hero2">'+art(mode==='dish'?'dish':'pack')+'<div><strong>'+esc(obj.name)+'</strong>'+num(g)+' г, '+k+' ккал</div></div><div class="hint">'+(save?(code?'Теперь этот штрихкод узнаю даже без интернета.':'Продукт сохранён в «Мои продукты».'):'Порция добавлена в дневник.')+'</div>'+action('entries','Посмотреть запись')+action('home','Ещё один продукт','low')+action('undo','Отменить запись','sub'),null);
+ show('Записано','<div class="hero2">'+(mode==='dish'?art('dish'):'')+'<div><strong>'+esc(obj.name)+'</strong>'+num(g)+' г, '+k+' ккал</div></div><div class="hint">'+(save?(code?'Теперь этот штрихкод узнаю даже без интернета.':'Продукт сохранён в «Мои продукты».'):'Порция добавлена в дневник.')+'</div>'+action('entries','Посмотреть запись')+action('home','Ещё один продукт','low')+action('undo','Отменить запись','sub'),null);
  H.undo=()=>{H.undoAdd(added,day);if(!s.log[day]?.some(x=>x.id===added[0].id))H.closeSheet()}
 }
 run=a=>{
@@ -657,14 +781,22 @@ run=a=>{
  if(a==='home')return home();
  if(a==='settings')return H.settings();
  if(['dish','label'].includes(a))return start(a);
- if(a==='offline')return auto();
+ if(a==='offline'){modeBeforeError='';mode='auto';return auto()}
+ if(a==='camera')return $('#pxCamera').click();
+ if(a==='name'||a==='digits')return typed(a==='digits');
+ if(a==='search'&&$('#pxSearch')){
+  const input=$('#pxSearch'),v=input.value.trim();
+  if(input.dataset.kind==='digits'&&!valid(codeOf(v))){$('#pxErr').textContent='Проверь цифры штрихкода.';return}
+  labelData=null;query=v;code=raw=warning=fixedId=source=stamp='';obj={};saving=true;return search()
+ }
  if(a==='pick')return $('#scanFile').click();
  
  if(a==='search')return labelData?remote(true):search();
  if(a==='remote')return remote();
  if(a.startsWith('option'))return pick(choices[+a.slice(6)]);
- if(a==='manual'){labelData=null;obj={name:query};fixedId='';raw=warning=source='';return edit()}
+ if(a==='manual'){mode='pack';fixedId='';labelData=null;obj={name:query};raw=warning=source='';return edit()}
  if(a==='edit'){if(!labelData)warning='';return edit()}
+ if(a==='table')return scanTable();
  if(a==='apply')return apply();
  if(a==='full'||a==='half'){$('#pxGrams').value=num(obj.portion/(a==='half'?2:1));return calc()}
  if(a==='weight'){$('#pxGrams').focus();return $('#pxGrams').select()}
@@ -672,6 +804,6 @@ run=a=>{
  if(a==='undo')return H.undo();
  if(a==='entries'){H.closeSheet();setTimeout(()=>$('#entries').scrollIntoView({block:'center'}),280)}
 };
-home();if(navigator.userActivation?.isActive!==false)$('#scanFile').click()
+home()
 }
 })();

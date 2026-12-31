@@ -647,9 +647,9 @@
     const gl = food.drink ? grams + ' мл' : grams + ' г';
     if (U.pc && (unit === 'pc' || (!unit && qty != null && qty <= 20 && qty === Math.round(qty)) || (!unit && qty == null && grams === U.pc && !food.drink))) {
       const n = Math.round((grams / U.pc) * 10) / 10;
-      return String(n).replace('.', ',') + ' шт · ' + gl;
+      return String(n).replace('.', ',') + ' шт  ' + gl;
     }
-    if (unit && UNIT_LABEL[unit] && unit !== 'pc') return (Math.round((qty == null ? 1 : qty) * 10) / 10).toString().replace('.', ',') + ' ' + UNIT_LABEL[unit] + ' · ' + gl;
+    if (unit && UNIT_LABEL[unit] && unit !== 'pc') return (Math.round((qty == null ? 1 : qty) * 10) / 10).toString().replace('.', ',') + ' ' + UNIT_LABEL[unit] + '  ' + gl;
     return gl;
   }
 

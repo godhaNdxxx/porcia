@@ -1,0 +1,34 @@
+body:has(#nyCard[open]){overflow:hidden}
+#nyCard{position:fixed;inset:0;margin:auto;width:min(100vw,440px);height:min(100dvh,900px);max-width:100%;max-height:100%;padding:0;border:none;color:#fff4ed;background:radial-gradient(ellipse at 50% 80%,#bf749e,transparent 55%),linear-gradient(#171437,#42356f 62%,#8968a3);overflow:auto;overscroll-behavior:contain;text-align:center;isolation:isolate;color-scheme:dark}
+#nyCard::backdrop{background:#100e20e8}
+#nyCard canvas,.nySky{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;z-index:-1}
+#nyCard button,#nyReplay button{font:inherit;cursor:pointer;border:0}
+#nyCard .nyClose{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:42px;height:42px;background:#20153580;color:white;border-radius:50%;font-size:25px;line-height:1}
+.nyInside{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:max(65px,calc(env(safe-area-inset-top) + 50px)) 21px max(58px,calc(env(safe-area-inset-bottom) + 24px))}
+#nyCard h2{font:600 clamp(30px,8.4vw,39px)/1.08 Georgia,serif;letter-spacing:-.7px;margin:0;color:inherit;text-align:center;text-wrap:balance}
+.nyDate{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:750;color:#ffdaa8;text-align:center}
+#nyCard .nyBtn{background:linear-gradient(#fff1c4,#ffc783);color:#4a223c;font-size:17px;font-weight:750;padding:16px 20px;border-radius:24px;width:min(310px,100%);box-shadow:0 5px 0 #be6b5f,0 10px 20px #29145555}
+#nyCard .nyBtn:active{transform:translateY(3px)}
+.nyScene{border-radius:40%;width:min(100%,330px,46dvh);aspect-ratio:1/1.23;background:radial-gradient(ellipse closest-side,#ffc7a355,transparent);position:relative}
+.nyScene .nyBear{position:absolute;width:81%;height:auto;top:0;left:9.5%;filter:drop-shadow(0 7px 8px #22103844)}
+.nyBox{width:82%;position:absolute;bottom:0;left:9%;overflow:visible;filter:drop-shadow(0 5px 12px #37194455)}
+.nyLid{transform-origin:50% 35%}
+.nyOpening .nyLid{animation:nyOpen .62s ease-in both}
+@keyframes nyOpen{to{transform:translate(32%,-83%) rotate(23deg);opacity:0}}
+.nyPaper{width:100%;padding:24px 19px;border-radius:22px;background:linear-gradient(140deg,#fff8e9,#ffe5d6);color:#50243e;box-shadow:0 16px 50px #24113359,inset 0 0 0 6px #fff7ea,inset 0 0 0 7px #e7bea5;text-align:left;animation:nyShow .55s ease-out}
+.nyPaper .nyDate{color:#9d5260;margin-bottom:13px;letter-spacing:1.3px}
+#nyCard .nyPaper h2{font-size:29px;color:#9d3450}
+#nyCard p{margin:0;line-height:1.48;font-size:17px;color:inherit}
+#nyCard .nyPaper p{margin:13px 0;font:16px/1.4 Georgia,serif}
+.nyPaper em{display:block;text-align:right;font:italic bold 17px/1.3 Georgia,serif;color:#9d3450}
+.nyBig{width:min(90%,33dvh);filter:drop-shadow(0 0 12px #a4faff) drop-shadow(0 0 40px #ffcef088);animation:nyShow .8s ease-out,nyFloat 4s .8s ease-in-out infinite}
+#nyCard small{font-size:14px;color:#fff2ca}
+#nyCard small:empty{display:none}
+#nyReplay button{width:100%;color:var(--ink);background:var(--surface-2);display:flex;align-items:center;gap:14px;text-align:left;padding:12px 15px;border-radius:18px}
+#nyReplay svg{width:44px;height:44px;filter:drop-shadow(0 0 6px #aadfff66)}
+#nyReplay small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+#nyReplay button:after{content:"›";margin-left:auto;font-size:24px}
+@keyframes nyShow{from{opacity:0;transform:translateY(40px) scale(.65)}}
+@keyframes nyFloat{50%{transform:translateY(-8px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){#nyCard *{animation:none!important}}
+@media(min-width:460px){#nyCard{border-radius:32px}}

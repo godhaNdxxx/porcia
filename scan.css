@@ -48,3 +48,38 @@
 @media(prefers-reduced-motion:reduce){.px .working:after{animation:none}}
 
 .px .sub{display:block;margin:8px auto;min-height:40px}.px .option small{margin-top:4px}.px .option{overflow-wrap:anywhere}.px #scanFile[hidden]{display:none!important}
+.px .ico,.px .chips button,.px .line select,.px .line input:not([type=checkbox]),.px .sub{min-height:44px}
+.px .ico{width:44px;flex:none}
+.px .pxPhotos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.px .pxPhotos button,.px .pxTable,.px .pxRow{display:flex;align-items:center;justify-content:center;gap:9px}
+.px .pxPhotos button{flex-direction:column;min-height:94px;margin:0;border-radius:22px;font-size:16px}
+.px .pxPhotos svg,.px .pxTable svg,.px .pxRow svg{width:22px;height:22px;flex:none}
+.px .pxPhotos svg{width:28px;height:28px}
+.px .pxList{background:var(--surface-2);border-radius:20px;padding:0 15px;margin-top:12px}
+.px .pxRow{background:transparent;justify-content:flex-start;gap:13px;width:100%;min-height:55px;text-align:left;font-weight:550;padding:10px 0}
+.px .pxRow+.pxRow,.px h3{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.px .pxRow:after{content:'›';margin-left:auto;font-size:22px;color:var(--muted)}
+.px .pxRow svg,.px .pxTable svg{color:var(--accent)}
+.px .pxInfo{font-size:13px;color:var(--muted);margin:10px 0 0}
+.px summary{padding:10px 0;cursor:pointer}
+.px h3{padding-top:13px;font-size:16px;margin:8px 0}
+.px .pxThumb{width:64px;height:68px;object-fit:cover;border-radius:14px}
+.px .pxBase{display:flex;align-items:center;gap:12px}
+.px .pxBase .sub{margin:0 0 0 auto}
+.px #pxErr:empty,.px input[type=file][hidden]{display:none!important}
+.px #pxErr:not(:empty){background:var(--surface-2);border-radius:16px;padding:12px}
+.px .stage:not(.working){height:clamp(115px,20vh,175px);background:var(--surface-2)}
+.px .t input.wide{padding:12px}
+.px .tot span{min-width:0}
+.px .tot small{font-size:clamp(10px,2.8vw,12px)}
+.px .t .line{gap:4px}
+.px .t .line input{max-width:43%}
+.px .chips button{overflow-wrap:anywhere}
+
+.px textarea#pxTitle{font:inherit;font-size:16px;line-height:1.35;resize:vertical;background:var(--surface-2);color:var(--ink);border:none;border-radius:14px;padding:9px 12px}
+.px .t h3{border:0;color:var(--accent);font-size:14px;margin:0 0 4px;padding-top:7px}
+.px .t .line{margin:4px 0}
+.px .t:has(#pxTitle){padding:8px 10px}
+.px .pxTable{margin-bottom:12px}
+.px textarea#pxTitle{resize:none}
+.px .pxInfo+details,.px details+.t{margin-top:10px}

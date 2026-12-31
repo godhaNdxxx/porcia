@@ -92,7 +92,88 @@
     S.settings.limits.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
     save();
   }
-  function loggedDaysBefore(day) { return Object.keys(S.log).filter(d => d < day && S.log[d].length).sort(); }
+  // Inclusive calendar dates, null end means "until resumed".
+  const validDate = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && iso(toDate(d)) === d;
+  const holidays = () => Array.isArray(S.settings.holidays) ? S.settings.holidays.filter(h => validDate(h?.start) && (h.end === null || validDate(h.end) && h.end >= h.start)) : [];
+  const holidayOn = d => holidays().find(h => h.start <= d && (!h.end || d <= h.end));
+  const holidayTitle = h => esc(h.title || 'Праздник');
+  const holidayDates = h => h.end === h.start ? fmtLong(h.start) : 'С ' + fmtLong(h.start) + (h.end ? ' по ' + fmtLong(h.end) : ' до выключения');
+  const partyIcon = '<svg class="party-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="#ffa8cb" stroke="#ffbdd9" d="M4 28 10 11 21 22Z"/><path d="m8 18 6 6m-8-1 3 3" stroke="#9b538b"/><path stroke="#9cebd9" d="M15 11q5-2 3-8M22 17q3-4 7-1"/><path fill="#ffdc94" stroke="#ffdc94" d="m25 3 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/><path d="m7 6-2-2m22 18 1 2" stroke="#b698ff"/></svg>';
+  function resumeDate(end,periods=holidays()){
+    if(!end)return null;
+    let next=addDays(end,1);
+    for(const h of periods){
+      if(h.start>next)break;
+      if(!h.end)return null;
+      if(h.end>=next)next=addDays(h.end,1)
+    }
+    return next
+  }
+  function renderHolidaySettings(){
+    const d=today(), h=holidayOn(d), next=holidays().find(r=>r.start>d);
+    const resume=h?.end&&resumeDate(h.end);
+    const status=h?'Пауза включена':next?'С '+fmtShort(next.start):'Пауза в подсчёте';
+    $('#holiday').innerHTML=`<button class="party-link" data-act="holiday">${partyIcon}<span>Праздники</span><small>${status}</small><span aria-hidden="true">›</span></button>
+      ${h?`<div class="party-status"><b>${holidayTitle(h)}</b><p>${holidayDates(h)}. ${resume?'Подсчёт вернётся '+fmtLong(resume)+'.':''}</p>
+        <button class="btn block" data-act="party-resume">Возобновить сегодня</button></div>`:''}`;
+  }
+  function saveHolidays(list){
+    const prev=S.settings.holidays;
+    S.settings.holidays=list.sort((a,b)=>a.start.localeCompare(b.start));
+    if(!saveForm(()=>{S.settings.holidays=prev}))return;
+    closeSheet();render();
+  }
+  function resumeHoliday(){
+    const d=today(),h=holidayOn(d);
+    if(!h)return;
+    const list=holidays().filter(r=>r!==h);
+    if(h.start<d)list.push({...h,end:addDays(d,-1)});
+    saveHolidays(list)
+  }
+  function holidaySheet(day=today(), current=holidayOn(day)){
+    const start=current?.start||day;
+    let mode=!current||current.end===start?'day':current.end?'range':'open';
+    const others=holidays().filter(r=>r!==current);
+    openSheet(`<div class="party-form">
+     <div class="party-banner">${partyIcon}<h2>Праздники</h2><button aria-label="Закрыть" class="party-edit" id="partyClose">×</button></div>
+     <p>Калории считать не нужно. Эти дни не войдут в средние значения. Вода, привычки и активность останутся доступны.</p>
+     <div class="party-tabs">${[['day','Один день'],['range','Период'],['open','До отмены']].map(([key,title])=>`<button data-mode="${key}">${title}</button>`).join('')}</div>
+     <div class="party-dates"><label><span id="partyFrom">Дата</span><input type="date" id="partyStart" value="${start}"></label>
+      <label id="partyTo">По включительно<input type="date" id="partyEnd" value="${current?.end&&current.end!==start?current.end:addDays(start,1)}"></label></div>
+     <label>Название по желанию<input id="partyName" maxlength="36" placeholder="Например, день рождения" value="${esc(current?.title)}"></label>
+     <div id="partyNote" aria-live="polite"></div>
+     <button id="partySave" class="btn block">${current?'Сохранить изменения':'Включить паузу'}</button>
+     ${current?`<button id="partyRemove" class="btn plain block">${current.end===current.start?'Отменить праздник':'Отменить весь период'}</button>`:''}
+     ${others.length?'<details><summary>Другие праздники ('+others.length+')</summary>'+others.map((h,i)=>`<button class="party-event" data-event="${i}">${holidayTitle(h)}<small>${holidayDates(h)} ${h.start.slice(0,4)}</small></button>`).join('')+'</details>':''}
+     ${current?'<button id="partyNew" class="btn plain block">Запланировать ещё</button>':''}</div>`);
+    const from=$('#partyStart'),to=$('#partyEnd'),submit=$('#partySave');
+    function update(){
+      document.querySelectorAll('.party-tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+      $('#partyFrom').textContent=mode==='day'?'Дата':'Начало';
+      $('#partyTo').hidden=mode!=='range';
+      const a=from.value,b=mode==='day'?a:mode==='range'?to.value:null;
+      const conflict=others.find(h=>(!b||b>=h.start)&&(!h.end||a<=h.end));
+      const error=!validDate(a)||b!==null&&!validDate(b)?'Выбери даты.':b&&a>b?'Конец периода раньше начала.':conflict?'Уже есть праздник. '+holidayDates(conflict)+'. Измени даты или открой его ниже.':'';
+      submit.disabled=!!error;
+      submit.textContent=current?'Сохранить изменения':a>today()?'Запланировать':b&&b<today()?'Отметить праздник':'Включить паузу';
+      $('#partyNote').textContent=error||(b?(daysBetween(a,b)+1)+' '+plural(daysBetween(a,b)+1,'день','дня','дней')+' без подсчёта. '+(b>=today()&&resumeDate(b,others)?'Подсчёт вернётся '+fmtLong(resumeDate(b,others))+'.':''):'Вернуть подсчёт можно в настройках праздников.');
+      if(!error)return {start:a,end:b,title:$('#partyName').value.trim()}
+    }
+    document.querySelectorAll('.party-tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;update()});
+    document.querySelectorAll('.party-event').forEach(b=>b.onclick=()=>holidaySheet(others[b.dataset.event].start));
+    from.onchange=()=>{if(from.value&&to.value<from.value)to.value=addDays(from.value,1);update()};
+    to.onchange=update;
+    $('#partyClose').onclick=()=>closeSheet();
+    submit.onclick=()=>{const h=update();if(h)saveHolidays([...others,h])};
+    if(current){
+      $('#partyNew').onclick=()=>holidaySheet(addDays(current.end||today(),1),null);
+      $('#partyRemove').onclick=()=>saveHolidays(others)
+    }
+    update()
+  }
+
+
+  function loggedDaysBefore(day) { return Object.keys(S.log).filter(d => d < day && !holidayOn(d) && S.log[d].length).sort(); }
   function baseline() {
     const days = loggedDaysBefore(today());
     const last5 = days.slice(-5);
@@ -106,7 +187,7 @@
     const last = w[w.length - 1];
     if (daysBetween(L.d, last.d) < 14) return null;
     const prev = w.slice().reverse().find(x => daysBetween(x.d, last.d) >= 12);
-    if (!prev || prev.w - last.w >= 0.3) return null;
+    if (!prev || holidays().some(h=>h.start<=last.d&&(!h.end||h.end>=prev.d)) || prev.w - last.w >= 0.3) return null;
     if (S.settings.stallDismissed === last.d) return null;
     return { from: prev, to: last, limit: L.k, next: r10(L.k * 0.9) };
   }
@@ -192,6 +273,8 @@
   function foodOf(fid) { return fid ? C.findFood(fid, S.custom) : null; }
   function phFood(ph, drink) { return { kcal: ph.k, p: ph.p, f: ph.f, c: ph.c, fiber: ph.fiber ?? null, units: {}, drink: !!drink }; }
   function itemFood(it) { return it.fid ? foodOf(it.fid) : it.ph ? phFood(it.ph, it.drink || it.dr) : null; }
+  const displayQty = label => String(label ?? '').replace(/ [\u00b7\u2022] (?=\d+(?:[.,]\d+)? (?:г|мл)$)/, '  ');
+
   function labelFor(food, g) {
     const u = food.units && food.units.pc;
     const gl = g + (food.drink ? ' мл' : ' г');
@@ -215,7 +298,7 @@
   // ---------- Оформление 1.8: лента недели, плитки макросов, карточки приёмов, цель по весу ----------
   const ND = () => true;
   const DZ = () => true;
-  const APP_VER = 'Vision 1.0.7';
+  const APP_VER = 'Vision 1.0.8';
   const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const MEAL_IC = {
     b: svgI('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1.5 1 2.6M12.5 3.5c0 1 1 1.5 1 2.6"/>'),
@@ -230,9 +313,9 @@
     const t = today(), ws = weekStart(ui.day), WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
     const R = 13, CI = 2 * Math.PI * R;
     el.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => {
-      const d = addDays(ws, i), k = totals(dayItems(d)).kcal, L = limitFor(d);
+      const d = addDays(ws, i), paused=holidayOn(d), k = paused?0:totals(dayItems(d)).kcal, L = limitFor(d);
       const frac = k ? (L ? Math.min(1, k / L) : 1) : 0, over = !!(L && k > L);
-      return `<button aria-pressed="${d === ui.day}" class="wsd${d === ui.day ? ' sel' : ''}${d === t ? ' now' : ''}${over ? ' over' : ''}" data-act="strip-day" data-day="${d}" ${d > t ? 'disabled' : ''} aria-label="${fmtDay(d)}${k ? ', ' + nf(k) + ' ккал' : ''}"><span class="wd">${WD[i]}</span><span class="wr"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="trk" cx="16" cy="16" r="${R}"/><circle class="val" cx="16" cy="16" r="${R}" stroke-dasharray="${CI.toFixed(1)}" stroke-dashoffset="${(CI * (1 - frac)).toFixed(1)}" ${frac ? '' : 'opacity="0"'}/></svg><b class="num">${toDate(d).getDate()}</b></span></button>`;
+      return `<button aria-pressed="${d === ui.day}" class="wsd${paused ? ' party-day' : ''}${d === ui.day ? ' sel' : ''}${d === t ? ' now' : ''}${over ? ' over' : ''}" data-act="strip-day" data-day="${d}" ${d > t ? 'disabled' : ''} aria-label="${fmtDay(d)}${paused?", праздник":""}${k ? ', ' + nf(k) + ' ккал' : ''}"><span class="wd">${WD[i]}</span><span class="wr"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="trk" cx="16" cy="16" r="${R}"/><circle class="val" cx="16" cy="16" r="${R}" stroke-dasharray="${CI.toFixed(1)}" stroke-dashoffset="${(CI * (1 - frac)).toFixed(1)}" ${frac ? '' : 'opacity="0"'}/></svg><b class="num">${toDate(d).getDate()}</b></span></button>`;
     }).join('');
   }
   function macroTiles(t) {
@@ -270,7 +353,7 @@
       ${note ? `<small>${note}</small>` : ''}
     </button>`;
   }
-  const entryBtn = e => `<button class="entry" data-act="entry" data-id="${e.id}"><div style="min-width:0"><div class="nm">${esc(e.n)}</div><div class="sub">${esc(e.l || (e.g ? e.g + ' г' : ''))}</div></div><div class="kc">${nf(e.k)}<small>${g1(e.p)} г белка</small></div></button>`;
+  const entryBtn = e => `<button class="entry" data-act="entry" data-id="${e.id}"><div style="min-width:0"><div class="nm">${esc(e.n)}</div><div class="sub">${esc(displayQty(e.l) || (e.g ? e.g + ' г' : ''))}</div></div><div class="kc">${nf(e.k)}<small>${g1(e.p)} г белка</small></div></button>`;
   function renderMealCards(items, el) {
     el.className = 'mealcards';
     el.innerHTML = MEALS.map(([k, n]) => {
@@ -432,6 +515,7 @@
     return L;
   }
   function bearLines(part) {
+    if(holidayOn(today()))return ["Сегодня отдыхаем от подсчётов. Хорошего праздника, Сонечка!"];
     const hr = new Date().getHours(), t = today(), items = dayItems(t), tot = totals(items), L = limitFor(t);
     const out = [];
     const plan = waterPlan();
@@ -499,6 +583,7 @@
   // и иногда «между делом» — на третий заход после прошлой фразы. Между фразами не меньше полутора часов, всего до 5 в день.
   const BEAR_GAP = 90 * 60e3, BEAR_MAX = 5, BEAR_EVERY = 3;
   function bearMaybe(isOpen) {
+    if($('#nyCard'))return;
     const B = bearCfg();
     if (!B.talk || isBearAsleep() || wnWaiting) return;
     const st = bearState(), t = today(), now = Date.now();
@@ -751,6 +836,7 @@ function offerPause(st,t){
   // после обновления до 1.19 — один раз, когда закроются приветствие и «Что нового», мишка предлагает обняться
   const HUGNEW_KEY = 'porcia.hugnew';
   function hugNewMaybe(tries) {
+    if($('#nyCard'))return;
     let seen = ''; try { seen = localStorage.getItem(HUGNEW_KEY) || ''; } catch (e) { return; }
     if (seen || !S.settings.onboarded) return;
     const busy = document.querySelector('.pg,#present') || document.documentElement.classList.contains('pg-hold') || !$('#backdrop').hidden || ui.view !== 'today' || document.body.classList.contains('kb');
@@ -965,6 +1051,7 @@ function offerPause(st,t){
   })();
   // сердечко вечером, если день в лимите — раз в день
   function eveningHeart() {
+    if(holidayOn(today()))return;
     if (!DZ() || ui.view !== 'today' || ui.day !== today()) return;
     const hr = new Date().getHours(), t = totals(dayItems(today())), L = limitFor(today());
     if (hr < 18 || !L || !t.kcal || t.kcal > L) return;
@@ -1108,6 +1195,12 @@ function offerPause(st,t){
   // Новые записи добавляем сверху. На открытку попадает только запись APP_VER.
   function cardJewel(id){return '<svg viewBox="0 0 24 24" width="28" height="28"><use href="#'+id+'"/></svg>'}
   const WHATS_NEW_BY = [
+    ['Vision 1.0.8', [
+      [cardJewel('love-ruby'), 'Праздники', 'Сонечка, отдыхай от подсчёта калорий один день или целые каникулы. Эти дни не повлияют на средние значения.'],
+      [cardJewel('love-ruby'), 'Фото еды', 'Сонечка, теперь можно сразу открыть камеру или выбрать готовый снимок.'],
+      [cardJewel('cut-aqua'), 'Поиск без фото', 'Найди продукт по названию или введи цифры под штрихкодом.'],
+      [cardJewel('moon-lilac'), 'Сверка с упаковкой', 'Если цифры отличаются, нажми «Исправить» и сфотографируй таблицу на обороте.']
+    ]],
     ['Vision 1.0.7', [
       [cardJewel('love-ruby'), 'Одна кнопка «Фото»', 'Сонечка, покажи мне упаковку, этикетку или штрихкод. Способ поиска выбирать не нужно.'],
       [cardJewel('cut-aqua'), 'Точнее по названию', 'Сверяю марку и вкус со справочником. Если не хватает данных, можно поискать продукт в интернете.'],
@@ -1302,6 +1395,7 @@ function offerPause(st,t){
   }
   function bdayCardMaybe() { if (bdayToday() && !bdayCardSeen() && $('#backdrop').hidden) bdayCard(); }
   function whatsNew(force) {
+    if(!force&&(nyOffered||nyAvailable()&&!S.ny2027))return;
     let seen = null; try { seen = localStorage.getItem(WN_KEY); } catch (e) { /* нет памяти */ }
     if (!force && !S.settings.onboarded) {
       wnWaiting = false;
@@ -1325,9 +1419,9 @@ function offerPause(st,t){
     openSheet(`<div class="wn"><svg class="bear" viewBox="0 0 120 120" aria-hidden="true"><use href="#bear"/></svg><span class="ver">версия ${APP_VER}</span>
       <h2>${name ? esc(name) + ', смотри' : 'Соня, смотри'}, что нового!</h2>
       <ul>${WHATS_NEW.map(([e, t, d], i) => `<li style="--i:${i}"><span class="e" aria-hidden="true">${e}</span><span><b>${t}</b><span class="small muted">${d}</span></span></li>`).join('')}</ul>
-      <p class="note">${S.gift124 ? WN_NOTE : "Я кое-что приберёг для тебя. Думал дождаться Нового года, но у меня лапки чешутся подарить это прямо сейчас!"}</p>
+      <p class="note">${WN_NOTE}</p>
       <div class="sign">Твой мишка 🧸</div>
-      <button class="btn block" style="margin-top:12px" data-act="sheet-close">${S.gift124?'Ура, спасибо!':'Что там у тебя?'}</button></div>`,()=>{if(!S.gift124)setTimeout(gift,260)});
+      <button class="btn block" style="margin-top:12px" data-act="sheet-close">Ура, спасибо!</button></div>`,()=>{if(!S.gift124)setTimeout(gift,260)});
     wnWaiting = false;
     try { localStorage.setItem(WN_KEY, APP_VER); } catch (e) { /* нет памяти */ }
   }
@@ -1475,6 +1569,7 @@ function offerPause(st,t){
 
     $('#dayNext').disabled = ui.day >= t;
     renderWeekStrip();
+    $('#v-today').classList.toggle('holiday-on',!!holidayOn(ui.day));
     window.PorciaStory?.refreshMail();
     $('#foodLbl').textContent = ui.day === t ? 'Что съела?' : ui.day === addDays(t, -1) ? 'Что съела вчера?' : 'Что съела ' + fmtLong(ui.day) + '?';
     renderSummary();
@@ -1756,7 +1851,7 @@ function offerPause(st,t){
       }
       const w = weights();
       const last = w[w.length - 1];
-      const due = last ? daysBetween(last.d, today()) >= 14 : Object.keys(S.log).some(d => S.log[d].length);
+      const due = last ? daysBetween(last.d, today()) >= 14 : Object.keys(S.log).some(d => !holidayOn(d) && S.log[d].length);
       if (due && S.settings.weighSnooze !== today()) {
         out.push(`<div class="card tip"><p>${last ? 'Прошло две недели с последнего замера — пора взвеситься.' : 'Сделай первый замер веса и объёмов — от него будем считать прогресс.'} <span class="muted">Утром, натощак, после туалета.</span></p>
           <div class="row-btns"><button class="btn ghost" data-act="goto-body">Записать замер</button><button class="btn plain" data-act="snooze-weigh">Позже</button></div></div>`);
@@ -1833,7 +1928,7 @@ function offerPause(st,t){
     const cut = addDays(today(), -45);
     const map = new Map();
     for (const [d, arr] of Object.entries(S.log)) {
-      if (d < cut) continue;
+      if (d < cut || holidayOn(d)) continue;
       for (const e of arr) {
         const key = (e.fid || 'n:' + e.n) + '|' + e.g;
         if (favKeys.has(key)) continue;
@@ -1852,7 +1947,7 @@ function offerPause(st,t){
     if (!list.length) { el.innerHTML = ''; el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = `<div class="card"><h2>Часто ешь</h2><p class="tiny muted" style="margin:-4px 0 10px">Нажми — и добавлю ${MEAL_TO[ui.meal]}</p><div class="quick">${list.map((q, i) =>
-      `<button class="qchip ${q.fav ? 'fav' : ''}" data-act="quick" data-i="${i}"><span class="nm">${q.fav ? IC.star + ' ' : ''}${esc(q.n)}</span><span class="sub num">${q.l && !/ккал$/.test(q.l) ? esc(q.l) + '  ' : ''}${nf(q.k)} ккал</span></button>`).join('')}</div></div>`;
+      `<button class="qchip ${q.fav ? 'fav' : ''}" data-act="quick" data-i="${i}"><span class="nm">${q.fav ? IC.star + ' ' : ''}${esc(q.n)}</span><span class="sub num">${q.l && !/ккал$/.test(q.l) ? esc(displayQty(q.l)) + '  ' : ''}${nf(q.k)} ккал</span></button>`).join('')}</div></div>`;
     el._list = list;
   }
 
@@ -1867,7 +1962,7 @@ function offerPause(st,t){
       if (!arr.length) return '';
       const t = totals(arr);
       return `<div class="meal-group"><div class="mg-head"><h3>${n}</h3><span class="num">${nf(t.kcal)} ккал  белок ${g1(t.p)} г</span></div>
-        ${arr.map(e => `<button class="entry" data-act="entry" data-id="${e.id}"><div style="min-width:0"><div class="nm">${esc(e.n)}</div><div class="sub">${esc(e.l || (e.g ? e.g + ' г' : ''))}</div></div><div class="kc">${nf(e.k)}<small>${g1(e.p)} г белка</small></div></button>`).join('')}</div>`;
+        ${arr.map(e => `<button class="entry" data-act="entry" data-id="${e.id}"><div style="min-width:0"><div class="nm">${esc(e.n)}</div><div class="sub">${esc(displayQty(e.l) || (e.g ? e.g + ' г' : ''))}</div></div><div class="kc">${nf(e.k)}<small>${g1(e.p)} г белка</small></div></button>`).join('')}</div>`;
     }).join('');
     el.innerHTML = `<h2>Записи</h2>${groups}`;
   }
@@ -1881,6 +1976,10 @@ function offerPause(st,t){
     }));
     const days = new Set([
       ...moodDays,
+      ...holidays().flatMap(h=>{
+        const last=h.end&&h.end<t?h.end:t;
+        return Array.from({length:Math.min(90,Math.max(0,daysBetween(h.start,last)+1))},(_,i)=>addDays(last,-i))
+      }),
       ...Object.keys(S.log).filter(d => S.log[d].length),
       ...Object.keys(S.act).filter(d => S.act[d].steps || (S.act[d].w || []).length),
       ...Object.keys(waterStore()).filter(d => waterMl(d) > 0),
@@ -1889,11 +1988,12 @@ function offerPause(st,t){
     days.add(t);
     const list = [...days].sort().reverse().slice(0, 90);
     const last7 = [];
-    for (let i = 0; i < 7; i++) { const d = addDays(t, -i); if (S.log[d] && S.log[d].length) last7.push(d); }
+    for (let i = 0; i < 7; i++) { const d = addDays(t, -i); if (!holidayOn(d) && S.log[d] && S.log[d].length) last7.push(d); }
     let avgK = 0, avgP = 0, inL = 0, withL = 0;
     last7.forEach(d => { const tt = totals(S.log[d]); avgK += tt.kcal; avgP += tt.p; const L = limitFor(d); if (L) { withL++; if (tt.kcal <= L) inL++; } });
     if (last7.length) { avgK /= last7.length; avgP /= last7.length; }
-    const record = `<button type="button" class="btn block" data-act="diary-entry" data-day="${t}">Записать еду</button>`;
+    const skipped=Array.from({length:7},(_,i)=>addDays(t,-i)).filter(holidayOn).length;
+    const record = holidayOn(t)?'':`<button type="button" class="btn block" data-act="diary-entry" data-day="${t}">Записать еду</button>`;
     $('#diarySum').innerHTML = last7.length
       ? `<h2>За последние 7 дней</h2><p class="small muted">В расчёте ${last7.length} ${plural(last7.length,'день','дня','дней')} с записями о еде</p>
         <div class="kpis">
@@ -1902,12 +2002,13 @@ function offerPause(st,t){
           <div class="kpi"><div class="v">${withL ? inL + ' из ' + withL : '—'}</div><div class="l">${withL ? 'в лимите' : 'без лимита'}</div></div>
         </div>`
       : `<h2>За последние 7 дней</h2>${emptyBear('Здесь появится сводка, когда запишешь еду.')}${record}`;
+    if(skipped)$('#diarySum').insertAdjacentHTML('beforeend','<p class="hint">Праздничных дней вне расчёта — '+skipped+'</p>');
     const dayList = $('#diaryList');
     dayList.parentElement.hidden = !hasDays;
     if (!hasDays) { dayList.innerHTML = ''; return; }
-    const maxK = Math.max(1, ...list.map(d => totals(dayItems(d)).kcal));
+    const maxK = Math.max(1, ...list.filter(d=>!holidayOn(d)).map(d => totals(dayItems(d)).kcal));
     dayList.innerHTML = list.map(d => {
-      const items = dayItems(d), tt = totals(items), L = limitFor(d);
+      const party=holidayOn(d), items = party?[]:dayItems(d), tt = totals(items), L = limitFor(d);
       const w = Math.min(100, tt.kcal / (L || maxK) * 100);
       const over = L && tt.kcal > L;
       const ad = actDay(d), ml = waterMl(d);
@@ -1919,13 +2020,13 @@ function offerPause(st,t){
         ad.steps && `${nf(ad.steps)} ${plural(ad.steps, 'шаг', 'шага', 'шагов')}`,
         ...(ad.w || []).map(w => (ACT[w.type] || ACT.other).n),
       ].filter(Boolean);
-      const onlyMood = moodDays.has(d) && !details.length;
+      const onlyMood = !party && moodDays.has(d) && !details.length;
       return `<button type="button" class="drow${d === t ? ' d-current' : ''}" data-act="open-day" data-view="${onlyMood ? 'act' : 'today'}" data-day="${d}">
         <span class="dhead"><span class="d">${day}</span>${items.length ?
           `<span class="v">${good ? gemC('') : ''} ${nf(tt.kcal)} <small>${L ? '/ ' + nf(L) + ' ккал' : 'ккал'}</small></span>` : ''}${hbChev('M9 5l7 7-7 7')}</span>
         ${items.length ? `<span class="bar ${over ? 'over' : 'accent'}" aria-hidden="true"><i style="width:${w}%"></i></span>
           <span class="d-nutrients"><span>Белок <b>${g1(tt.p)} г</b></span><span>Жиры <b>${g1(tt.f)} г</b></span><span>Углеводы <b>${g1(tt.c)} г</b></span></span>`
-          : '<span class="small muted">Питание не записано</span>'}
+          : party?`<span class="party-tag">${partyIcon}${holidayTitle(party)}. Без подсчёта</span>`:'<span class="small muted">Питание не записано</span>'}
         ${details.length ? `<span class="d-details">${details.map(x=>`<span>${x}</span>`).join('')}</span>` : ''}
       </button>`;
     }).join('');
@@ -2053,6 +2154,7 @@ function offerPause(st,t){
     });
   });
   function renderMore() {
+    renderHolidaySettings();
     gemPrefs();winterJewels?.updateJewelSettings();
     const L = currentLimitEntry();
     const b = baseline();
@@ -2661,24 +2763,42 @@ function offerPause(st,t){
   const AI_STORE = 'porcia.ai';
   const AI_URL='https://porcia-vision-ai.maxoctave7.workers.dev/photo';
   const LEGACY_URL='https://porcia-photo-test.maxoctave7.workers.dev/photo';
-  let OPENAI_ENABLED=false;
+  let OPENAI_ENABLED=false, catalogsReady=false;
   async function probeAI(){
     const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),3500);
     try{
       const r=await fetch(AI_URL,{redirect:'error',credentials:'omit',cache:'no-store',signal:ctl.signal,referrerPolicy:'no-referrer'});
-      if(r.ok&&(await r.json()).ready==='porcia-vision-ai')OPENAI_ENABLED=true;
+      if(r.ok){
+       const info=await r.json();
+       OPENAI_ENABLED=info.ready==='porcia-vision-ai';
+       catalogsReady=info.catalogs===true;
+      }
     }catch{}finally{clearTimeout(timer)}
   }
   const aiReady=probeAI();
+  async function catalogSearch(value,isCode,signal){
+    await aiReady;
+    if(!catalogsReady||!photoKey()||signal.aborted)return [];
+    const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),6500);
+    const stop=()=>ctrl.abort();
+    signal.addEventListener('abort',stop,{once:true});
+    try{
+      const res=await fetch(new URL('/catalog',AI_URL),{method:'POST',credentials:'omit',redirect:'error',
+        referrerPolicy:'no-referrer',signal:ctrl.signal,headers:{Authorization:'Bearer '+photoKey()},
+        body:JSON.stringify({value,isCode})});
+      if(!res.ok)throw Error('Справочники недоступны');
+      return (await res.json()).rows;
+    }finally{clearTimeout(timer);signal.removeEventListener('abort',stop)}
+  }
   function photoKey() {
     try { return JSON.parse(localStorage.getItem(AI_STORE))?.photoCode || ''; }
     catch { return ''; }
   }
   async function photoRequest(code, jpeg, paid=false) {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 60000);
+    const timer = setTimeout(() => ctl.abort(), paid&&jpeg?118000:60000);
     try {
-      const res = await fetch(paid?AI_URL:LEGACY_URL, {method:'POST', redirect:'error', credentials:'omit',
+      const res = await fetch(paid?(jpeg?AI_URL+"?web=1":AI_URL):LEGACY_URL, {method:'POST', redirect:'error', credentials:'omit',
         referrerPolicy:'no-referrer', signal:ctl.signal, headers:{Authorization:'Bearer ' + code},
         body:jpeg ? 'data:image/jpeg;base64,' + jpeg : ''});
       if (res.status === 401) throw Error('Код не подошёл. Проверь его в настройках распознавания.');
@@ -2687,10 +2807,14 @@ function offerPause(st,t){
       const data = await res.json();
       // После проверки доступа Worker отклоняет пустое тело до вызова модели.
       if (!jpeg && res.status === 400 && data.error === 'Нужен JPEG') return;
-      if (!res.ok || !jpeg) throw Error(res.status === 502 && data.error ? String(data.error).slice(0,160) : 'Сервис временно недоступен. Попробуй позже.');
+      if (!res.ok && data?.code?.startsWith?.('openai_')) {
+        if (['openai_http','openai_failed','openai_network','openai_timeout'].includes(data.code)) throw Error('Не удалось получить ответ от OpenAI. Попробуй бесплатный поиск на телефоне.');
+        throw Error('Ответ OpenAI неполный. Попробуй снять таблицу КБЖУ или найти продукт по названию.');
+      }
+      if (!res.ok || !jpeg) throw Error([502,503,504].includes(res.status) && data.error ? String(data.error).slice(0,160) : 'Сервис временно недоступен. Попробуй позже.');
       return data;
     } catch (e) {
-      if (ctl.signal.aborted) throw Error('Ответ занял больше минуты. Попробуй ещё раз.');
+      if (ctl.signal.aborted) throw Error('Сервис не успел ответить. Попробуй ещё раз.');
       if (e instanceof TypeError || e instanceof SyntaxError) throw Error('Не удалось связаться с Cloudflare. Проверь интернет.');
       throw e;
     } finally { clearTimeout(timer); }
@@ -2782,8 +2906,42 @@ function offerPause(st,t){
   // в шкатулке — стразики за тренировки и за привычки
   // и за угаданную конфетку мишки (S.bgem[день])
   const bearGems = (from, to) => Object.keys(S.bgem && typeof S.bgem === 'object' ? S.bgem : {}).filter(d => (!from || d >= from) && (!to || d <= to)).length;
-  function gemsTotal() { return Object.values(S.act).reduce((s, a) => s + ((a && a.w) || []).length, 0) + habitGems() + bearGems() + Number(!!S.gift124); }
-  function gemsWeek(d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) n += actDay(addDays(ws, i)).w.length; return n + Number(!!S.gift124 && ws===weekStart(S.gift124)) + habitGems(ws, addDays(ws, 6)) + bearGems(ws, addDays(ws, 6)); }
+  const midnightNY = Date.parse('2027-01-01T00:00:00+03:00');
+  let nyOffered=false,nyTimer;
+  const nyPreview=()=>IS_DEMO && new URLSearchParams(location.search).get('gift')==='2027';
+  const nyAvailable=()=>nyPreview() || (!IS_DEMO && Date.now()>=midnightNY);
+  function openNewYear(){
+    if(!nyAvailable()||document.querySelector('#nyCard')||!window.showNYCard)return;
+    nyOffered=true;
+    const look=LOOKS.find(x=>x.k==='newyear');
+    const style=varsStyle({...bearCfg(),...look.set,col:{...look.col},eyes:'none',item:'none'});
+    window.showNYCard({
+      bear:`<svg class="nyBear" viewBox="0 0 120 120" aria-hidden="true" style="${style}"><use href="#bear"/></svg>`,
+      still:calm(),done:!!S.ny2027,
+      claim(){
+        if(S.ny2027)return true;
+        S.ny2027=today();
+        if(!saveForm(()=>delete S.ny2027))return false;
+        render();return true
+      },
+      close(){if(ui.view==='act')renderGems()}
+    })
+  }
+  function checkNewYear(){
+    clearTimeout(nyTimer);
+    if(nyOffered||document.hidden||IS_DEMO&&!nyPreview()||S.ny2027&&!nyPreview())return;
+    if(!nyAvailable()){
+      nyTimer=setTimeout(checkNewYear,Math.min(86400000,midnightNY-Date.now()+5));return
+    }
+    if(!$('#backdrop').hidden||document.querySelector('.pg,dialog[open]')||document.documentElement.classList.contains('pg-hold')||document.activeElement?.matches('input,textarea,[contenteditable]')){
+      nyTimer=setTimeout(checkNewYear,650);return
+    }
+    openNewYear()
+  }
+
+
+  function gemsTotal() { return Object.values(S.act).reduce((s, a) => s + ((a && a.w) || []).length, 0) + habitGems() + bearGems() + Number(!!S.gift124) + Number(!!S.ny2027); }
+  function gemsWeek(d) { const ws = weekStart(d); let n = 0; for (let i = 0; i < 7; i++) n += actDay(addDays(ws, i)).w.length; return n + Number(!!S.ny2027 && ws===weekStart(S.ny2027)) + Number(!!S.gift124 && ws===weekStart(S.gift124)) + habitGems(ws, addDays(ws, 6)) + bearGems(ws, addDays(ws, 6)); }
   const gemWord = n => plural(n, 'стразик', 'стразика', 'стразиков');
   let previousTreeTotal;
   function treeGemColors() {
@@ -2792,6 +2950,7 @@ function offerPause(st,t){
       for (const workout of activity?.w || []) records.push([day,gemColor(workout.id)]);
     for (const day of Object.keys(S.bgem || {})) records.push([day,'-candy']);
     forEachHabitReward((day,color) => records.push([day,winterJewels?.ready ? {habit:color} : color]));
+    if (S.ny2027) records.push([S.ny2027,'-ny2027']);
     if (S.gift124) records.push([S.gift124,'-present']);
     return records.sort((a,b) => a[0].localeCompare(b[0])).slice(-10).map(record => record[1]);
   }
@@ -2804,6 +2963,10 @@ function offerPause(st,t){
     forEachHabitReward((day,c) => gemsHtml.push(habitGem(c)),ws0,addDays(ws0,6));
     for (let i = bearGems(ws0, addDays(ws0, 6)); i > 0; i--) gemsHtml.push(nextGem(() => gemC('-candy')));
     if (S.gift124 && weekStart(S.gift124)===ws0) gemsHtml.unshift(gemC('-present'));
+    if(S.ny2027 && weekStart(S.ny2027)===ws0)gemsHtml.unshift(stone('nyStar','gem'));
+    const replay=$('#nyReplay');
+    replay.hidden=!nyAvailable()&&!S.ny2027;
+    replay.innerHTML=replay.hidden?'':`<button data-act="new-year">${stone('nyStar')}<span><b>${S.ny2027?'Полярная звезда':'Подарок от мишки'}</b><small>${S.ny2027?'Перечитать новогоднее письмо':'Открыть новогоднюю коробку'}</small></span></button>`;
     const shown = Math.min(gemsHtml.length, 6);
     const card = $('#actGems');
     card.innerHTML = `<div class="gembox"><svg class="gem gembig" viewBox="0 0 24 24" aria-hidden="true"><use href="#${jewelId()}"/></svg>
@@ -3368,6 +3531,7 @@ function offerPause(st,t){
     renderPreview();
   }
   function addEntries(list, meal) {
+    if(holidayOn(ui.day)){toast('На этот день включена пауза');return null}
     const day = ui.day, previous = S.log[day];
     const t = Date.now();
     const added = list.map(i => Object.assign({ id: uid(), t, m: meal, n: i.n, g: i.g, k: i.k, p: i.p, f: i.f, c: i.c,
@@ -3420,6 +3584,8 @@ function offerPause(st,t){
   }
 
   const actions = {
+    'holiday'(){holidaySheet()},
+    'party-resume'(){resumeHoliday()},
     'retry-save'() { if (save()) toast('Изменения сохранены'); },
     'day-prev'() { ui.day = addDays(ui.day, -1); ui.followToday = false; render(); },
     'day-next'() { if (ui.day < today()) { ui.day = addDays(ui.day, 1); ui.followToday = ui.day === today(); render(); } },
@@ -3739,7 +3905,7 @@ function offerPause(st,t){
 
   Object.assign(actions, {
     photo() {
-      if (window.foodScanner) return window.foodScanner({paid:OPENAI_ENABLED,ready:async()=>{await aiReady;return OPENAI_ENABLED},openSheet,closeSheet,photoKey,downscale,photoRequest,parseAi,addEntries,uid,
+      if (window.foodScanner) return window.foodScanner({catalogSearch,paid:OPENAI_ENABLED,ready:async()=>{await aiReady;return OPENAI_ENABLED},openSheet,closeSheet,photoKey,downscale,photoRequest,parseAi,addEntries,uid,
         state:()=>S,ui,render,toast,undoAdd,settings:()=>actions['goto-ai'](),
         sendToDraft(items,note,file) {
           clearPhoto();
@@ -3840,6 +4006,7 @@ function offerPause(st,t){
       $('#weekStrip [aria-pressed=true]')?.focus({preventScroll:true});
     },
     'quick-entry'() {
+      if(holidayOn(ui.day))return toast('Пауза включена в настройках праздников');
       $('#food').focus({preventScroll:true});
       $('#food').scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});
     },
@@ -3880,6 +4047,7 @@ function offerPause(st,t){
     'bear-color'(b) { bearSet({ c: b.dataset.c }); bearRerender(); bearHop($('.bearprev')); },
     'bear-acc'(b) { const B = bearCfg(); B.a[b.dataset.a] = B.a[b.dataset.a] ? 0 : 1; bearSet({ a: B.a }); bearRerender(); bearHop($('.bearprev')); },
     whatsnew() { closeSheet(); setTimeout(() => whatsNew(true), 230); },
+    'new-year'(){openNewYear()},
     'bday-card'() { bdayCard(); },
     'ward-tab'(b) { ui.wardTab = b.dataset.t; bearRerender(); },
     'bear-coat'(b) { bearSet({ coat: b.dataset.k }); bearRerender(); bearHop($('.bearprev')); },
@@ -4121,7 +4289,7 @@ function offerPause(st,t){
     if (document.visibilityState === 'visible') {
       const away = bearHiddenAt ? Date.now() - bearHiddenAt : 0;
       setTimeout(() => { if (away >= 10 * 60e3) bearWhenFree(() => bearMaybe(true), 700); if (S.settings.onboarded) bearWhenFree(bdayCardMaybe, 300); }, 0);
-      if (ui.followToday && ui.day !== today()) { ui.day = today(); ui.meal = autoMeal(); render(); }
+      if (ui.followToday && ui.day !== today() && !ui.draft.length && $('#backdrop').hidden) { ui.day = today(); ui.meal = autoMeal(); render(); }
       else if (!ui.mealTouched && !ui.draft.length) { ui.meal = autoMeal(); if (ui.view === 'today') { renderMeals(); renderPreview(); renderQuick(); } }
     }
   });
@@ -4135,10 +4303,11 @@ function offerPause(st,t){
   const stone=(id,cl='')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}" width="24" height="24"/></svg>`;
   function gemShape(){return cuts.includes(S.settings.gemShape)?S.settings.gemShape:'heart'}
   function jewelId(c='',i=GEM_COLORS.indexOf(c)){
+    if(c==='-ny2027')return 'nyStar';
     if(winterJewels?.ready&&c!=='-present')return winterJewels.paletteStone(i);
     return c==='-present'?'gem-present':(gemShape()==='heart'?'love':gemShape()==='classic'?'orb':forms[Math.max(0,i)%forms.length])+c;
   }
-  window.PorciaJewel={id:jewelId,label:(c,i)=>c==='-present'?'Подарок от мишки':names[gemShape()==='heart'?0:gemShape()==='classic'?7:i%8]};
+  window.PorciaJewel={id:jewelId,label:(c,i)=>c==='-ny2027'?'Полярная звезда 2027':c==='-present'?'Подарок от мишки':names[gemShape()==='heart'?0:gemShape()==='classic'?7:i%8]};
   function gemPrefs(){
     const shape=gemShape();
     let card=$('#setGems');
@@ -4154,7 +4323,7 @@ function offerPause(st,t){
     card.querySelector('.samples').innerHTML=forms.map((form,i)=>stone((shape==='mix'?form:shape==='heart'?'love':'orb')+['-ruby','-aqua','-peach','-lilac','-candy','-peri','-gold','-mint'][i])).join('');
   }
   function gift(){
-    if(S.gift124 || !S.settings.onboarded)return;
+    if(nyOffered||S.gift124 || !S.settings.onboarded)return;
     if(document.hidden || document.querySelector('.pg,.pg-hold') || !$('#backdrop').hidden || document.body.classList.contains('kb')){
       setTimeout(gift,800);return;
     }
@@ -4332,7 +4501,17 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
   render();
   skyInit();
   wxInit();
+  let holidayClock=today();
+  setInterval(()=>{
+    const now=today();
+    if(now===holidayClock||document.hidden||!$('#backdrop').hidden||ui.draft.length)return;
+    holidayClock=now;
+    if(ui.followToday&&ui.day!==now){ui.day=now;ui.meal=autoMeal();render()}
+  },30000);
   const isDemoMode = location.search.indexOf('demo=1') >= 0;
+  document.addEventListener('visibilitychange',checkNewYear);
+  window.addEventListener('pageshow',checkNewYear);
+  setTimeout(checkNewYear,180);
   if (!isDemoMode && S.settings.onboarded) bearWhenFree(bdayCardMaybe, 300);
   // Памятка новичку не должна смениться открыткой прямо во время первого ввода.
   if (!isDemoMode && DZ() && S.settings.onboarded) bearWhenFree(() => whatsNew(false), 1400);
@@ -4343,7 +4522,7 @@ if(happyDay && ui.view==='today' && ui.day===today()){if(happyDay===today())setT
   if (!isDemoMode && !S.settings.onboarded) howtoSheet(true);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* нет поддержки */ }
   function canReloadForUpdate() {
-    return storageOk && $('#backdrop').hidden && !$('#food').value.trim() && !ui.draft.length && !ui.photo &&
+    return !$('#nyCard') && storageOk && $('#backdrop').hidden && !$('#food').value.trim() && !ui.draft.length && !ui.photo &&
       !Array.from(document.querySelectorAll('#bodyForm input[inputmode="decimal"]')).some(el => el.value.trim()) &&
       (!$('#bDate').value || $('#bDate').value === today()) &&
       !document.activeElement?.matches('input,textarea,[contenteditable=true]');

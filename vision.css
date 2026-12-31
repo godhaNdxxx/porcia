@@ -757,7 +757,6 @@ html.porcia-vision #diarySum .kpi {
 }
 
 html.porcia-vision .d-details { gap: 5px; }
-html.porcia-vision .d-details span + span::before { content: none !important; margin: 0 !important; }
 html.porcia-vision .d-details span {
   display: inline-flex;
   align-items: center;
